@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB)</title>
+  <meta name="description" content="The open dual-horizon benchmark for distribution-free probabilistic forecasting and conformal prediction: Track A (H=1, 336 datasets across 7 equal-weight pillars) and Track B (H>1, 242 datasets / 2,534 matched windows) with 10,000-draw bootstrap CIs and 95% Model Confidence Sets." />
+  <link rel="canonical" href="https://conformalbenchmark.org/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://conformalbenchmark.org/" />
+  <meta property="og:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1)" />
+  <meta property="og:description" content="Dual-horizon (H=1 and H>1), seven-pillar, cryptographically locked zero-leak benchmark with 95% Model Confidence Sets and reproducible artifacts." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB)" />
+  <meta name="twitter:description" content="Track A (H=1): 336 datasets · Track B (H>1): 242 datasets / 2,534 windows · 7 equal-weight pillars · Formal 95% MCS & 10,000-draw bootstrap CIs." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "name": "Unified Conformal Forecasting Benchmark (UCFB v1)",
+    "url": "https://conformalbenchmark.org/",
+    "description": "A dual-horizon (H=1 and H>1), seven-pillar, zero-leak open benchmark for distribution-free probabilistic time-series forecasting with SHA-256 canonical-base splits.",
+    "license": "https://opensource.org/licenses/MIT",
+    "version": "1.0",
+    "creator": {
+      "@type": "Person",
+      "name": "Valery Manokhin",
+      "sameAs": "https://orcid.org/0000-0003-4040-554X"
+    },
+    "sameAs": [
+      "https://conformalbench.org/",
+      "https://conformalforecasting.org/",
+      "https://openconformal.org/"
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">UCFB</span>
+        <div>
+          <div class="brand-title">ConformalBenchmark.org</div>
+          <div class="brand-sub">Unified Conformal Forecasting Benchmark · Dual-Horizon · 7 Pillars · Zero-Leak</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#leaderboards">Leaderboards</a>
+        <a href="#pillars">7 Pillars</a>
+        <a href="#pareto">Pareto &amp; Calibration</a>
+        <a href="paper/UCFB_v1_Preprint.pdf" target="_blank" rel="noopener">Preprint PDF</a>
+        <a href="#submit">Submit &amp; Cite</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="badge-row">
+          <span class="pill pill-accent">UCFB v1 Frozen Release</span>
+          <span class="pill">Zero Cross-Split Leakage (SHA-256)</span>
+          <span class="pill">Hansen–Lunde–Nason 95% MCS</span>
+          <span class="pill pill-live">Track A: 336 · Track B: 242 Complete Datasets</span>
+        </div>
+        <h1>The Open Dual-Horizon Standard for Conformal Prediction &amp; Probabilistic Forecasting</h1>
+        <p class="hero-lead">
+          Unlike single-horizon or single-domain leaderboards, <strong>ConformalBenchmark.org (UCFB)</strong> evaluates every forecaster jointly on
+          <strong>Track A (<code>H = 1</code> online conformal calibration, 336 units)</strong> and
+          <strong>Track B (<code>H &gt; 1</code> multi-step forecasting, 242 datasets / 2,534 matched windows)</strong>
+          across seven equal-weight domains — with strict 100× failure penalties (no silent drops), 10,000-draw paired bootstrap 95% CIs,
+          BH-FDR adjusted Diebold–Mariano tests, and formal Model Confidence Sets.
+        </p>
+
+        <div class="cta-row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;">
+          <a href="paper/UCFB_v1_Preprint.pdf" target="_blank" rel="noopener" class="btn-copy" style="text-decoration:none;">Download UCFB v1 Preprint (PDF)</a>
+          <a href="https://github.com/valeman/csp-forecaster" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">csp-forecaster v1.1.0</a>
+          <a href="https://github.com/valeman/pyconformal" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">pyconformal</a>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Track A Complete Datasets (H = 1)</div>
+            <div class="kpi-value" id="kpi-datasets">336</div>
+            <div class="kpi-foot">7 equal-weight domain pillars · 13 evaluated methods</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Track A (H = 1) Leader</div>
+            <div class="kpi-value accent" id="kpi-track-a">CSP-Ultra</div>
+            <div class="kpi-foot" id="kpi-track-a-sub">0.6627 rel WIS (-33.7%) · MCS p = 1.000</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Track B (H &gt; 1) Leader</div>
+            <div class="kpi-value teal" id="kpi-track-b">CEP-C4</div>
+            <div class="kpi-foot" id="kpi-track-b-sub">0.5965 rel CRPS (-40.4% vs Laplace) · 27× faster</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Track B Complete Datasets (H &gt; 1)</div>
+            <div class="kpi-value">242</div>
+            <div class="kpi-foot">2,534 matched multi-step windows (H = 4..168) · 0 faults</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="leaderboards" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Interactive Dual-Horizon Leaderboards</h2>
+            <p class="muted">Switch between Track A (H = 1) and Track B (H &gt; 1), and inspect All Units, Sealed Lockbox, or Dev-Confirm with 95% MCS badges.</p>
+          </div>
+          <div class="controls">
+            <div class="segmented" role="tablist" aria-label="Track selector">
+              <button class="seg-btn active" data-track="track_a">Track A · H = 1 (WIS)</button>
+              <button class="seg-btn" data-track="track_b">Track B · H &gt; 1 (CRPS / MSIS)</button>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Split selector">
+              <button class="seg-btn active" data-split="all">All Units</button>
+              <button class="seg-btn" data-split="sealed_lockbox">Sealed Lockbox</button>
+              <button class="seg-btn" data-split="dev_confirm">Dev-Confirm</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout-strip" id="track-callout"></div>
+
+        <div class="table-wrap">
+          <table class="lb-table" id="leaderboard-table">
+            <thead id="lb-thead"></thead>
+            <tbody id="lb-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pillars" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Seven Equal-Weight Domain Pillars (Track A · All 336 Units)</h2>
+            <p class="muted">Every domain pillar carries identical 1/7 weight so no single high-frequency or macro archive can distort rankings.</p>
+          </div>
+          <div class="pillar-tabs" id="pillar-tabs"></div>
+        </div>
+        <div class="pillar-grid">
+          <div class="panel">
+            <h3 id="pillar-chart-title">Relative WIS by Method (Lower Is Better)</h3>
+            <div id="pillar-bars" class="bar-chart"></div>
+          </div>
+          <div class="panel">
+            <h3>Why ConformalBenchmark.org Surpasses Legacy Benchmarks</h3>
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Benchmark Dimension</th>
+                  <th>GIFT-Eval / Monash</th>
+                  <th>Microprediction / Elo</th>
+                  <th class="hi">UCFB (Ours)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Dual-Horizon (<code>H=1</code> + <code>H&gt;1</code>)</td><td><code>H&gt;1</code> only</td><td><code>H=1</code> stream</td><td class="hi">Both on unified corpus</td></tr>
+                <tr><td>Equal-Weight Multi-Domain Pillars</td><td>Unweighted</td><td>Live feeds</td><td class="hi">7 equal-weight pillars</td></tr>
+                <tr><td>Formal 95% MCS + BH-FDR DM</td><td>No</td><td>Elo only</td><td class="hi">Full MCS + 10k Boot CIs</td></tr>
+                <tr><td>Zero-Leak Canonical SHA-256 Lock</td><td>Partial</td><td>Live</td><td class="hi">Strict 3-way SHA-256</td></tr>
+                <tr><td>Strict Failure Penalty (No Silent Drops)</td><td>Varies</td><td>Elo penalty</td><td class="hi">100× cap on any fault</td></tr>
+                <tr><td>Calibration + Sharpness Evaluation</td><td>CRPS/MASE</td><td>Log-loss</td><td class="hi">WIS + CRPS + MSIS + cov95/90/50</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pareto" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Pareto Frontier &amp; Multi-Step Calibration Diagnostics</h2>
+            <p class="muted">Full-width interactive frontiers with 95% bootstrap error bars, shaded Pareto-optimal zones, and family color coding. Hover any point for full metrics.</p>
+          </div>
+        </div>
+        <div class="pareto-stack">
+          <div class="panel panel-chart">
+            <div class="chart-head">
+              <div>
+                <h3>Track A (H = 1 · 336 Units): Speed vs. Probabilistic Accuracy Pareto Frontier</h3>
+                <p class="muted small-inline">Bottom-left is optimal (lower error, lower runtime). Vertical whiskers show 95% stratified bootstrap CIs; dashed emerald curve traces the non-dominated Pareto frontier.</p>
+              </div>
+              <div class="legend-pills">
+                <span class="lg-item"><i style="background:#10b981"></i>95% MCS Leaders</span>
+                <span class="lg-item"><i style="background:#06b6d4"></i>CSP Tier 1</span>
+                <span class="lg-item"><i style="background:#818cf8"></i>Classical CP Baselines</span>
+                <span class="lg-item"><i style="background:#fb7185"></i>Laplace / Parametric</span>
+              </div>
+            </div>
+            <svg id="pareto-a" class="pareto-svg-lg" viewBox="0 0 1120 490" role="img" aria-label="Track A Speed vs Accuracy Pareto Frontier"></svg>
+          </div>
+
+          <div class="panel panel-chart">
+            <div class="chart-head">
+              <div>
+                <h3>Track B (H &gt; 1 · 242 Datasets / 2,534 Windows): Multi-Step Accuracy vs. 95% Empirical Coverage</h3>
+                <p class="muted small-inline">Bottom-right inside the shaded green calibration band (0.90–0.96) is optimal. Dashed amber vectors trace direct H &gt; 1 recovery from recursive collapse (CSP v1.0.1 &rarr; v1.1.0).</p>
+              </div>
+              <div class="legend-pills">
+                <span class="lg-item"><i style="background:#10b981"></i>CEP-C4 (#1 MCS)</span>
+                <span class="lg-item"><i style="background:#f59e0b"></i>CSP v1.1.0 (Direct H&gt;1)</span>
+                <span class="lg-item"><i style="background:#06b6d4"></i>CSP Native Direct</span>
+                <span class="lg-item"><i style="background:#ef4444"></i>Recursive Collapse (v1.0.1)</span>
+                <span class="lg-item"><i style="background:#fb7185"></i>Laplace 0.17.0</span>
+              </div>
+            </div>
+            <svg id="pareto-b" class="pareto-svg-lg" viewBox="0 0 1120 470" role="img" aria-label="Track B Accuracy vs Calibration Frontier"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="submit" class="section section-alt">
+      <div class="container">
+        <h2>Reproduce, Submit a Method, &amp; Cite</h2>
+        <div class="two-col-grid">
+          <div class="panel">
+            <h3>Reference Open-Source Libraries</h3>
+            <pre class="code-block"><code># Standalone 3-tier CSP v1.1.0 (CSP, CSP+, CSP-Ultra)
+pip install csp-forecaster
+
+# Full conformal prediction ecosystem (tabular, causal, online, CSP v1.1.0)
+pip install pyconformal</code></pre>
+            <p class="muted small">
+              Open Conformal Standards Network: <code>conformalbenchmark.org</code> · <code>conformalbench.org</code> · <code>conformalforecasting.org</code> · <code>openconformal.org</code>
+            </p>
+          </div>
+          <div class="panel">
+            <h3>BibTeX Citation</h3>
+            <pre class="code-block" id="bibtex-block"><code>@article{manokhin2026ucfb,
+  title   = {The Unified Conformal Forecasting Benchmark (UCFB v1):
+             A Dual-Horizon, Seven-Pillar, Zero-Leak Evaluation of
+             Distribution-Free Probabilistic Time-Series Forecasters},
+  author  = {Manokhin, Valery},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org},
+  note    = {UCFB v1 Frozen Release (Track A: 336 datasets; Track B: 242 datasets / 2,534 windows)}
+}</code></pre>
+            <button class="btn-copy" id="copy-bib">Copy BibTeX</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>ConformalBenchmark.org</strong> — Unified Conformal Forecasting Benchmark (UCFB)</div>
+      <div class="muted">Open scientific standard · MIT License · Reproducible zero-leak evaluation</div>
+    </div>
+  </footer>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
