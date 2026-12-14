@@ -176,18 +176,24 @@ function renderParetoA() {
 
   // Hand-tuned zero-overlap label offsets [dx, dy, align]
   const OFFSETS = {
-    CSP_Ultra:         [16,  -4, 'start'],
-    CSP_Plus:          [16,  -8, 'start'],
-    CSP:               [15,   6, 'start'],
-    BCACI_clip:        [14, -14, 'start'],
-    RCI:               [-14, -14, 'end'],
-    EnbPI_Ridge:       [14,   4, 'start'],
-    AgACI_EnbPI:       [-15,  -4, 'end'],
-    DtACI:             [14,  -4, 'start'],
-    RollingOriginCP:   [14,  15, 'start'],
-    Laplace_skaters:   [-16,  -4, 'end'],
-    WeightedConformal: [-12, -16, 'end'],
-    SplitConformal:    [14,  12, 'start'],
+    ConformalAutoForecast: [18, -22, 'start'],
+    ConformalAutoARIMA:    [18,   0, 'start'],
+    ConformalAutoETS:      [-16, -14, 'end'],
+    ConformalAutoMFLES:    [18,  20, 'start'],
+    ConformalAutoTheta:    [-16,  10, 'end'],
+    ConformalAutoTBATS:    [-16,  24, 'end'],
+    CSP_Ultra:             [16,  -4, 'start'],
+    CSP_Plus:              [16,  -8, 'start'],
+    CSP:                   [15,   6, 'start'],
+    BCACI_clip:            [14, -14, 'start'],
+    RCI:                   [-14, -14, 'end'],
+    EnbPI_Ridge:           [14,   4, 'start'],
+    AgACI_EnbPI:           [-15,  -4, 'end'],
+    DtACI:                 [14,  -4, 'start'],
+    RollingOriginCP:       [14,  15, 'start'],
+    Laplace_skaters:       [-16,  -4, 'end'],
+    WeightedConformal:     [-12, -16, 'end'],
+    SplitConformal:        [14,  12, 'start'],
   };
 
   // Draw 95% CI whiskers first, then points, then clean pill labels
@@ -197,8 +203,9 @@ function renderParetoA() {
     const yLo = sy(Math.max(r.ci95_lo, yMin + 0.005));
     const yHi = sy(Math.min(r.ci95_hi, yMax - 0.005));
     const isMCS = r.mcs_p >= 0.05;
+    const isCF = r.method.startsWith('ConformalAuto');
     const isLap = r.method.includes('Laplace');
-    const col = isMCS ? '#10b981' : (r.method === 'CSP' ? '#06b6d4' : (isLap ? '#fb7185' : '#818cf8'));
+    const col = isMCS ? '#10b981' : (isCF ? '#38bdf8' : (r.method === 'CSP' ? '#06b6d4' : (isLap ? '#fb7185' : '#818cf8')));
 
     // Vertical 95% CI whisker (Chatbot Arena style)
     html += `<line x1="${cx}" x2="${cx}" y1="${yLo}" y2="${yHi}" stroke="${col}" stroke-opacity="0.42" stroke-width="2"/>`;
@@ -210,7 +217,7 @@ function renderParetoA() {
       html += `<circle cx="${cx}" cy="${cy}" r="14" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-opacity="0.5" stroke-width="1.4"/>`;
     }
 
-    const fam = isMCS ? '95% MCS Leader' : (r.method === 'CSP' ? 'CSP Tier 1' : (isLap ? 'Parametric/Skater' : 'Classical CP'));
+    const fam = isMCS ? (isCF ? '95% MCS · ConformalAuto' : '95% MCS Leader') : (isCF ? 'ConformalAuto v0.3.1' : (r.method === 'CSP' ? 'CSP Tier 1' : (isLap ? 'Parametric/Skater' : 'Classical CP')));
     const tipObj = encodeURIComponent(JSON.stringify({
       title: r.method,
       badge: fam,
@@ -241,7 +248,7 @@ function renderParetoB() {
   const svg = document.getElementById('pareto-b');
   const rows = DATA.track_b.all.table;
   const W = 1120, H = 470, pad = { l: 82, r: 44, t: 28, b: 64 };
-  const xMin = 0.56, xMax = 0.99, yMin = 0.54, yMax = 1.05;
+  const xMin = 0.56, xMax = 1.04, yMin = 0.54, yMax = 1.05;
   const sx = x => pad.l + ((x - xMin) / (xMax - xMin)) * (W - pad.l - pad.r);
   const sy = y => pad.t + ((yMax - y) / (yMax - yMin)) * (H - pad.t - pad.b);
 
@@ -297,29 +304,36 @@ function renderParetoB() {
   }
 
   const OFFSETS_B = {
-    CEP_C4_d92c2fa: [-18, -16, 'end'],
-    CSP_Ultra_v110: [-16, -20, 'end'],
-    CSP_Plus_v110:  [16,   16, 'start'],
-    CSP_Ultra:      [14,  -16, 'start'],
-    CSP_Plus:       [14,   18, 'start'],
-    CSP:            [-16,   4, 'end'],
-    CSP_Legacy:     [16,   10, 'start'],
-    'Laplace_0.17.0': [-16, 4, 'end'],
+    CEP_C4_d92c2fa:        [18,  10, 'start'],
+    ConformalAutoETS:      [18,   8, 'start'],
+    ConformalAutoForecast: [24, -14, 'start'],
+    ConformalAutoARIMA:    [-18,  22, 'end'],
+    ConformalAutoTBATS:    [-18,   2, 'end'],
+    CSP_Ultra_v110:        [-22, -18, 'end'],
+    CSP_Plus_v110:         [24, -34, 'start'],
+    ConformalAutoTheta:    [-22, -36, 'end'],
+    CSP_Ultra:             [14,  -16, 'start'],
+    CSP_Plus:              [14,   18, 'start'],
+    ConformalAutoMFLES:    [-18, -18, 'end'],
+    CSP:                   [22, -24, 'start'],
+    CSP_Legacy:            [22, -32, 'start'],
+    'Laplace_0.17.0':      [-16,   4, 'end'],
   };
 
   rows.forEach(r => {
     const cx = sx(r.cov95), cy = sy(r.rel_crps);
     const isCEP = r.method.includes('CEP');
+    const isCF = r.method.startsWith('ConformalAuto');
     const isV110 = r.method.includes('v110');
     const isLap = r.method.includes('Laplace');
     const isBad = r.cov95 < 0.75;
-    const col = isCEP ? '#10b981' : (isV110 ? '#f59e0b' : (isBad ? '#ef4444' : (isLap ? '#fb7185' : '#06b6d4')));
+    const col = isCEP ? '#10b981' : (isCF ? '#38bdf8' : (isV110 ? '#f59e0b' : (isBad ? '#ef4444' : (isLap ? '#fb7185' : '#06b6d4'))));
 
-    if (isCEP || isV110) {
+    if (isCEP || isV110 || (isCF && r.mcs_p >= 0.05)) {
       html += `<circle cx="${cx}" cy="${cy}" r="14" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-opacity="0.55" stroke-width="1.4"/>`;
     }
 
-    const fam = isCEP ? 'Track B #1 (95% MCS)' : (isV110 ? 'Direct H>1 (v1.1.0)' : (isBad ? 'Recursive v1.0.1' : (isLap ? 'Reference Baseline' : 'CSP Native Direct')));
+    const fam = isCEP ? 'Track B #1 (95% MCS)' : (isCF ? 'ConformalAuto v0.3.1' : (isV110 ? 'Direct H>1 (v1.1.0)' : (isBad ? 'Recursive v1.0.1' : (isLap ? 'Reference Baseline' : 'CSP Native Direct'))));
     const tipObj = encodeURIComponent(JSON.stringify({
       title: r.method,
       badge: fam,

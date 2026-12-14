@@ -63,10 +63,10 @@
     <section class="hero">
       <div class="container">
         <div class="badge-row">
-          <span class="pill pill-accent">UCFB v1 Frozen Release</span>
+          <span class="pill pill-accent">UCFB v1.1 Release</span>
           <span class="pill">Zero Cross-Split Leakage (SHA-256)</span>
           <span class="pill">Hansen–Lunde–Nason 95% MCS</span>
-          <span class="pill pill-live">Track A: 336 · Track B: 242 Complete Datasets</span>
+          <span class="pill pill-live">Track A: 336 (19 methods) · Track B: 242 (14 methods)</span>
         </div>
         <h1>The Open Dual-Horizon Standard for Conformal Prediction &amp; Probabilistic Forecasting</h1>
         <p class="hero-lead">
@@ -80,6 +80,7 @@
         <div class="cta-row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;">
           <a href="paper/UCFB_v1_Preprint.pdf" target="_blank" rel="noopener" class="btn-copy" style="text-decoration:none;">Download UCFB v1 Preprint (PDF)</a>
           <a href="https://github.com/valeman/ucfb" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">GitHub: valeman/ucfb</a>
+          <a href="https://github.com/valeman/conformalforecasting" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">conformalforecasting v0.3.1</a>
           <a href="https://github.com/valeman/csp-forecaster" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">csp-forecaster v1.1.0</a>
           <a href="https://github.com/valeman/pyconformal" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">pyconformal</a>
         </div>
@@ -88,22 +89,22 @@
           <div class="kpi-card">
             <div class="kpi-label">Track A Complete Datasets (H = 1)</div>
             <div class="kpi-value" id="kpi-datasets">336</div>
-            <div class="kpi-foot">7 equal-weight domain pillars · 13 evaluated methods</div>
+            <div class="kpi-foot">7 equal-weight domain pillars · 19 evaluated methods</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Track A (H = 1) Leader</div>
-            <div class="kpi-value accent" id="kpi-track-a">CSP-Ultra</div>
-            <div class="kpi-foot" id="kpi-track-a-sub">0.6627 rel WIS (-33.7%) · MCS p = 1.000</div>
+            <div class="kpi-value accent" id="kpi-track-a">ConformalAutoForecast</div>
+            <div class="kpi-foot" id="kpi-track-a-sub">0.6349 rel WIS (-36.5%) · MCS p = 1.000 · 0.26s · 0 faults</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Track B (H &gt; 1) Leader</div>
-            <div class="kpi-value teal" id="kpi-track-b">CEP-C4</div>
-            <div class="kpi-foot" id="kpi-track-b-sub">0.5965 rel CRPS (-40.4% vs Laplace) · 27× faster</div>
+            <div class="kpi-value teal" id="kpi-track-b">CEP-C4 / AutoETS</div>
+            <div class="kpi-foot" id="kpi-track-b-sub">CEP-C4 0.5965 · #1 Open-Source: ConformalAutoETS 0.6483</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Track B Complete Datasets (H &gt; 1)</div>
             <div class="kpi-value">242</div>
-            <div class="kpi-foot">2,534 matched multi-step windows (H = 4..168) · 0 faults</div>
+            <div class="kpi-foot">2,534 matched multi-step windows (H = 4..168) · 14 methods · 0 faults</div>
           </div>
         </div>
       </div>
@@ -196,6 +197,7 @@
               </div>
               <div class="legend-pills">
                 <span class="lg-item"><i style="background:#10b981"></i>95% MCS Leaders</span>
+                <span class="lg-item"><i style="background:#38bdf8"></i>ConformalAuto* (v0.3.1)</span>
                 <span class="lg-item"><i style="background:#06b6d4"></i>CSP Tier 1</span>
                 <span class="lg-item"><i style="background:#818cf8"></i>Classical CP Baselines</span>
                 <span class="lg-item"><i style="background:#fb7185"></i>Laplace / Parametric</span>
@@ -212,6 +214,7 @@
               </div>
               <div class="legend-pills">
                 <span class="lg-item"><i style="background:#10b981"></i>CEP-C4 (#1 MCS)</span>
+                <span class="lg-item"><i style="background:#38bdf8"></i>ConformalAuto* (v0.3.1)</span>
                 <span class="lg-item"><i style="background:#f59e0b"></i>CSP v1.1.0 (Direct H&gt;1)</span>
                 <span class="lg-item"><i style="background:#06b6d4"></i>CSP Native Direct</span>
                 <span class="lg-item"><i style="background:#ef4444"></i>Recursive Collapse (v1.0.1)</span>
@@ -230,7 +233,10 @@
         <div class="two-col-grid">
           <div class="panel">
             <h3>Reference Open-Source Libraries</h3>
-            <pre class="code-block"><code># Standalone 3-tier CSP v1.1.0 (CSP, CSP+, CSP-Ultra)
+            <pre class="code-block"><code># Unified conformal statistical forecasters (ETS, ARIMA, Theta, MFLES, TBATS)
+pip install conformalforecasting
+
+# Standalone 3-tier CSP v1.1.0 (CSP, CSP+, CSP-Ultra)
 pip install csp-forecaster
 
 # Full conformal prediction ecosystem (tabular, causal, online, CSP v1.1.0)
