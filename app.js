@@ -112,7 +112,7 @@ function pillLabel(x, y, text, color, align = 'start') {
 
 function renderParetoA() {
   const svg = document.getElementById('pareto-a');
-  const rows = DATA.track_a.all.table.filter(r => r.method !== 'CSP_Legacy');
+  const rows = DATA.track_a.all.table;
   const W = 1120, H = 490, pad = { l: 82, r: 44, t: 28, b: 64 };
   const xMin = Math.log10(0.045), xMax = Math.log10(15.0);
   const yMin = 0.54, yMax = 1.06;
@@ -316,7 +316,6 @@ function renderParetoB() {
     CSP_Plus:              [14,   18, 'start'],
     ConformalAutoMFLES:    [-18, -18, 'end'],
     CSP:                   [22, -24, 'start'],
-    CSP_Legacy:            [22, -32, 'start'],
     'Laplace_0.17.0':      [-16,   4, 'end'],
   };
 
