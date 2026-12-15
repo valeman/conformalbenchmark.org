@@ -4,24 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB)</title>
-  <meta name="description" content="The open dual-horizon benchmark for distribution-free probabilistic forecasting and conformal prediction: Track A (H=1, 336 datasets across 7 equal-weight pillars) and Track B (H>1, 242 datasets / 2,534 matched windows) with 10,000-draw bootstrap CIs and 95% Model Confidence Sets." />
+  <meta name="description" content="The open dual-horizon benchmark for conformal and statistical probabilistic forecasting: Track A (H=1, 336 active units across 7 equal-weight pillars) and Track B (H>1, 242 views / 228 datasets / 168 canonical bases / 2,534 matched windows) with 10,000-draw bootstrap CIs and 95% Model Confidence Sets." />
   <link rel="canonical" href="https://conformalbenchmark.org/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://conformalbenchmark.org/" />
-  <meta property="og:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1)" />
-  <meta property="og:description" content="Dual-horizon (H=1 and H>1), seven-pillar, cryptographically locked zero-leak benchmark with 95% Model Confidence Sets and reproducible artifacts." />
+  <meta property="og:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.2)" />
+  <meta property="og:description" content="Dual-horizon (H=1 and H>1), seven-pillar, canonical-split benchmark with SHA-256 provenance, 95% Model Confidence Sets, and reproducible artifacts." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB)" />
-  <meta name="twitter:description" content="Track A (H=1): 336 datasets · Track B (H>1): 242 datasets / 2,534 windows · 7 equal-weight pillars · Formal 95% MCS & 10,000-draw bootstrap CIs." />
+  <meta name="twitter:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.2)" />
+  <meta name="twitter:description" content="Track A (H=1): 336 units · Track B (H>1): 242 views / 2,534 windows · 7 equal-weight pillars · Formal 95% MCS & 10,000-draw bootstrap CIs." />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    "name": "Unified Conformal Forecasting Benchmark (UCFB v1)",
+    "name": "Unified Conformal Forecasting Benchmark (UCFB v1.2)",
     "url": "https://conformalbenchmark.org/",
-    "description": "A dual-horizon (H=1 and H>1), seven-pillar, zero-leak open benchmark for distribution-free probabilistic time-series forecasting with SHA-256 canonical-base splits.",
+    "description": "A dual-horizon (H=1 and H>1), seven-pillar, canonical-split open benchmark for conformal and statistical probabilistic time-series forecasting with deterministic SHA-256 canonical-base splits.",
     "license": "https://opensource.org/licenses/MIT",
-    "version": "1.0",
+    "version": "1.2",
     "creator": {
       "@type": "Person",
       "name": "Valery Manokhin",
@@ -47,7 +47,7 @@
         <span class="brand-mark">UCFB</span>
         <div>
           <div class="brand-title">ConformalBenchmark.org</div>
-          <div class="brand-sub">Unified Conformal Forecasting Benchmark · Dual-Horizon · 7 Pillars · Zero-Leak</div>
+          <div class="brand-sub">Unified Conformal Forecasting Benchmark · Dual-Horizon · 7 Pillars · Canonical-Split</div>
         </div>
       </div>
       <nav class="nav">
@@ -55,7 +55,7 @@
         <a href="#pillars">7 Pillars</a>
         <a href="#pareto">Pareto &amp; Calibration</a>
         <a href="#submit">Cite</a>
-        <a href="paper/UCFB_v1_Preprint.pdf" target="_blank" rel="noopener" class="nav-cta">Preprint PDF</a>
+        <a href="paper/UCFB_v1_Preprint.pdf?v=1.2-rev" target="_blank" rel="noopener" class="nav-cta">Preprint PDF</a>
       </nav>
     </div>
   </header>
@@ -64,22 +64,22 @@
     <section class="hero">
       <div class="container">
         <div class="badge-row">
-          <span class="pill pill-accent">UCFB v1.2 Release</span>
-          <span class="pill">Zero Cross-Split Leakage (SHA-256)</span>
+          <span class="pill pill-accent">UCFB v1.2 (Deep-Review Revised)</span>
+          <span class="pill">Canonical-Base SHA-256 Splits</span>
           <span class="pill">Hansen–Lunde–Nason 95% MCS</span>
-          <span class="pill pill-live"><i class="live-dot"></i>Track A: 336 (19 methods) · Track B: 242 (12 methods)</span>
+          <span class="pill pill-live"><i class="live-dot"></i>Track A: 336 (19 methods) · Track B: 242 views (12 methods)</span>
         </div>
         <h1>The Open Dual-Horizon Standard for Conformal Prediction &amp; Probabilistic Forecasting</h1>
         <p class="hero-lead">
           Unlike single-horizon or single-domain leaderboards, <strong>ConformalBenchmark.org (UCFB)</strong> evaluates every forecaster jointly on
-          <strong>Track A (<code>H = 1</code> online conformal calibration, 336 units)</strong> and
-          <strong>Track B (<code>H &gt; 1</code> multi-step forecasting, 242 datasets / 2,534 matched windows)</strong>
+          <strong>Track A (<code>H = 1</code> online conformal calibration, 336 unique canonical bases)</strong> and
+          <strong>Track B (<code>H &gt; 1</code> multi-step forecasting, 242 views / 228 datasets / 168 bases / 2,534 matched windows)</strong>
           across seven equal-weight domains — with strict 100× failure penalties (no silent drops), 10,000-draw paired bootstrap 95% CIs,
-          BH-FDR adjusted Diebold–Mariano tests, and formal Model Confidence Sets.
+          BH-FDR adjusted paired tests, canonical-base sensitivity checks, and formal Model Confidence Sets.
         </p>
 
         <div class="cta-row">
-          <a href="paper/UCFB_v1_Preprint.pdf" target="_blank" rel="noopener" class="btn-primary">Download UCFB v1.2 Preprint (PDF)</a>
+          <a href="paper/UCFB_v1_Preprint.pdf?v=1.2-rev" target="_blank" rel="noopener" class="btn-primary">Download Revised UCFB v1.2 Preprint (PDF · 10 pp)</a>
           <a href="https://github.com/valeman/ucfb" target="_blank" rel="noopener" class="pill">GitHub: valeman/ucfb</a>
           <a href="https://github.com/valeman/conformalforecasting" target="_blank" rel="noopener" class="pill">conformalforecasting v0.3.2</a>
           <a href="https://github.com/valeman/csp-forecaster" target="_blank" rel="noopener" class="pill">csp-forecaster v1.1.0</a>
@@ -198,7 +198,7 @@
                 <tr><td>Dual-Horizon (<code>H=1</code> + <code>H&gt;1</code>)</td><td><code>H&gt;1</code> only</td><td><code>H=1</code> stream</td><td class="hi">Both on unified corpus</td></tr>
                 <tr><td>Equal-Weight Multi-Domain Pillars</td><td>Unweighted</td><td>Live feeds</td><td class="hi">7 equal-weight pillars</td></tr>
                 <tr><td>Formal 95% MCS + BH-FDR DM</td><td>No</td><td>Elo only</td><td class="hi">Full MCS + 10k Boot CIs</td></tr>
-                <tr><td>Zero-Leak Canonical SHA-256 Lock</td><td>Partial</td><td>Live</td><td class="hi">Strict 3-way SHA-256</td></tr>
+                <tr><td>Canonical-Base SHA-256 Splits</td><td>Partial</td><td>Live</td><td class="hi">Strict 3-way SHA-256</td></tr>
                 <tr><td>Strict Failure Penalty (No Silent Drops)</td><td>Varies</td><td>Elo penalty</td><td class="hi">100× cap on any fault</td></tr>
                 <tr><td>Calibration + Sharpness Evaluation</td><td>CRPS/MASE</td><td>Log-loss</td><td class="hi">WIS + CRPS + MSIS + cov95/90/50</td></tr>
               </tbody>
@@ -264,6 +264,9 @@ pip install csp-forecaster
 # Full conformal prediction ecosystem (tabular, causal, online, CSP v1.1.0)
 pip install pyconformal</code></pre>
             <p class="muted small">
+              <strong>Authorship &amp; Provenance:</strong> <code>ucfb</code>, <code>conformalforecasting</code>, <code>csp-forecaster</code>, and <code>pyconformal</code> share first-party authorship (pre-frozen PyPI packages are explicitly separated from third-party baselines and reused-lockbox confirmations in the preprint). Manifests: <code>manifest_track_a.csv</code> &amp; <code>manifest_track_b.csv</code>.
+            </p>
+            <p class="muted small">
               Open Conformal Standards Network: <code>conformalbenchmark.org</code> · <code>conformalbench.org</code> · <code>conformalforecasting.org</code> · <code>openconformal.org</code>
             </p>
           </div>
@@ -271,12 +274,12 @@ pip install pyconformal</code></pre>
             <h3>BibTeX Citation</h3>
             <pre class="code-block" id="bibtex-block"><code>@article{manokhin2026ucfb,
   title   = {Unified Conformal Forecasting Benchmark (UCFB v1.2):
-             A Dual-Horizon, Seven-Pillar, Zero-Leak Evaluation of
-             Distribution-Free Probabilistic Time-Series Forecasters},
+             A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of
+             Conformal and Statistical Probabilistic Forecasters},
   author  = {Manokhin, Valery},
   year    = {2026},
   url     = {https://conformalbenchmark.org},
-  note    = {UCFB v1.2 Release (Frozen v1 Splits: Track A 336 datasets / 19 methods; Track B 242 datasets / 2,534 windows / 12 active methods)}
+  note    = {UCFB v1.2 Deep-Review Revised Edition (Track A: 336 active units / 19 methods; Track B: 242 views / 168 canonical bases / 2,534 windows / 12 active methods)}
 }</code></pre>
             <button class="btn-copy" id="copy-bib">Copy BibTeX</button>
           </div>
@@ -288,7 +291,7 @@ pip install pyconformal</code></pre>
   <footer class="footer">
     <div class="container footer-inner">
       <div><strong>ConformalBenchmark.org</strong> — Unified Conformal Forecasting Benchmark (UCFB)</div>
-      <div class="muted">Open scientific standard · MIT License · Reproducible zero-leak evaluation</div>
+      <div class="muted">Open scientific standard · MIT License · Reproducible canonical-split evaluation</div>
     </div>
   </footer>
 
