@@ -485,7 +485,7 @@ function renderParetoB() {
 
   // All 12 active methods cleanly separated across [0.855, 0.975]
   const TEXT_POS_B = {
-    CEP_C6_dfece1f: 'bottom right',
+    CEP_C6_dfece1f: 'middle right',
     CEP_C4_d92c2fa: 'top left',
     ConformalAutoETS: 'middle right',
     ConformalAutoForecast: 'middle right',
@@ -496,7 +496,7 @@ function renderParetoB() {
     ConformalAutoTheta: 'top left',
     CSP: 'bottom right',
     ConformalAutoMFLES: 'top left',
-    'Laplace_0.17.0': 'middle left',
+    'Laplace_0.17.0': 'bottom left',
   };
 
   const traces = groups.map(g => ({
@@ -535,14 +535,14 @@ function renderParetoB() {
 
   const annotations = [
     {
-      xref: 'x', yref: 'paper', x: 0.952, xanchor: 'left', y: 0.96,
+      xref: 'x', yref: 'paper', x: 0.952, xanchor: 'left', y: 0.97,
       text: 'Target 0.95',
       showarrow: false,
       font: { size: 11, color: '#34d399' },
     },
     {
-      xref: 'x', yref: 'paper', x: 0.93, xanchor: 'center', y: 0.04,
-      text: 'OPTIMAL CALIBRATION BAND (0.90 – 0.96)',
+      xref: 'x', yref: 'paper', x: 0.925, xanchor: 'center', y: 0.97,
+      text: 'OPTIMAL BAND (0.90–0.96)',
       showarrow: false,
       font: { size: 10.5, color: '#6ee7b7' },
     },
