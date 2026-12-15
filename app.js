@@ -22,10 +22,12 @@ function fmtCI(lo, hi) {
   return `[${lo.toFixed(4)}, ${hi.toFixed(4)}]`;
 }
 
-function getFamily(method) {
+function getFamily(method, track) {
   if (method.startsWith('ConformalAuto')) return { key: 'cf', label: 'Auto', cls: 'fam-cf' };
   if (method.startsWith('CEP')) return { key: 'cep', label: 'CEP', cls: 'fam-cep' };
-  if (method.includes('v110')) return { key: 'csp', label: 'CSP v1.1', cls: 'fam-cspv' };
+  if (track === 'track_b' && (method === 'CSP_Ultra' || method === 'CSP_Plus')) {
+    return { key: 'csp', label: 'CSP v1.1', cls: 'fam-cspv' };
+  }
   if (method.startsWith('CSP')) return { key: 'csp', label: 'CSP', cls: 'fam-csp' };
   if (method.includes('Laplace')) return { key: 'cp', label: 'Ref', cls: 'fam-lap' };
   return { key: 'cp', label: 'CP', cls: 'fam-cp' };
@@ -89,7 +91,7 @@ function renderLeaderboard() {
       ${thSort('Wall (s)', 'med_wall_s')}
     </tr>`;
     tbody.innerHTML = rows.map(r => {
-      const fam = getFamily(r.method);
+      const fam = getFamily(r.method, state.track);
       const barCol = r.mcs_p >= 0.05 ? 'linear-gradient(90deg,#10b981,#38bdf8)' : (r.rel_wis_7p >= 1.0 ? '#64748b' : '#818cf8');
       return `
       <tr class="${r.mcs_p >= 0.05 ? 'row-mcs' : ''}">
@@ -108,7 +110,7 @@ function renderLeaderboard() {
       </tr>`;
     }).join('');
   } else {
-    callout.innerHTML = `<strong>Track B (H &gt; 1 Multi-Step Matched Windows) · split = <code>${state.split}</code> (${splitObj.n_ds} datasets, ${splitObj.n_win} windows vs <code>Laplace 0.17.0</code>):</strong> Exposes recursive rollout collapse vs direct <code>h</code>-step conformal residual pools alongside the <code>CEP-C6</code> research champion and <code>ConformalAuto*</code> open-source leaders.`;
+    callout.innerHTML = `<strong>Track B (H &gt; 1 Multi-Step Matched Windows) · split = <code>${state.split}</code> (${splitObj.n_ds} datasets, ${splitObj.n_win} windows vs <code>Laplace 0.17.0</code>):</strong> Evaluates current shipped <code>CSP v1.1.0</code> direct <code>h</code>-step pools, <code>ConformalAuto*</code>, and the <code>CEP-C6</code> research champion (0 faults across all 12 methods).`;
     thead.innerHTML = `<tr>
       <th>#</th><th>Method</th>
       ${thSort('rel CRPS', 'rel_crps')}
@@ -122,7 +124,7 @@ function renderLeaderboard() {
       ${thSort('Wall (s)', 'med_wall_s')}
     </tr>`;
     tbody.innerHTML = rows.map(r => {
-      const fam = getFamily(r.method);
+      const fam = getFamily(r.method, state.track);
       const barCol = r.mcs_p >= 0.05 ? 'linear-gradient(90deg,#10b981,#2dd4bf)' : (r.cov95 < 0.75 ? '#ef4444' : '#38bdf8');
       return `
       <tr class="${r.mcs_p >= 0.05 ? 'row-mcs' : ''}">
@@ -442,7 +444,6 @@ function renderParetoA() {
 function renderParetoB() {
   const el = document.getElementById('pareto-b');
   const rows = DATA.track_b.all.table;
-  const byName = Object.fromEntries(rows.map(r => [r.method, r]));
 
   const groups = [
     {
@@ -460,25 +461,18 @@ function renderParetoB() {
       rows: rows.filter(r => r.method.startsWith('ConformalAuto')),
     },
     {
-      name: 'CSP v1.1.0 (Direct H>1 Fix)',
+      name: 'CSP v1.1.0 (Direct H>1)',
       color: '#f59e0b',
       symbol: 'star',
       size: 14,
-      rows: rows.filter(r => r.method.includes('v110')),
+      rows: rows.filter(r => r.method === 'CSP_Ultra' || r.method === 'CSP_Plus'),
     },
     {
-      name: 'CSP Native Direct',
+      name: 'CSP (Native Direct)',
       color: '#06b6d4',
       symbol: 'circle',
       size: 10,
       rows: rows.filter(r => r.method === 'CSP'),
-    },
-    {
-      name: 'CSP v1.0.1 (Recursive Collapse)',
-      color: '#ef4444',
-      symbol: 'x',
-      size: 11,
-      rows: rows.filter(r => r.method === 'CSP_Ultra' || r.method === 'CSP_Plus'),
     },
     {
       name: 'Laplace 0.17.0 (Ref)',
@@ -489,23 +483,18 @@ function renderParetoB() {
     },
   ];
 
-  const FULL_LABELS_B = new Set([
-    'CEP_C6_dfece1f', 'ConformalAutoETS', 'ConformalAutoARIMA',
-    'CSP_Ultra_v110', 'CSP_Ultra', 'CSP_Plus', 'ConformalAutoMFLES', 'Laplace_0.17.0',
-  ]);
+  // All 12 active methods cleanly separated across [0.855, 0.975]
   const TEXT_POS_B = {
-    CEP_C6_dfece1f: 'bottom left',
+    CEP_C6_dfece1f: 'bottom right',
     CEP_C4_d92c2fa: 'top left',
     ConformalAutoETS: 'middle right',
-    ConformalAutoForecast: 'top right',
+    ConformalAutoForecast: 'middle right',
     ConformalAutoARIMA: 'bottom left',
     ConformalAutoTBATS: 'middle left',
-    CSP_Ultra_v110: 'top right',
-    CSP_Plus_v110: 'bottom right',
-    ConformalAutoTheta: 'middle left',
-    CSP_Ultra: 'bottom center',
-    CSP_Plus: 'top center',
-    CSP: 'top left',
+    CSP_Ultra: 'top right',
+    CSP_Plus: 'bottom right',
+    ConformalAutoTheta: 'top left',
+    CSP: 'bottom right',
     ConformalAutoMFLES: 'top left',
     'Laplace_0.17.0': 'middle left',
   };
@@ -516,7 +505,7 @@ function renderParetoB() {
     mode: 'markers+text',
     x: g.rows.map(r => r.cov95),
     y: g.rows.map(r => r.rel_crps),
-    text: g.rows.map(r => FULL_LABELS_B.has(r.method) ? r.method.replace('Conformal', '') : ''),
+    text: g.rows.map(r => r.method.replace('Conformal', '')),
     customdata: g.rows.map(r => [
       r.method,
       r.rel_crps.toFixed(4),
@@ -546,47 +535,18 @@ function renderParetoB() {
 
   const annotations = [
     {
-      xref: 'x', yref: 'paper', x: 0.65, y: 0.96,
-      text: 'UNDER-COVERAGE ZONE (RECURSIVE ROLLOUT COLLAPSE)',
-      showarrow: false,
-      font: { size: 10.5, color: '#fca5a5' },
-    },
-    {
-      xref: 'x', yref: 'paper', x: 0.956, xanchor: 'left', y: 0.97,
+      xref: 'x', yref: 'paper', x: 0.952, xanchor: 'left', y: 0.96,
       text: 'Target 0.95',
       showarrow: false,
       font: { size: 11, color: '#34d399' },
     },
-  ];
-
-  if (byName.CSP_Ultra && byName.CSP_Ultra_v110) {
-    annotations.push({
-      axref: 'x', ayref: 'y',
-      ax: byName.CSP_Ultra.cov95 + 0.008,
-      ay: byName.CSP_Ultra.rel_crps,
-      xref: 'x', yref: 'y',
-      x: byName.CSP_Ultra_v110.cov95 - 0.007,
-      y: byName.CSP_Ultra_v110.rel_crps,
-      showarrow: true,
-      arrowhead: 3,
-      arrowsize: 1.2,
-      arrowwidth: 2.2,
-      arrowcolor: '#f59e0b',
-      text: '',
-    });
-    annotations.push({
-      xref: 'x', yref: 'y',
-      x: (byName.CSP_Ultra.cov95 + byName.CSP_Ultra_v110.cov95) / 2,
-      y: byName.CSP_Ultra.rel_crps - 0.056,
-      text: 'CSP_Ultra v1.0.1 → v1.1.0 Direct H>1 Fix (+27.4 pp cov95 · -40.3% MSIS)',
+    {
+      xref: 'x', yref: 'paper', x: 0.93, xanchor: 'center', y: 0.04,
+      text: 'OPTIMAL CALIBRATION BAND (0.90 – 0.96)',
       showarrow: false,
-      bgcolor: 'rgba(7, 12, 24, 0.90)',
-      bordercolor: 'rgba(245, 158, 11, 0.65)',
-      borderwidth: 1,
-      borderpad: 5,
-      font: { size: 11, color: '#fcd34d' },
-    });
-  }
+      font: { size: 10.5, color: '#6ee7b7' },
+    },
+  ];
 
   const layout = {
     paper_bgcolor: 'rgba(11, 18, 36, 0)',
@@ -609,7 +569,7 @@ function renderParetoB() {
       font: { size: 11.5, color: '#cbd5e1' },
     },
     xaxis: {
-      range: [0.56, 1.02],
+      range: [0.852, 0.975],
       title: { text: 'Empirical 95% Interval Coverage (Closer to 0.95 Target Is Better)', standoff: 10 },
       gridcolor: 'rgba(148, 163, 184, 0.11)',
       zeroline: false,
@@ -617,7 +577,7 @@ function renderParetoB() {
       tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#94a3b8' },
     },
     yaxis: {
-      range: [0.54, 1.05],
+      range: [0.555, 1.045],
       title: { text: 'Relative CRPS vs Laplace 0.17.0 (Lower Is Better)', standoff: 10 },
       gridcolor: 'rgba(148, 163, 184, 0.12)',
       zeroline: false,
@@ -625,10 +585,6 @@ function renderParetoB() {
       tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#94a3b8' },
     },
     shapes: [
-      {
-        type: 'rect', xref: 'x', yref: 'paper', x0: 0.56, x1: 0.75, y0: 0, y1: 1,
-        fillcolor: 'rgba(239, 68, 68, 0.09)', line: { width: 0 },
-      },
       {
         type: 'rect', xref: 'x', yref: 'paper', x0: 0.90, x1: 0.96, y0: 0, y1: 1,
         fillcolor: 'rgba(16, 185, 129, 0.12)', line: { width: 0 },
@@ -643,32 +599,15 @@ function renderParetoB() {
 
   Plotly.newPlot(el, traces, layout, PLOTLY_CONFIG);
 
-  function applyLabelsB(showAll) {
-    groups.forEach((g, idx) => {
-      const txt = g.rows.map(r => (showAll || FULL_LABELS_B.has(r.method)) ? r.method.replace('Conformal', '') : '');
-      Plotly.restyle(el, { text: [txt] }, [idx]);
-    });
-  }
-
-  el.on('plotly_relayout', ev => {
-    if (ev['xaxis.autorange']) {
-      applyLabelsB(false);
-    } else if (ev['xaxis.range[0]'] !== undefined && ev['xaxis.range[1]'] !== undefined) {
-      applyLabelsB((ev['xaxis.range[1]'] - ev['xaxis.range[0]']) < 0.20);
-    }
-  });
-
   document.querySelectorAll('[data-zoom-b]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-zoom-b]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const mode = btn.dataset.zoomB;
       if (mode === 'full') {
-        Plotly.relayout(el, { 'xaxis.range': [0.56, 1.02], 'yaxis.range': [0.54, 1.05] });
-        applyLabelsB(false);
+        Plotly.relayout(el, { 'xaxis.range': [0.852, 0.975], 'yaxis.range': [0.555, 1.045] });
       } else if (mode === 'band') {
-        Plotly.relayout(el, { 'xaxis.range': [0.855, 0.97], 'yaxis.range': [0.555, 0.765] });
-        applyLabelsB(true);
+        Plotly.relayout(el, { 'xaxis.range': [0.878, 0.945], 'yaxis.range': [0.565, 0.725] });
       }
     });
   });
@@ -689,9 +628,11 @@ async function init() {
   });
   document.querySelectorAll('[data-split]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-split]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.split = btn.dataset.split;
+      const sp = btn.dataset.split;
+      document.querySelectorAll('[data-split]').forEach(b => {
+        b.classList.toggle('active', b.dataset.split === sp);
+      });
+      state.split = sp;
       renderLeaderboard();
     });
   });

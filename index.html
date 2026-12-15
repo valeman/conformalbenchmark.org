@@ -67,7 +67,7 @@
           <span class="pill pill-accent">UCFB v1.2 Release</span>
           <span class="pill">Zero Cross-Split Leakage (SHA-256)</span>
           <span class="pill">Hansen–Lunde–Nason 95% MCS</span>
-          <span class="pill pill-live"><i class="live-dot"></i>Track A: 336 (19 methods) · Track B: 242 (14 methods)</span>
+          <span class="pill pill-live"><i class="live-dot"></i>Track A: 336 (19 methods) · Track B: 242 (12 methods)</span>
         </div>
         <h1>The Open Dual-Horizon Standard for Conformal Prediction &amp; Probabilistic Forecasting</h1>
         <p class="hero-lead">
@@ -105,7 +105,7 @@
           <div class="kpi-card">
             <div class="kpi-label">Track B Corpus (H &gt; 1)</div>
             <div class="kpi-value">242</div>
-            <div class="kpi-foot"><strong>2,534 matched windows</strong> (H = 4..168) · 14 methods · 0 faults</div>
+            <div class="kpi-foot"><strong>2,534 matched windows</strong> (H = 4..168) · 12 methods · 0 faults</div>
           </div>
         </div>
       </div>
@@ -129,6 +129,21 @@
               <button class="seg-btn" data-split="dev_confirm">Dev-Confirm</button>
             </div>
           </div>
+        </div>
+
+        <div class="split-explainer" role="group" aria-label="Evaluation split definitions">
+          <button type="button" class="split-card active" data-split="all">
+            <div class="split-card-head"><strong>All Units</strong><span class="split-pct">100%</span></div>
+            <p>Complete canonical corpus across all three partitions (Track A: 336 units · Track B: 242 datasets / 2,534 windows).</p>
+          </button>
+          <button type="button" class="split-card" data-split="dev_confirm">
+            <div class="split-card-head"><strong>Dev-Confirm</strong><span class="split-pct">~35%</span></div>
+            <p>Internal promotion gate used to verify candidates and filter out fast-dev overfitting before lockbox scoring.</p>
+          </button>
+          <button type="button" class="split-card" data-split="sealed_lockbox">
+            <div class="split-card-head"><strong>Sealed Lockbox</strong><span class="split-pct">~40%</span></div>
+            <p>One-shot blinded test split never used for tuning or hyperparameter selection, preventing adaptive overfitting (SHA-256 isolated).</p>
+          </button>
         </div>
 
         <div class="callout-strip" id="track-callout"></div>
@@ -221,11 +236,11 @@
             <div class="chart-head">
               <div>
                 <h3>Track B (H &gt; 1 · 242 Datasets / 2,534 Windows): Multi-Step Accuracy vs. 95% Empirical Coverage</h3>
-                <p class="muted small-inline">Bottom-right inside the shaded green band (0.90–0.96) is optimal. Drag to zoom into the top cluster. The dashed amber arrow traces the fix from recursive <code>CSP_Ultra v1.0.1</code> (0.622 cov95) to direct <code>H &gt; 1</code> <code>CSP_Ultra v1.1.0</code> (0.896 cov95).</p>
+                <p class="muted small-inline">Bottom-right inside the shaded green band (0.90–0.96) is optimal. Shows current shipped <code>CSP v1.1.0</code> direct multi-step pools alongside <code>CEP</code> and <code>ConformalAuto*</code> (archived <code>v1.0.1</code> ablation is in the preprint).</p>
               </div>
               <div class="zoom-bar" role="group" aria-label="Track B zoom presets">
-                <button class="zoom-btn active" data-zoom-b="full">Full View</button>
-                <button class="zoom-btn" data-zoom-b="band">Zoom: Top Calibration Cluster (0.85–0.96)</button>
+                <button class="zoom-btn active" data-zoom-b="full">Full View (All 12 Methods)</button>
+                <button class="zoom-btn" data-zoom-b="band">Zoom: Top Leaders Cluster</button>
               </div>
             </div>
             <div id="pareto-b" class="plotly-box" role="img" aria-label="Track B Interactive Accuracy vs Calibration Frontier"></div>
@@ -261,7 +276,7 @@ pip install pyconformal</code></pre>
   author  = {Manokhin, Valery},
   year    = {2026},
   url     = {https://conformalbenchmark.org},
-  note    = {UCFB v1.2 Release (Frozen v1 Splits: Track A 336 datasets / 19 methods; Track B 242 datasets / 2,534 windows / 14 methods)}
+  note    = {UCFB v1.2 Release (Frozen v1 Splits: Track A 336 datasets / 19 methods; Track B 242 datasets / 2,534 windows / 12 active methods)}
 }</code></pre>
             <button class="btn-copy" id="copy-bib">Copy BibTeX</button>
           </div>

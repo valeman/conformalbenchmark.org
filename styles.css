@@ -209,6 +209,33 @@ h3 { font-size: 1.04rem; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.
 }
 .sort-hint { font-size: 0.77rem; color: var(--muted); }
 
+.split-explainer {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  margin-bottom: 14px;
+}
+.split-card {
+  text-align: left; font-family: inherit; cursor: pointer;
+  background: rgba(17, 26, 48, 0.72); border: 1px solid var(--panel-border);
+  border-radius: 11px; padding: 11px 14px; color: var(--text);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.split-card:hover { border-color: var(--panel-border-hi); background: rgba(21, 32, 59, 0.92); }
+.split-card.active {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(37, 99, 235, 0.14);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.22) inset;
+}
+.split-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 4px; font-size: 0.84rem;
+}
+.split-pct {
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+  color: var(--sky); background: rgba(56, 189, 248, 0.12);
+  padding: 1px 7px; border-radius: 999px;
+}
+.split-card p { margin: 0; font-size: 0.77rem; color: var(--muted); line-height: 1.42; }
+
 .callout-strip {
   background: rgba(37, 99, 235, 0.09); border: 1px solid rgba(96, 165, 250, 0.24);
   border-radius: 11px; padding: 12px 16px; margin-bottom: 14px; font-size: 0.86rem; color: #dbeafe;
@@ -396,7 +423,7 @@ h3 { font-size: 1.04rem; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.
   .pillar-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 820px) {
-  .two-col-grid { grid-template-columns: 1fr; }
+  .two-col-grid, .split-explainer { grid-template-columns: 1fr; }
   .brand-sub { display: none; }
 }
 @media (max-width: 600px) {
