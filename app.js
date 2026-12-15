@@ -114,7 +114,7 @@ function renderParetoA() {
   const svg = document.getElementById('pareto-a');
   const rows = DATA.track_a.all.table;
   const W = 1120, H = 490, pad = { l: 82, r: 44, t: 28, b: 64 };
-  const xMin = Math.log10(0.045), xMax = Math.log10(15.0);
+  const xMin = Math.log10(0.045), xMax = Math.log10(240.0);
   const yMin = 0.54, yMax = 1.06;
   const sx = x => pad.l + ((x - xMin) / (xMax - xMin)) * (W - pad.l - pad.r);
   const sy = y => pad.t + ((yMax - y) / (yMax - yMin)) * (H - pad.t - pad.b);
@@ -159,7 +159,7 @@ function renderParetoA() {
   });
 
   // Vertical log-time gridlines
-  [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10].forEach(xv => {
+  [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 100].forEach(xv => {
     const px = sx(Math.log10(xv));
     html += `<line x1="${px}" x2="${px}" y1="${pad.t}" y2="${H - pad.b}" stroke="rgba(148,163,184,0.12)"/>`;
     html += `<text x="${px}" y="${H - pad.b + 22}" fill="#94a3b8" font-size="12" text-anchor="middle" font-family="JetBrains Mono">${xv}s</text>`;
@@ -182,6 +182,7 @@ function renderParetoA() {
     ConformalAutoMFLES:    [18,  20, 'start'],
     ConformalAutoTheta:    [-16,  10, 'end'],
     ConformalAutoTBATS:    [-16,  24, 'end'],
+    CEP_C6_dfece1f:        [-16,  -4, 'end'],
     CSP_Ultra:             [16,  -4, 'start'],
     CSP_Plus:              [16,  -8, 'start'],
     CSP:                   [15,   6, 'start'],
@@ -217,7 +218,7 @@ function renderParetoA() {
       html += `<circle cx="${cx}" cy="${cy}" r="14" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-opacity="0.5" stroke-width="1.4"/>`;
     }
 
-    const fam = isMCS ? (isCF ? '95% MCS · ConformalAuto' : '95% MCS Leader') : (isCF ? 'ConformalAuto v0.3.1' : (r.method === 'CSP' ? 'CSP Tier 1' : (isLap ? 'Parametric/Skater' : 'Classical CP')));
+    const fam = isMCS ? (isCF ? '95% MCS · ConformalAuto' : (r.method.includes('CEP') ? '95% MCS · CEP-C6' : '95% MCS Leader')) : (isCF ? 'ConformalAuto v0.3.1' : (r.method === 'CSP' ? 'CSP Tier 1' : (isLap ? 'Parametric/Skater' : 'Classical CP')));
     const tipObj = encodeURIComponent(JSON.stringify({
       title: r.method,
       badge: fam,
@@ -304,7 +305,8 @@ function renderParetoB() {
   }
 
   const OFFSETS_B = {
-    CEP_C4_d92c2fa:        [18,  10, 'start'],
+    CEP_C6_dfece1f:        [18, -14, 'start'],
+    CEP_C4_d92c2fa:        [18,  14, 'start'],
     ConformalAutoETS:      [18,   8, 'start'],
     ConformalAutoForecast: [24, -14, 'start'],
     ConformalAutoARIMA:    [-18,  22, 'end'],
@@ -332,7 +334,7 @@ function renderParetoB() {
       html += `<circle cx="${cx}" cy="${cy}" r="14" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-opacity="0.55" stroke-width="1.4"/>`;
     }
 
-    const fam = isCEP ? 'Track B #1 (95% MCS)' : (isCF ? 'ConformalAuto v0.3.1' : (isV110 ? 'Direct H>1 (v1.1.0)' : (isBad ? 'Recursive v1.0.1' : (isLap ? 'Reference Baseline' : 'CSP Native Direct'))));
+    const fam = isCEP ? (r.mcs_p >= 0.999 ? 'Track B #1 (95% MCS)' : 'CEP (95% MCS)') : (isCF ? 'ConformalAuto v0.3.1' : (isV110 ? 'Direct H>1 (v1.1.0)' : (isBad ? 'Recursive v1.0.1' : (isLap ? 'Reference Baseline' : 'CSP Native Direct'))));
     const tipObj = encodeURIComponent(JSON.stringify({
       title: r.method,
       badge: fam,

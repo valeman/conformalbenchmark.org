@@ -63,10 +63,10 @@
     <section class="hero">
       <div class="container">
         <div class="badge-row">
-          <span class="pill pill-accent">UCFB v1.1 Release</span>
+          <span class="pill pill-accent">UCFB v1.2 Release</span>
           <span class="pill">Zero Cross-Split Leakage (SHA-256)</span>
           <span class="pill">Hansen–Lunde–Nason 95% MCS</span>
-          <span class="pill pill-live">Track A: 336 (18 methods) · Track B: 242 (13 methods)</span>
+          <span class="pill pill-live">Track A: 336 (19 methods) · Track B: 242 (14 methods)</span>
         </div>
         <h1>The Open Dual-Horizon Standard for Conformal Prediction &amp; Probabilistic Forecasting</h1>
         <p class="hero-lead">
@@ -78,9 +78,9 @@
         </p>
 
         <div class="cta-row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;">
-          <a href="paper/UCFB_v1_Preprint.pdf" target="_blank" rel="noopener" class="btn-copy" style="text-decoration:none;">Download UCFB v1.1 Preprint (PDF)</a>
+          <a href="paper/UCFB_v1_Preprint.pdf" target="_blank" rel="noopener" class="btn-copy" style="text-decoration:none;">Download UCFB v1.2 Preprint (PDF)</a>
           <a href="https://github.com/valeman/ucfb" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">GitHub: valeman/ucfb</a>
-          <a href="https://github.com/valeman/conformalforecasting" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">conformalforecasting v0.3.1</a>
+          <a href="https://github.com/valeman/conformalforecasting" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">conformalforecasting v0.3.2</a>
           <a href="https://github.com/valeman/csp-forecaster" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">csp-forecaster v1.1.0</a>
           <a href="https://github.com/valeman/pyconformal" target="_blank" rel="noopener" class="pill" style="text-decoration:none;padding:8px 14px;color:#e8eefc;">pyconformal</a>
         </div>
@@ -89,7 +89,7 @@
           <div class="kpi-card">
             <div class="kpi-label">Track A Complete Datasets (H = 1)</div>
             <div class="kpi-value" id="kpi-datasets">336</div>
-            <div class="kpi-foot">7 equal-weight domain pillars · 18 evaluated methods</div>
+            <div class="kpi-foot">7 equal-weight domain pillars · 19 evaluated methods</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Track A (H = 1) Leader</div>
@@ -98,13 +98,13 @@
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Track B (H &gt; 1) Leader</div>
-            <div class="kpi-value teal" id="kpi-track-b">CEP-C4 / AutoETS</div>
-            <div class="kpi-foot" id="kpi-track-b-sub">CEP-C4 0.5965 · #1 Open-Source: ConformalAutoETS 0.6483</div>
+            <div class="kpi-value teal" id="kpi-track-b">CEP-C6 / AutoETS</div>
+            <div class="kpi-foot" id="kpi-track-b-sub">CEP-C6 0.5960 (0.030s, MCS #1) · #1 Open-Source: AutoETS 0.6483</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Track B Complete Datasets (H &gt; 1)</div>
             <div class="kpi-value">242</div>
-            <div class="kpi-foot">2,534 matched multi-step windows (H = 4..168) · 13 methods · 0 faults</div>
+            <div class="kpi-foot">2,534 matched multi-step windows (H = 4..168) · 14 methods · 0 faults</div>
           </div>
         </div>
       </div>
@@ -213,7 +213,7 @@
                 <p class="muted small-inline">Bottom-right inside the shaded green calibration band (0.90–0.96) is optimal. Dashed amber vectors trace direct H &gt; 1 recovery from recursive collapse (CSP v1.0.1 &rarr; v1.1.0).</p>
               </div>
               <div class="legend-pills">
-                <span class="lg-item"><i style="background:#10b981"></i>CEP-C4 (#1 MCS)</span>
+                <span class="lg-item"><i style="background:#10b981"></i>CEP-C6 / C4 (95% MCS)</span>
                 <span class="lg-item"><i style="background:#38bdf8"></i>ConformalAuto* (v0.3.1)</span>
                 <span class="lg-item"><i style="background:#f59e0b"></i>CSP v1.1.0 (Direct H&gt;1)</span>
                 <span class="lg-item"><i style="background:#06b6d4"></i>CSP Native Direct</span>
@@ -248,13 +248,13 @@ pip install pyconformal</code></pre>
           <div class="panel">
             <h3>BibTeX Citation</h3>
             <pre class="code-block" id="bibtex-block"><code>@article{manokhin2026ucfb,
-  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.1):
+  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.2):
              A Dual-Horizon, Seven-Pillar, Zero-Leak Evaluation of
              Distribution-Free Probabilistic Time-Series Forecasters},
   author  = {Manokhin, Valery},
   year    = {2026},
   url     = {https://conformalbenchmark.org},
-  note    = {UCFB v1.1 Release (Frozen v1 Splits: Track A 336 datasets / 18 methods; Track B 242 datasets / 2,534 windows / 13 methods)}
+  note    = {UCFB v1.2 Release (Frozen v1 Splits: Track A 336 datasets / 19 methods; Track B 242 datasets / 2,534 windows / 14 methods)}
 }</code></pre>
             <button class="btn-copy" id="copy-bib">Copy BibTeX</button>
           </div>
