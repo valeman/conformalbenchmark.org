@@ -269,11 +269,13 @@
       : h.indexOf('russianmathbooks.com') > -1 ? 'russianmathbooks'
       : h.indexOf('dailymath.academy') > -1 ? 'dailymath' : 'other';
 
-    var kind = target === 'valeriy_ai' ? 'about_author_click' : 'out_' + target;
+    var bookAd = a.getAttribute('data-book-ad');
+    var kind = bookAd ? ('book_advert_' + bookAd) : (target === 'valeriy_ai' ? 'about_author_click' : 'out_' + target);
     sendTrack(kind, { value: (u.origin + u.pathname).slice(0, 220) }, true);
     var props = {
       site: SITE_TAG,
       target: target,
+      book_ad: bookAd || undefined,
       destination: h,
       link_text: (a.textContent || '').trim().slice(0, 80),
       page: location.pathname,
