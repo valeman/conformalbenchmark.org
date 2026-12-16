@@ -1,0 +1,7 @@
+{
+  "name": "conformalbenchmark-org",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.2)"
+}

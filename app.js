@@ -624,6 +624,7 @@ async function init() {
       state.track = btn.dataset.track;
       state.sortKey = null;
       renderLeaderboard();
+      if (typeof window.ucfbTrack === 'function') window.ucfbTrack('leaderboard_track', state.track);
     });
   });
   document.querySelectorAll('[data-split]').forEach(btn => {
@@ -634,6 +635,7 @@ async function init() {
       });
       state.split = sp;
       renderLeaderboard();
+      if (typeof window.ucfbTrack === 'function') window.ucfbTrack('leaderboard_split', sp);
     });
   });
   document.querySelectorAll('[data-family]').forEach(btn => {
@@ -642,12 +644,14 @@ async function init() {
       btn.classList.add('active');
       state.family = btn.dataset.family;
       renderLeaderboard();
+      if (typeof window.ucfbTrack === 'function') window.ucfbTrack('leaderboard_family', state.family);
     });
   });
 
   document.getElementById('copy-bib').addEventListener('click', () => {
     navigator.clipboard.writeText(document.getElementById('bibtex-block').textContent.trim());
     document.getElementById('copy-bib').textContent = 'Copied!';
+    if (typeof window.ucfbTrack === 'function') window.ucfbTrack('bibtex_copy', 'ucfb_v1_2');
     setTimeout(() => { document.getElementById('copy-bib').textContent = 'Copy BibTeX'; }, 1600);
   });
 

@@ -1,3 +1,22 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
 Sitemap: https://conformalbenchmark.org/sitemap.xml
+# llms.txt: https://conformalbenchmark.org/llms.txt
+# llms-full.txt: https://conformalbenchmark.org/llms-full.txt

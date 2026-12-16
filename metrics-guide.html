@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forecasting &amp; Conformal Calibration Metrics Guide (WIS, CRPS, MSIS, MCS) — ConformalBenchmark.org</title>
+  <meta name="description" content="Rigorous guide to probabilistic forecasting and conformal prediction evaluation metrics used in UCFB v1.2: Weighted Interval Score (WIS), CRPS, MSIS, Empirical Coverage (cov95/cov90/cov50), Bootstrap CIs, Diebold–Mariano, BH-FDR, and 95% Model Confidence Sets." />
+  <meta name="theme-color" content="#070c18" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://conformalbenchmark.org/metrics-guide" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://conformalbenchmark.org/metrics-guide" />
+  <meta property="og:title" content="Probabilistic Forecasting &amp; Conformal Metrics Guide — ConformalBenchmark.org" />
+  <meta property="og:description" content="Exact formulas and interpretation rules for WIS, CRPS, MSIS, Empirical Coverage, BH-FDR Diebold–Mariano, and 95% Model Confidence Sets." />
+  <meta property="og:image" content="https://conformalbenchmark.org/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Probabilistic Forecasting &amp; Conformal Metrics Guide — ConformalBenchmark.org" />
+  <meta name="twitter:description" content="WIS, CRPS, MSIS, cov95/cov90/cov50, paired bootstrap CIs, and 95% MCS explained." />
+  <meta name="twitter:image" content="https://conformalbenchmark.org/og-image.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Probabilistic Forecasting & Conformal Calibration Metrics Guide",
+        "url": "https://conformalbenchmark.org/metrics-guide",
+        "dateModified": "2026-12-16",
+        "author": {
+          "@type": "Person",
+          "name": "Valery Manokhin",
+          "url": "https://valeriy.ai/",
+          "sameAs": "https://orcid.org/0000-0003-4040-554X"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "ConformalBenchmark.org",
+          "url": "https://conformalbenchmark.org/"
+        },
+        "about": ["Weighted Interval Score", "CRPS", "MSIS", "Conformal Coverage", "Model Confidence Sets"]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "ConformalBenchmark.org", "item": "https://conformalbenchmark.org/" },
+          { "@type": "ListItem", "position": 2, "name": "Metrics Guide", "item": "https://conformalbenchmark.org/metrics-guide" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" style="text-decoration:none;color:inherit">
+        <span class="brand-mark">UCFB</span>
+        <div>
+          <div class="brand-title">ConformalBenchmark.org</div>
+          <div class="brand-sub">Unified Conformal Forecasting Benchmark · Dual-Horizon · 7 Pillars</div>
+        </div>
+      </a>
+      <nav class="nav">
+        <a href="/#leaderboards">Leaderboards</a>
+        <a href="/methodology">Methodology</a>
+        <a href="/metrics-guide" style="color:#fff">Metrics Guide</a>
+        <a href="/faq">FAQ</a>
+        <button type="button" class="nav-submit" data-open-submit>Submit a Model</button>
+        <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=nav&utm_campaign=about_author" target="_blank" rel="noopener" class="nav-author">About the Author ↗</a>
+        <a href="/paper/UCFB_v1_Preprint.pdf?v=1.2-rev" target="_blank" rel="noopener" class="nav-cta">Preprint PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container prose-wrap">
+      <div class="badge-row">
+        <span class="pill pill-accent">Strictly Proper Scoring Rules</span>
+        <span class="pill">Calibration + Sharpness</span>
+        <span class="pill">UCFB v1.2 Standard</span>
+      </div>
+      <h1>Probabilistic Forecasting &amp; Conformal Calibration Metrics Guide</h1>
+      <p class="hero-lead">
+        Point metrics such as MAPE or RMSE hide interval collapse, overconfident tails, and asymmetric risk. Every leaderboard metric on <strong>ConformalBenchmark.org</strong> jointly evaluates <strong>sharpness</strong> (how tight intervals are) and <strong>calibration</strong> (whether intervals actually cover future observations at the nominal rate).
+      </p>
+
+      <div class="prose-card">
+        <h2>1. Weighted Interval Score (WIS) — Track A Primary Metric</h2>
+        <p>The Weighted Interval Score is a strictly proper scoring rule for quantile and central prediction-interval forecasts, closely approximating CRPS across a discrete grid of nominal prediction intervals (such as 50%, 80%, 90%, and 95%).</p>
+        <div class="formula-box">IS_alpha(l, u; y) = (u - l) + (2 / alpha) * (l - y) * 1{y &lt; l} + (2 / alpha) * (y - u) * 1{y &gt; u}
+WIS = (1 / (K + 0.5)) * (0.5 * |y - m| + sum_{k=1..K} (alpha_k / 2) * IS_{alpha_k}(l_k, u_k; y))</div>
+        <p><strong>How to read Track A <code>rel WIS (7P)</code>:</strong> Each method's WIS is normalized by the <code>SplitConformal</code> baseline per unit and averaged with equal <code>1/7</code> weight across the seven domain pillars. Lower is strictly better: <code>0.6349</code> (<code>ConformalAutoForecast</code>) means a <strong>36.5% reduction in interval loss</strong> relative to standard split conformal prediction.</p>
+      </div>
+
+      <div class="prose-card">
+        <h2>2. Continuous Ranked Probability Score (CRPS) — Track B Primary Metric</h2>
+        <p>CRPS generalizes Mean Absolute Error from point forecasts to full predictive cumulative distribution functions <code>F</code>. It is strictly proper — minimized in expectation only by the true conditional distribution.</p>
+        <div class="formula-box">CRPS(F, y) = integral_{-inf}^{+inf} (F(z) - 1{y &lt;= z})^2 dz</div>
+        <p><strong>How to read Track B <code>rel CRPS</code>:</strong> Computed across <code>242</code> dataset views and <code>2,534</code> matched multi-step windows (<code>H = 4..168</code>) relative to <code>SeasonalNaive_Laplace</code> (<code>1.0000</code>). On Track B, <code>CEP_C6_dfece1f</code> achieves <code>0.5960</code> (-40.4% vs. reference) and the top open-source PyPI model <code>ConformalAutoETS</code> achieves <code>0.6483</code> (-35.2%).</p>
+      </div>
+
+      <div class="prose-card">
+        <h2>3. Mean Scaled Interval Score (MSIS) — Scale-Free Multi-Step Sharpness</h2>
+        <p>MSIS divides the Winkler interval score by the in-sample seasonal naive scale, making multi-step interval quality directly comparable across series with wildly different magnitudes (e.g., megawatts vs. unit SKU counts).</p>
+        <div class="formula-box">MSIS = (1 / H) * sum_{h=1..H} IS_alpha(l_h, u_h; y_h) / scale_seasonal_naive</div>
+      </div>
+
+      <div class="prose-card">
+        <h2>4. Empirical Coverage (<code>cov95</code>, <code>cov90</code>, <code>cov50</code>)</h2>
+        <p>Coverage measures the realized fraction of out-of-sample targets falling inside each nominal interval:</p>
+        <ul>
+          <li><strong>Optimal band for 95% intervals:</strong> Values close to <code>0.95</code> (specifically the shaded <code>0.90–0.96</code> band on the Track B Pareto plot) indicate reliable calibration without wasteful over-widening.</li>
+          <li><strong>Under-coverage (e.g., &lt; 0.85 for nominal 95%):</strong> Signals systematic overconfidence — common in uncalibrated GBDT or neural quantile forecasts under regime shift.</li>
+          <li><strong>Over-coverage (e.g., &gt; 0.985):</strong> Safe but typically wastes interval width, which WIS, CRPS, and MSIS automatically penalize.</li>
+        </ul>
+      </div>
+
+      <div class="prose-card">
+        <h2>5. Formal Statistical Testing: Bootstrap CIs, BH-FDR DM &amp; 95% MCS</h2>
+        <ul>
+          <li><strong>10,000-Draw Paired Bootstrap 95% CIs:</strong> Measures uncertainty around aggregate relative WIS/CRPS/MSIS by resampling paired evaluation units with stratification across all 7 pillars.</li>
+          <li><strong>Diebold–Mariano (DM) + BH-FDR:</strong> Tests whether loss differentials vs. the reference baseline are statistically distinct from zero after Benjamini–Hochberg multiple-testing correction.</li>
+          <li><strong>Hansen–Lunde–Nason 95% Model Confidence Set (MCS):</strong> Iteratively eliminates demonstrably inferior models until all remaining candidates are statistically indistinguishable at the 5% level (<code>mcs_p &gt;= 0.05</code>). A method with <code>★ MCS #1 (1.000)</code> is the highest-ranked surviving member.</li>
+        </ul>
+      </div>
+
+      <div class="prose-card">
+        <h2>Further Reading &amp; Reference Books</h2>
+        <p>For complete derivations, Python implementations, and real-world case studies of forecastability, proper scoring rules, and conformal prediction intervals, see Dr. Valery Manokhin's books on <a href="https://valeriy.ai/books/?utm_source=conformalbenchmark&utm_medium=metrics_guide&utm_campaign=books" target="_blank" rel="noopener">valeriy.ai/books ↗</a>:</p>
+        <ul>
+          <li><a href="https://valeriy.ai/books/forecasting-metrics-that-dont-lie/?utm_source=conformalbenchmark&utm_medium=metrics_guide" target="_blank" rel="noopener">Forecasting Metrics That Don't Lie ↗</a> — 12 chapters covering MAE, MASE, RMSSE, CRPS, pinball loss, WIS, and conformal coverage.</li>
+          <li><a href="https://valeriy.ai/books/probabilistic-forecasting-with-conformal-prediction/?utm_source=conformalbenchmark&utm_medium=metrics_guide" target="_blank" rel="noopener">Probabilistic Forecasting with Conformal Prediction in Python ↗</a> — EnbPI, ACI, Conformal Seasonal Pools, and multi-horizon intervals.</li>
+          <li><a href="https://valeriy.ai/books/applied-conformal-prediction/?utm_source=conformalbenchmark&utm_medium=metrics_guide" target="_blank" rel="noopener">Applied Conformal Prediction ↗</a> — Split, full, cross-conformal, CQR, and Venn–ABERS probability calibration.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>ConformalBenchmark.org</strong> — Unified Conformal Forecasting Benchmark (UCFB v1.2)</div>
+      <div class="footer-links">
+        <a href="/">Leaderboards</a>
+        <a href="/methodology">Methodology</a>
+        <a href="/metrics-guide">Metrics Guide</a>
+        <a href="/faq">FAQ</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=footer&utm_campaign=about_author" target="_blank" rel="noopener">About the Author ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/submit-modal.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frequently Asked Questions (FAQ) — ConformalBenchmark.org (UCFB v1.2)</title>
+  <meta name="description" content="Answers to the most common questions about ConformalBenchmark.org (UCFB v1.2): Track A vs Track B, comparison with GIFT-Eval and Monash, Sealed Lockbox splits, 100x failure penalties, 95% Model Confidence Sets, and submitting models." />
+  <meta name="theme-color" content="#070c18" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://conformalbenchmark.org/faq" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://conformalbenchmark.org/faq" />
+  <meta property="og:title" content="FAQ — ConformalBenchmark.org (UCFB v1.2)" />
+  <meta property="og:description" content="12 detailed answers on UCFB dual-horizon conformal forecasting evaluation, metrics, reproducibility, and model submissions." />
+  <meta property="og:image" content="https://conformalbenchmark.org/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FAQ — ConformalBenchmark.org (UCFB v1.2)" />
+  <meta name="twitter:description" content="Everything researchers and practitioners ask about the Unified Conformal Forecasting Benchmark." />
+  <meta name="twitter:image" content="https://conformalbenchmark.org/og-image.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "FAQPage",
+        "url": "https://conformalbenchmark.org/faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is ConformalBenchmark.org (UCFB)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ConformalBenchmark.org hosts the Unified Conformal Forecasting Benchmark (UCFB v1.2), an open dual-horizon benchmark evaluating conformal prediction and statistical probabilistic time-series forecasters jointly across Track A (H=1 online conformal calibration, 336 canonical units across 7 equal-weight pillars) and Track B (H>1 multi-step forecasting, 242 views / 2,534 matched windows)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does UCFB differ from GIFT-Eval, Monash, or M4/M5?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Legacy benchmarks typically evaluate only multi-step (H>1) point or unweighted CRPS scores without formal multiple-testing sets or strict failure penalties. UCFB evaluates both H=1 online conformal calibration and H>1 multi-step forecasting on a unified corpus with 7 equal-weight domain pillars, SHA-256 canonical-base 3-way splits (including a Sealed Lockbox), strict 100x penalties for any crash or NaN, 10,000-draw paired bootstrap CIs, BH-FDR Diebold–Mariano tests, and Hansen–Lunde–Nason 95% Model Confidence Sets."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between Track A (H=1) and Track B (H>1)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Track A measures one-step-ahead online conformal calibration across 336 unique canonical-base units (19 methods) scored by 7-pillar equal-weight relative WIS vs SplitConformal. Track B measures multi-step probabilistic forecasting (horizons H=4 to H=168) across 242 dataset views, 168 canonical bases, and 2,534 matched rolling-origin windows (12 methods), scored by relative CRPS and MSIS vs SeasonalNaive_Laplace alongside 95% and 90% empirical coverage."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the Sealed Lockbox split?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Sealed Lockbox is a deterministic SHA-256 isolated partition (~40% of canonical bases) that is never used during model development, feature selection, or hyperparameter tuning. It prevents adaptive overfitting to public benchmark leaderboards."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does UCFB apply a 100x failure penalty instead of dropping failed series?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Silently dropping failed, timed-out, or NaN predictions artificially inflates scores for brittle models by removing the hardest series. UCFB assigns a strict 100x relative-loss cap on any fault so reliability and zero-fault production execution are rewarded directly."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which methods currently lead Track A and Track B in UCFB v1.2?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On Track A (H=1, 336 units), ConformalAutoForecast ranks #1 with 0.6349 rel WIS (-36.5% vs SplitConformal, MCS p=1.000, 0.26s median wall time, 0 faults), followed closely in the 95% MCS by ConformalAutoARIMA (0.6404), ConformalAutoETS (0.6550), CEP_C6_dfece1f (0.6601), and CSP_Ultra (0.6627). On Track B (H>1, 242 views / 2,534 windows), CEP_C6_dfece1f leads at 0.5960 rel CRPS (0.030s, MCS #1), while ConformalAutoETS leads open-source PyPI methods at 0.6483 rel CRPS."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is a 95% Model Confidence Set (MCS)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Introduced by Hansen, Lunde, and Nason (2011), the 95% Model Confidence Set identifies the subset of evaluated models whose performance differences are not statistically significant at the 5% level (mcs_p >= 0.05). It prevents over-interpreting tiny leaderboard rank differences."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I submit my forecasting model to ConformalBenchmark.org?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Click the 'Submit a Model' button in the top navigation bar on ConformalBenchmark.org (or open an issue at github.com/valeman/ucfb) with your model name, target track (Track A, Track B, or both), public GitHub/PyPI repository URL, and reproducibility notes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which open-source Python packages implement the reference conformal forecasters?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Three pip-installable packages provide reference implementations: conformalforecasting (unified ConformalAutoETS, ConformalAutoARIMA, ConformalAutoTheta, ConformalAutoMFLES, ConformalAutoTBATS, ConformalAutoForecast), csp-forecaster (standalone 3-tier CSP v1.1.0), and pyconformal (full pure-NumPy conformal prediction suite)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does UCFB disclose first-party authorship of reference packages?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. UCFB explicitly discloses that ucfb, conformalforecasting, csp-forecaster, and pyconformal share first-party authorship. Pre-frozen PyPI packages are explicitly separated from third-party baselines and reused-lockbox confirmations in the UCFB v1.2 preprint."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who created ConformalBenchmark.org?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ConformalBenchmark.org was created by Dr. Valery Manokhin (PhD from Royal Holloway supervised by Vladimir Vovk, co-creator of conformal prediction; MBA, CQF, CFA), author of Applied Conformal Prediction, Mastering Modern Time Series Forecasting, and Probabilistic Forecasting with Conformal Prediction in Python. Learn more at https://valeriy.ai/."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What license covers the UCFB code, data manifests, and website?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The benchmark evaluation harness, manifests, and portal artifacts are released under the MIT License for transparent, reproducible academic and industrial benchmarking."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "ConformalBenchmark.org", "item": "https://conformalbenchmark.org/" },
+          { "@type": "ListItem", "position": 2, "name": "FAQ", "item": "https://conformalbenchmark.org/faq" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" style="text-decoration:none;color:inherit">
+        <span class="brand-mark">UCFB</span>
+        <div>
+          <div class="brand-title">ConformalBenchmark.org</div>
+          <div class="brand-sub">Unified Conformal Forecasting Benchmark · Dual-Horizon · 7 Pillars</div>
+        </div>
+      </a>
+      <nav class="nav">
+        <a href="/#leaderboards">Leaderboards</a>
+        <a href="/methodology">Methodology</a>
+        <a href="/metrics-guide">Metrics Guide</a>
+        <a href="/faq" style="color:#fff">FAQ</a>
+        <button type="button" class="nav-submit" data-open-submit>Submit a Model</button>
+        <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=nav&utm_campaign=about_author" target="_blank" rel="noopener" class="nav-author">About the Author ↗</a>
+        <a href="/paper/UCFB_v1_Preprint.pdf?v=1.2-rev" target="_blank" rel="noopener" class="nav-cta">Preprint PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container prose-wrap">
+      <div class="badge-row">
+        <span class="pill pill-accent">12 Verified Answers</span>
+        <span class="pill">UCFB v1.2</span>
+        <span class="pill">Open Reproducible Science</span>
+      </div>
+      <h1>Frequently Asked Questions</h1>
+      <p class="hero-lead">
+        Clear, verifiable answers on how <strong>ConformalBenchmark.org (UCFB v1.2)</strong> scores probabilistic time-series forecasters, prevents data leakage, tests statistical significance, and accepts new community model submissions.
+      </p>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>1. What is ConformalBenchmark.org (UCFB)?</summary>
+          <p>ConformalBenchmark.org hosts the <strong>Unified Conformal Forecasting Benchmark (UCFB v1.2)</strong> — an open dual-horizon benchmark evaluating conformal prediction and statistical probabilistic time-series forecasters across <strong>Track A (<code>H = 1</code>, 336 canonical units, 7 equal-weight pillars)</strong> and <strong>Track B (<code>H &gt; 1</code>, 242 views / 228 datasets / 168 canonical bases / 2,534 matched windows)</strong>.</p>
+        </details>
+
+        <details class="faq-item" open>
+          <summary>2. How does UCFB differ from GIFT-Eval, Monash, or M4/M5?</summary>
+          <p>Legacy forecasting benchmarks typically score only multi-step (<code>H &gt; 1</code>) point error or unweighted CRPS without formal multiple-testing sets or strict failure penalties. UCFB evaluates both <code>H = 1</code> online conformal calibration and <code>H &gt; 1</code> multi-step probabilistic forecasting on one canonical corpus with 7 equal-weight domain pillars, SHA-256 three-way splits (including a Sealed Lockbox), a strict <code>100×</code> penalty for any crash or <code>NaN</code>, 10,000-draw bootstrap CIs, BH-FDR Diebold–Mariano tests, and Hansen–Lunde–Nason 95% Model Confidence Sets.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>3. What is the difference between Track A (H=1) and Track B (H&gt;1)?</summary>
+          <p><strong>Track A</strong> tests one-step-ahead online conformal calibration across 336 canonical-base units (19 evaluated methods), scored primarily by 7-pillar equal-weight relative WIS against <code>SplitConformal</code>. <strong>Track B</strong> tests multi-step probabilistic forecasting (horizons <code>H = 4..168</code>) across 242 dataset views and 2,534 matched rolling-origin windows (12 active methods), scored by relative CRPS and relative MSIS against <code>SeasonalNaive_Laplace</code> alongside 95% and 90% empirical coverage. See the full <a href="/methodology">Methodology</a>.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>4. What is the Sealed Lockbox split?</summary>
+          <p>The Sealed Lockbox (~40% of canonical bases) is a deterministic SHA-256 isolated test split never touched during development, feature selection, or hyperparameter tuning. It prevents adaptive leaderboard overfitting.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>5. Why does UCFB apply a 100× failure penalty instead of dropping failed series?</summary>
+          <p>Dropping crashed, timed-out, or <code>NaN</code> predictions rewards fragile algorithms by excluding the hardest series. UCFB imposes a strict <code>100×</code> relative-loss cap on any fault so zero-fault reliability is scored directly.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>6. Which methods currently lead Track A and Track B in UCFB v1.2?</summary>
+          <p>On <strong>Track A (H=1, 336 units)</strong>, <code>ConformalAutoForecast</code> leads at <code>0.6349</code> rel WIS (-36.5% vs <code>SplitConformal</code>, MCS <code>1.000</code>, <code>0.26s</code> median wall time, <code>0</code> faults), joined in the 95% MCS by <code>ConformalAutoARIMA</code> (<code>0.6404</code>), <code>ConformalAutoETS</code> (<code>0.6550</code>), <code>CEP_C6_dfece1f</code> (<code>0.6601</code>), and <code>CSP_Ultra</code> (<code>0.6627</code>). On <strong>Track B (H&gt;1, 242 views / 2,534 windows)</strong>, <code>CEP_C6_dfece1f</code> leads at <code>0.5960</code> rel CRPS (<code>0.030s</code>, MCS #1), while <code>ConformalAutoETS</code> is the #1 open-source PyPI model at <code>0.6483</code> rel CRPS.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>7. What is a 95% Model Confidence Set (MCS)?</summary>
+          <p>A 95% Hansen–Lunde–Nason Model Confidence Set identifies the subset of models whose out-of-sample loss differences are statistically indistinguishable at the 5% significance level (<code>mcs_p &gt;= 0.05</code>). Read full equations in the <a href="/metrics-guide">Metrics Guide</a>.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>8. How do I submit my own model to ConformalBenchmark.org?</summary>
+          <p>Click <a href="#" data-open-submit><strong>Submit a Model</strong></a> to open the submission window directly on this site (or open an issue at <a href="https://github.com/valeman/ucfb/issues/new" target="_blank" rel="noopener">github.com/valeman/ucfb</a>). Include your model name, target track(s), public GitHub/PyPI repository URL, and pinned installation/reproducibility notes.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>9. Which Python packages implement the reference conformal forecasters?</summary>
+          <p>All three reference libraries are pip-installable: <code>pip install conformalforecasting</code> (ConformalAutoForecast, ConformalAutoETS, ConformalAutoARIMA, ConformalAutoTheta, ConformalAutoMFLES, ConformalAutoTBATS), <code>pip install csp-forecaster</code> (standalone 3-tier CSP v1.1.0), and <code>pip install pyconformal</code> (full pure-NumPy conformal prediction suite).</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>10. Does UCFB disclose first-party authorship of reference packages?</summary>
+          <p>Yes. Every artifact explicitly discloses that <code>ucfb</code>, <code>conformalforecasting</code>, <code>csp-forecaster</code>, and <code>pyconformal</code> share first-party authorship. Pre-frozen PyPI packages are clearly distinguished from third-party baselines and reused-lockbox confirmations in the <a href="/paper/UCFB_v1_Preprint.pdf?v=1.2-rev" target="_blank" rel="noopener">UCFB v1.2 preprint</a>.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>11. Who created ConformalBenchmark.org?</summary>
+          <p>ConformalBenchmark.org was created by <strong>Dr. Valery Manokhin</strong> (PhD from Royal Holloway supervised by Vladimir Vovk, co-creator of conformal prediction; MBA, CQF, CFA) — author of <em>Applied Conformal Prediction</em>, <em>Mastering Modern Time Series Forecasting</em>, and <em>Probabilistic Forecasting with Conformal Prediction in Python</em>. Visit <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=faq&utm_campaign=about_author" target="_blank" rel="noopener">valeriy.ai ↗</a> for publications, books, talks, and advisory work.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>12. What license covers UCFB artifacts and manifests?</summary>
+          <p>The UCFB evaluation harness, provenance manifests (<code>manifest_track_a.csv</code> and <code>manifest_track_b.csv</code>), and portal code are open-sourced under the <strong>MIT License</strong>.</p>
+        </details>
+      </div>
+
+      <div class="author-banner">
+        <div>
+          <span class="pill pill-accent">Have a Forecaster to Benchmark?</span>
+          <h3>Submit a Model or Explore Author Research</h3>
+          <p>Submit any open-source probabilistic or conformal forecasting method for reproducible Track A / Track B evaluation, or visit Valery Manokhin's main author site.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn-secondary" data-open-submit>Submit a Model</button>
+          <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=faq_banner&utm_campaign=about_author" target="_blank" rel="noopener" class="btn-author">About the Author (valeriy.ai) ↗</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>ConformalBenchmark.org</strong> — Unified Conformal Forecasting Benchmark (UCFB v1.2)</div>
+      <div class="footer-links">
+        <a href="/">Leaderboards</a>
+        <a href="/methodology">Methodology</a>
+        <a href="/metrics-guide">Metrics Guide</a>
+        <a href="/faq">FAQ</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=footer&utm_campaign=about_author" target="_blank" rel="noopener">About the Author ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/submit-modal.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+# ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.2)
+
+> Open dual-horizon (H=1 and H>1), seven-pillar, canonical-split benchmark for conformal prediction and statistical probabilistic time-series forecasting. Created by Valery Manokhin, PhD, MBA, CQF (https://valeriy.ai/).
+
+## Canonical Pages
+- [Interactive Dual-Horizon Leaderboards](https://conformalbenchmark.org/): Track A (H=1, 336 units, 19 methods) and Track B (H>1, 242 views / 2,534 windows, 12 methods) with 95% Model Confidence Sets and Pareto frontiers.
+- [Methodology & Protocol Specification](https://conformalbenchmark.org/methodology): Dual-horizon tracks, 7 equal-weight domain pillars, SHA-256 3-way splits (Dev / Dev-Confirm / Sealed Lockbox), and strict 100x failure penalties.
+- [Metrics Guide (WIS, CRPS, MSIS, Coverage, MCS)](https://conformalbenchmark.org/metrics-guide): Exact equations and interpretation rules for strictly proper probabilistic scoring rules and Hansen-Lunde-Nason 95% MCS.
+- [Frequently Asked Questions (FAQ)](https://conformalbenchmark.org/faq): 12 verified answers comparing UCFB to GIFT-Eval/Monash, Sealed Lockbox design, model submissions, and open-source libraries.
+- [UCFB v1.2 Revised Preprint (PDF, 10 pp)](https://conformalbenchmark.org/paper/UCFB_v1_Preprint.pdf): Complete academic paper with proofs, ablations, and provenance tables.
+- [Full Machine-Readable Leaderboard Data (JSON)](https://conformalbenchmark.org/data/ucfb_v1_data.json): Complete Track A, Track B, Sealed Lockbox, Dev-Confirm, and 7-pillar JSON artifact.
+- [Full Plain-Text Benchmark Digest](https://conformalbenchmark.org/llms-full.txt): Complete Track A (19 methods) and Track B (12 methods) tables in plain Markdown.
+
+## Key Verified Results (UCFB v1.2)
+- Track A (H=1 online conformal, 336 units, 7 equal-weight pillars): #1 `ConformalAutoForecast` (`0.6349` rel WIS vs SplitConformal, MCS p=`1.000`, `0` faults).
+- Track B (H>1 multi-step, 242 views / 2,534 windows): #1 `CEP_C6_dfece1f` (`0.5960` rel CRPS, `0.5842` rel MSIS); #1 open-source PyPI model `ConformalAutoETS` (`0.6483` rel CRPS).
+
+## Open-Source Reference Packages & Author
+- Benchmark harness & manifests: https://github.com/valeman/ucfb
+- `pip install conformalforecasting`: https://github.com/valeman/conformalforecasting
+- `pip install csp-forecaster`: https://github.com/valeman/csp-forecaster
+- `pip install pyconformal`: https://github.com/valeman/pyconformal
+- Author & Books: Valery Manokhin, PhD, MBA, CQF — https://valeriy.ai/ (ORCID: https://orcid.org/0000-0003-4040-554X)
+
+## Track A Full Leaderboard (H=1 Online Conformal · All 336 Units · 7 Equal-Weight Pillars)
+| Rank | Method | rel WIS (7P) | 95% Boot CI | DM t | MCS p | Wins/336 | cov95 | cov90 | Faults | Med Wall (s) |
+|---:|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | ConformalAutoForecast | 0.6349 | [0.5715, 0.6976] | -9.29 | 1.000 | 299 | 0.951 | 0.905 | 0 | 0.260 |
+| 2 | ConformalAutoARIMA | 0.6404 | [0.5756, 0.7049] | -9.01 | 0.908 | 296 | 0.952 | 0.905 | 0 | 0.260 |
+| 3 | ConformalAutoETS | 0.6550 | [0.5920, 0.7179] | -8.52 | 0.908 | 300 | 0.938 | 0.893 | 0 | 0.190 |
+| 4 | CEP_C6_dfece1f | 0.6601 | [0.5879, 0.7345] | -8.44 | 0.908 | 274 | 0.949 | 0.915 | 0 | 117.520 |
+| 5 | CSP_Ultra | 0.6627 | [0.5847, 0.7509] | -8.40 | 0.908 | 295 | 0.962 | 0.923 | 1 | 4.420 |
+| 6 | ConformalAutoMFLES | 0.6674 | [0.5993, 0.7345] | -8.10 | 0.409 | 276 | 0.951 | 0.906 | 0 | 0.240 |
+| 7 | ConformalAutoTheta | 0.6724 | [0.6055, 0.7395] | -7.79 | 0.239 | 284 | 0.953 | 0.907 | 0 | 0.220 |
+| 8 | CSP_Plus | 0.6858 | [0.6201, 0.7524] | -7.85 | 0.213 | 269 | 0.971 | 0.949 | 0 | 0.800 |
+| 9 | ConformalAutoTBATS | 0.7032 | [0.6356, 0.7710] | -6.75 | 0.004 | 258 | 0.952 | 0.906 | 0 | 0.220 |
+| 10 | CSP | 0.7340 | [0.6585, 0.8100] | -6.11 | 0.001 | 180 | 0.946 | 0.905 | 0 | 0.320 |
+| 11 | BCACI_clip | 0.8297 | [0.7880, 0.8703] | -6.67 | 0.000 | 257 | 0.946 | 0.896 | 0 | 0.490 |
+| 12 | RCI | 0.8574 | [0.8208, 0.8916] | -7.50 | 0.000 | 298 | 0.934 | 0.879 | 0 | 0.230 |
+| 13 | EnbPI_Ridge | 0.8618 | [0.8232, 0.8979] | -6.22 | 0.000 | 286 | 0.938 | 0.888 | 0 | 0.290 |
+| 14 | AgACI_EnbPI | 0.8749 | [0.8271, 0.9257] | -5.45 | 0.001 | 285 | 0.937 | 0.890 | 0 | 5.210 |
+| 15 | DtACI | 0.8761 | [0.8467, 0.9041] | -8.12 | 0.000 | 268 | 0.924 | 0.871 | 0 | 1.100 |
+| 16 | RollingOriginCP | 0.8847 | [0.8550, 0.9135] | -7.38 | 0.000 | 235 | 0.897 | 0.842 | 0 | 0.850 |
+| 17 | Laplace_skaters | 0.9161 | [0.8343, 1.0105] | -2.56 | 0.000 | 192 | 0.950 | 0.911 | 0 | 9.230 |
+| 18 | WeightedConformal | 0.9690 | [0.9561, 0.9806] | -3.40 | 0.000 | 149 | 0.915 | 0.867 | 0 | 0.070 |
+| 19 | SplitConformal | 1.0000 | [1.0000, 1.0000] | 0.00 | 0.000 | 0 | 0.915 | 0.859 | 0 | 0.080 |
+
+## Track B Full Leaderboard (H>1 Multi-Step · 242 Views / 2,534 Matched Windows)
+| Rank | Method | rel CRPS | 95% CRPS CI | rel MSIS | MCS p | cov95 | cov90 | Faults | Med Wall (s) |
+|---:|---|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | CEP_C6_dfece1f | 0.5960 | [0.5335, 0.6614] | 0.5842 | 1.000 | 0.918 | 0.000 | 0 | 0.030 |
+| 2 | CEP_C4_d92c2fa | 0.5965 | [0.5338, 0.6621] | 0.5845 | 0.429 | 0.918 | 0.000 | 0 | 0.096 |
+| 3 | ConformalAutoETS | 0.6483 | [0.5811, 0.7192] | 0.7086 | 0.030 | 0.930 | 0.000 | 0 | 0.278 |
+| 4 | ConformalAutoARIMA | 0.6617 | [0.5906, 0.7360] | 0.6475 | 0.030 | 0.896 | 0.000 | 0 | 0.032 |
+| 5 | ConformalAutoForecast | 0.6693 | [0.6044, 0.7381] | 0.6266 | 0.030 | 0.908 | 0.000 | 0 | 0.133 |
+| 6 | ConformalAutoTBATS | 0.6719 | [0.6065, 0.7408] | 0.6272 | 0.030 | 0.886 | 0.000 | 0 | 0.040 |
+| 7 | CSP_Ultra | 0.6875 | [0.6231, 0.7557] | 0.6721 | 0.030 | 0.896 | 0.000 | 0 | 0.290 |
+| 8 | CSP_Plus | 0.6909 | [0.6263, 0.7593] | 0.6757 | 0.011 | 0.896 | 0.000 | 0 | 0.260 |
+| 9 | ConformalAutoTheta | 0.7090 | [0.6402, 0.7817] | 0.6553 | 0.002 | 0.891 | 0.000 | 0 | 0.030 |
+| 10 | CSP | 0.7333 | [0.6583, 0.8114] | 0.7390 | 0.002 | 0.876 | 0.000 | 0 | 0.030 |
+| 11 | ConformalAutoMFLES | 0.7381 | [0.6634, 0.8190] | 0.7485 | 0.000 | 0.870 | 0.000 | 0 | 0.047 |
+| 12 | Laplace_0.17.0 | 1.0000 | [1.0000, 1.0000] | 1.0000 | 0.000 | 0.956 | 0.000 | 0 | 2.591 |
