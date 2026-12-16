@@ -253,7 +253,7 @@ function renderParetoA() {
     'CSP_Ultra', 'CSP_Plus', 'CSP', 'BCACI_clip', 'Laplace_skaters', 'SplitConformal',
   ]);
   const TEXT_POS_A = {
-    CEP_C9_bc789e4: 'middle left',
+    CEP_C9_bc789e4: 'top left',
     ConformalAutoForecast: 'bottom right',
     ConformalAutoARIMA: 'middle right',
     ConformalAutoETS: 'middle left',
@@ -368,7 +368,7 @@ function renderParetoA() {
       tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
     },
     yaxis: {
-      range: [0.54, 1.06],
+      range: [0.515, 1.06],
       title: { text: 'Equal-Weight 7-Pillar Relative WIS (Lower Is Better)', standoff: 10, font: { color: '#cbd5e1' } },
       gridcolor: 'rgba(148, 163, 184, 0.14)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
@@ -391,7 +391,7 @@ function renderParetoA() {
     ],
     annotations: [
       {
-        xref: 'paper', yref: 'paper', x: 0.015, y: 0.04,
+        xref: 'paper', yref: 'paper', x: 0.015, y: 0.018, yanchor: 'bottom',
         text: '↙ PARETO-OPTIMAL QUADRANT (FASTER & SHARPER)',
         showarrow: false,
         font: { size: 11, color: '#34d399', family: 'Inter, sans-serif' },
@@ -403,10 +403,10 @@ function renderParetoA() {
         font: { size: 10.5, color: '#6ee7b7' },
       },
       {
-        xref: 'paper', yref: 'paper', x: 0.992, y: 0.025, xanchor: 'right',
+        xref: 'paper', yref: 'paper', x: 0.992, y: 0.982, xanchor: 'right', yanchor: 'top',
         text: 'ConformalBenchmark.org · UCFB v1.3 (Track A · 336 Units)',
         showarrow: false,
-        font: { size: 10.5, color: '#64748b', family: 'JetBrains Mono, monospace' },
+        font: { size: 10.5, color: '#94a3b8', family: 'JetBrains Mono, monospace' },
       },
     ],
   };
@@ -442,7 +442,7 @@ function renderParetoA() {
       btn.classList.add('active');
       const mode = btn.dataset.zoomA;
       if (mode === 'full') {
-        Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.045), Math.log10(360)], 'yaxis.range': [0.54, 1.06] });
+        Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.045), Math.log10(360)], 'yaxis.range': [0.515, 1.06] });
         applyLabelsA(false);
       } else if (mode === 'fast') {
         Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.14), Math.log10(1.15)], 'yaxis.range': [0.535, 0.765] });
