@@ -191,7 +191,7 @@ const PLOTLY_CONFIG = {
   displaylogo: false,
   scrollZoom: true,
   modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d', 'zoomIn2d', 'zoomOut2d'],
-  toImageButtonOptions: { format: 'png', scale: 2, filename: 'ucfb_pareto' },
+  toImageButtonOptions: { format: 'png', width: 1360, height: 720, scale: 2, filename: 'ucfb_v1_3_pareto' },
 };
 
 function renderParetoA() {
@@ -336,10 +336,10 @@ function renderParetoA() {
   });
 
   const layout = {
-    paper_bgcolor: 'rgba(11, 18, 36, 0)',
-    plot_bgcolor: 'rgba(7, 12, 24, 0.55)',
-    font: { family: 'Inter, sans-serif', color: '#cbd5e1', size: 12 },
-    margin: { l: 70, r: 28, t: 46, b: 58 },
+    paper_bgcolor: '#0b1224',
+    plot_bgcolor: '#070c18',
+    font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
+    margin: { l: 74, r: 34, t: 54, b: 64 },
     hovermode: 'closest',
     hoverlabel: {
       bgcolor: '#0b1224',
@@ -352,37 +352,41 @@ function renderParetoA() {
       y: 1.02,
       xanchor: 'left',
       x: 0,
-      bgcolor: 'rgba(0,0,0,0)',
-      font: { size: 11.5, color: '#cbd5e1' },
+      bgcolor: '#0b1224',
+      font: { size: 12, color: '#e2e8f0' },
     },
     xaxis: {
       type: 'log',
-      range: [Math.log10(0.045), Math.log10(320)],
-      title: { text: 'Median Wall Time per Dataset (seconds · log scale)', standoff: 10 },
-      gridcolor: 'rgba(148, 163, 184, 0.12)',
+      range: [Math.log10(0.045), Math.log10(360)],
+      title: { text: 'Median Wall Time per Dataset (seconds · log scale)', standoff: 10, font: { color: '#cbd5e1' } },
+      gridcolor: 'rgba(148, 163, 184, 0.14)',
+      linecolor: 'rgba(148, 163, 184, 0.24)',
+      mirror: true,
       zeroline: false,
       tickvals: [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 100],
       ticktext: ['0.05s', '0.1s', '0.2s', '0.5s', '1s', '2s', '5s', '10s', '30s', '100s'],
-      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#94a3b8' },
+      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
     },
     yaxis: {
       range: [0.54, 1.06],
-      title: { text: 'Equal-Weight 7-Pillar Relative WIS (Lower Is Better)', standoff: 10 },
-      gridcolor: 'rgba(148, 163, 184, 0.12)',
+      title: { text: 'Equal-Weight 7-Pillar Relative WIS (Lower Is Better)', standoff: 10, font: { color: '#cbd5e1' } },
+      gridcolor: 'rgba(148, 163, 184, 0.14)',
+      linecolor: 'rgba(148, 163, 184, 0.24)',
+      mirror: true,
       zeroline: false,
       tickformat: '.2f',
-      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#94a3b8' },
+      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
     },
     shapes: [
       {
         type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 1.0, y1: 1.0,
-        line: { color: 'rgba(248, 113, 113, 0.48)', width: 1.4, dash: 'dash' },
+        line: { color: 'rgba(248, 113, 113, 0.55)', width: 1.5, dash: 'dash' },
       },
       {
         type: 'rect', xref: 'x', yref: 'y',
         x0: 0.14, x1: 1.05, y0: 0.56, y1: 0.76,
-        fillcolor: 'rgba(16, 185, 129, 0.06)',
-        line: { color: 'rgba(52, 211, 153, 0.25)', width: 1, dash: 'dot' },
+        fillcolor: 'rgba(16, 185, 129, 0.08)',
+        line: { color: 'rgba(52, 211, 153, 0.30)', width: 1, dash: 'dot' },
       },
     ],
     annotations: [
@@ -393,15 +397,24 @@ function renderParetoA() {
         font: { size: 11, color: '#34d399', family: 'Inter, sans-serif' },
       },
       {
-        xref: 'x', yref: 'y', x: Math.log10(0.35), y: 0.765,
+        xref: 'x', yref: 'y', x: Math.log10(0.35), y: 0.768,
         text: 'Fast Cluster — click "Zoom: Fast Cluster" above',
         showarrow: false,
         font: { size: 10.5, color: '#6ee7b7' },
       },
+      {
+        xref: 'paper', yref: 'paper', x: 0.992, y: 0.025, xanchor: 'right',
+        text: 'ConformalBenchmark.org · UCFB v1.3 (Track A · 336 Units)',
+        showarrow: false,
+        font: { size: 10.5, color: '#64748b', family: 'JetBrains Mono, monospace' },
+      },
     ],
   };
 
-  Plotly.newPlot(el, traces, layout, PLOTLY_CONFIG);
+  Plotly.newPlot(el, traces, layout, {
+    ...PLOTLY_CONFIG,
+    toImageButtonOptions: { format: 'png', width: 1360, height: 720, scale: 2, filename: 'ucfb_v1_3_track_a_pareto' },
+  });
 
   // Dynamically reveal ALL labels when zoomed in, keep crisp subset in full view
   function applyLabelsA(showAll) {
@@ -429,7 +442,7 @@ function renderParetoA() {
       btn.classList.add('active');
       const mode = btn.dataset.zoomA;
       if (mode === 'full') {
-        Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.045), Math.log10(320)], 'yaxis.range': [0.52, 1.06] });
+        Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.045), Math.log10(360)], 'yaxis.range': [0.54, 1.06] });
         applyLabelsA(false);
       } else if (mode === 'fast') {
         Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.14), Math.log10(1.15)], 'yaxis.range': [0.535, 0.765] });
@@ -548,13 +561,19 @@ function renderParetoB() {
       showarrow: false,
       font: { size: 10.5, color: '#6ee7b7' },
     },
+    {
+      xref: 'paper', yref: 'paper', x: 0.012, y: 0.025, xanchor: 'left',
+      text: 'ConformalBenchmark.org · UCFB v1.3 (Track B · 242 Views / 2,534 Windows)',
+      showarrow: false,
+      font: { size: 10.5, color: '#64748b', family: 'JetBrains Mono, monospace' },
+    },
   ];
 
   const layout = {
-    paper_bgcolor: 'rgba(11, 18, 36, 0)',
-    plot_bgcolor: 'rgba(7, 12, 24, 0.55)',
-    font: { family: 'Inter, sans-serif', color: '#cbd5e1', size: 12 },
-    margin: { l: 70, r: 28, t: 46, b: 58 },
+    paper_bgcolor: '#0b1224',
+    plot_bgcolor: '#070c18',
+    font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
+    margin: { l: 74, r: 34, t: 54, b: 64 },
     hovermode: 'closest',
     hoverlabel: {
       bgcolor: '#0b1224',
@@ -567,24 +586,28 @@ function renderParetoB() {
       y: 1.02,
       xanchor: 'left',
       x: 0,
-      bgcolor: 'rgba(0,0,0,0)',
-      font: { size: 11.5, color: '#cbd5e1' },
+      bgcolor: '#0b1224',
+      font: { size: 12, color: '#e2e8f0' },
     },
     xaxis: {
       range: [0.852, 0.975],
-      title: { text: 'Empirical 95% Interval Coverage (Closer to 0.95 Target Is Better)', standoff: 10 },
-      gridcolor: 'rgba(148, 163, 184, 0.11)',
+      title: { text: 'Empirical 95% Interval Coverage (Closer to 0.95 Target Is Better)', standoff: 10, font: { color: '#cbd5e1' } },
+      gridcolor: 'rgba(148, 163, 184, 0.14)',
+      linecolor: 'rgba(148, 163, 184, 0.24)',
+      mirror: true,
       zeroline: false,
       tickformat: '.2f',
-      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#94a3b8' },
+      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
     },
     yaxis: {
       range: [0.555, 1.045],
-      title: { text: 'Relative CRPS vs Laplace 0.17.0 (Lower Is Better)', standoff: 10 },
-      gridcolor: 'rgba(148, 163, 184, 0.12)',
+      title: { text: 'Relative CRPS vs Laplace 0.17.0 (Lower Is Better)', standoff: 10, font: { color: '#cbd5e1' } },
+      gridcolor: 'rgba(148, 163, 184, 0.14)',
+      linecolor: 'rgba(148, 163, 184, 0.24)',
+      mirror: true,
       zeroline: false,
       tickformat: '.2f',
-      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#94a3b8' },
+      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
     },
     shapes: [
       {
@@ -599,7 +622,10 @@ function renderParetoB() {
     annotations,
   };
 
-  Plotly.newPlot(el, traces, layout, PLOTLY_CONFIG);
+  Plotly.newPlot(el, traces, layout, {
+    ...PLOTLY_CONFIG,
+    toImageButtonOptions: { format: 'png', width: 1360, height: 720, scale: 2, filename: 'ucfb_v1_3_track_b_calibration' },
+  });
 
   document.querySelectorAll('[data-zoom-b]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -615,6 +641,132 @@ function renderParetoB() {
   });
 }
 
+const SHARE_ICONS = {
+  png: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  li: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 13.97c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.21-4.97-4.41-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39.01.56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/></svg>',
+  hn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h20v20H2V2zm9.4 11.4V18h1.2v-4.6L16.4 6h-1.45L12 11.95 9.05 6H7.6l3.8 7.4z"/></svg>',
+  rd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm5.8 11.3a1.4 1.4 0 0 1-.4 1c0 2.1-2.4 3.8-5.4 3.8s-5.4-1.7-5.4-3.8a1.4 1.4 0 1 1 1.5-2.3 6.7 6.7 0 0 1 3.5-1l.7-3.1 2.3.5a1 1 0 1 1-.2.8l-1.6-.4-.5 2.2a6.7 6.7 0 0 1 3.6 1 1.4 1.4 0 0 1 1.7 1.3zm-7.9.5a.9.9 0 1 0 .9.9.9.9 0 0 0-.9-.9zm4.2 0a.9.9 0 1 0 .9.9.9.9 0 0 0-.9-.9zm-4.1 2.5a3.5 3.5 0 0 0 4 0 .4.4 0 0 0-.5-.6 2.7 2.7 0 0 1-3 0 .4.4 0 0 0-.5.6z"/></svg>',
+  tg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>',
+  em: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>',
+  cp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>',
+};
+
+function getSharePayload(key) {
+  if (key === 'pareto_a') {
+    return {
+      label: 'Export & Share Chart',
+      url: 'https://conformalbenchmark.org/#track-a-pareto',
+      title: 'UCFB v1.3 Track A Pareto Frontier: CEP #1 across 336 datasets & 7 pillars',
+      text: 'UCFB v1.3 Track A Pareto Frontier (336 datasets, 7 equal-weight pillars): CEP ranks #1 (0.5993 rel WIS, 95.3% coverage, 6/7 pillars) and ConformalAuto* leads fast open-source at 0.19s-0.26s, beating all 9 academic conformal baselines.',
+    };
+  }
+  if (key === 'pareto_b') {
+    return {
+      label: 'Export & Share Chart',
+      url: 'https://conformalbenchmark.org/#track-b-pareto',
+      title: 'UCFB v1.3 Track B Multi-Step Calibration (242 views / 2,534 windows)',
+      text: 'UCFB v1.3 Track B Multi-Step Conformal Forecasting (242 views, 2,534 windows): CEP-C9 leads at 0.5973 rel CRPS (0.041s, MCS #1), alongside ConformalAutoETS (0.6483) and CSP v1.1.0 direct multi-step pools.',
+    };
+  }
+  if (key === 'book') {
+    return {
+      label: 'Share Book',
+      url: 'https://valeman.gumroad.com/l/probabilistic_forecasting_with_conformal_prediction',
+      title: 'Probabilistic Forecasting with Conformal Prediction in Python by Valery Manokhin',
+      text: 'Probabilistic Forecasting with Conformal Prediction in Python by Valery Manokhin — the companion book covering split/inductive conformal forecasting, Conformal ETS & ARIMA, EnbPI, ACI, CQR, and Conformal Seasonal Pools.',
+    };
+  }
+  if (key === 'leaderboard') {
+    const isB = state.track === 'track_b';
+    return {
+      label: isB ? 'Share Track B Results' : 'Share Track A Results',
+      url: 'https://conformalbenchmark.org/#leaderboards',
+      title: isB
+        ? 'UCFB v1.3 Track B Leaderboard (242 multi-step views / 2,534 windows)'
+        : 'UCFB v1.3 Track A Leaderboard: CEP + CSP + ConformalAuto* sweep Top 10 across 336 datasets',
+      text: isB
+        ? 'UCFB v1.3 Track B (H>1, 242 views / 2,534 windows): CEP #1 (0.5973 rel CRPS, 0.041s), followed by ConformalAutoETS, ConformalAutoARIMA, ConformalAutoForecast, and CSP v1.1.0.'
+        : 'UCFB v1.3 Track A (H=1, 336 datasets, 7 pillars): CEP #1 (0.5993 rel WIS, 95.3% cov95) + CSP + ConformalAuto* sweep the Top 10, beating all 9 academic conformal baselines (all MCS p <= 0.001).',
+    };
+  }
+  return {
+    label: 'Share Benchmark',
+    url: 'https://conformalbenchmark.org/',
+    title: 'ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.3)',
+    text: 'Unified Conformal Forecasting Benchmark (UCFB v1.3): dual-horizon (336 Track A units + 242 Track B views / 2,534 windows), 7 equal-weight pillars, 95% MCS & 10,000-draw bootstrap CIs. CEP #1 on both tracks.',
+  };
+}
+
+function renderShareBars() {
+  document.querySelectorAll('.share-bar[data-share-key]').forEach(bar => {
+    const key = bar.dataset.shareKey;
+    const p = getSharePayload(key);
+    const encUrl = encodeURIComponent(p.url);
+    const encTitle = encodeURIComponent(p.title);
+    const encText = encodeURIComponent(p.text);
+    const encWa = encodeURIComponent(`${p.text} ${p.url}`);
+    const encMailBody = encodeURIComponent(`${p.text}\n\n${p.url}`);
+    const exportChartId = bar.dataset.exportChart || '';
+    const exportFile = bar.dataset.exportName || 'ucfb_v1_3_chart';
+
+    const pngBtn = exportChartId
+      ? `<button type="button" class="share-btn sh-png" data-dl-chart="${exportChartId}" data-dl-name="${exportFile}" title="Download crisp dark-theme Retina PNG (2720×1440)">${SHARE_ICONS.png}Download HD PNG</button>`
+      : '';
+
+    bar.innerHTML = `
+      <span class="share-label">${p.label}</span>
+      ${pngBtn}
+      <a class="share-btn sh-x" href="https://twitter.com/intent/tweet?text=${encText}&url=${encUrl}" target="_blank" rel="noopener noreferrer" data-sh-net="twitter">${SHARE_ICONS.x}X / Twitter</a>
+      <a class="share-btn sh-li" href="https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}" target="_blank" rel="noopener noreferrer" data-sh-net="linkedin">${SHARE_ICONS.li}LinkedIn</a>
+      <a class="share-btn sh-wa" href="https://wa.me/?text=${encWa}" target="_blank" rel="noopener noreferrer" data-sh-net="whatsapp">${SHARE_ICONS.wa}WhatsApp</a>
+      <a class="share-btn sh-hn" href="https://news.ycombinator.com/submitlink?u=${encUrl}&t=${encTitle}" target="_blank" rel="noopener noreferrer" data-sh-net="hackernews">${SHARE_ICONS.hn}Hacker News</a>
+      <a class="share-btn sh-rd" href="https://www.reddit.com/submit?url=${encUrl}&title=${encTitle}" target="_blank" rel="noopener noreferrer" data-sh-net="reddit">${SHARE_ICONS.rd}Reddit</a>
+      <a class="share-btn sh-tg" href="https://t.me/share/url?url=${encUrl}&text=${encText}" target="_blank" rel="noopener noreferrer" data-sh-net="telegram">${SHARE_ICONS.tg}Telegram</a>
+      <a class="share-btn sh-em" href="mailto:?subject=${encTitle}&body=${encMailBody}" data-sh-net="email">${SHARE_ICONS.em}Email</a>
+      <button type="button" class="share-btn sh-cp" data-copy-url="${p.url}" data-sh-net="copy_link">${SHARE_ICONS.cp}Copy Link</button>
+    `;
+
+    const dlBtn = bar.querySelector('[data-dl-chart]');
+    if (dlBtn) {
+      dlBtn.addEventListener('click', () => {
+        const target = document.getElementById(dlBtn.dataset.dlChart);
+        if (target && window.Plotly) {
+          Plotly.downloadImage(target, {
+            format: 'png',
+            width: 1360,
+            height: 720,
+            scale: 2,
+            filename: dlBtn.dataset.dlName,
+          });
+          if (typeof window.ucfbTrack === 'function') window.ucfbTrack('chart_png_download', key);
+        }
+      });
+    }
+
+    const cpBtn = bar.querySelector('[data-copy-url]');
+    if (cpBtn) {
+      cpBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(cpBtn.dataset.copyUrl);
+        cpBtn.classList.add('copied');
+        cpBtn.innerHTML = `${SHARE_ICONS.cp}Copied ✓`;
+        if (typeof window.ucfbTrack === 'function') window.ucfbTrack('share_click', `${key}:copy_link`);
+        setTimeout(() => {
+          cpBtn.classList.remove('copied');
+          cpBtn.innerHTML = `${SHARE_ICONS.cp}Copy Link`;
+        }, 1600);
+      });
+    }
+
+    bar.querySelectorAll('a[data-sh-net]').forEach(a => {
+      a.addEventListener('click', () => {
+        if (typeof window.ucfbTrack === 'function') window.ucfbTrack('share_click', `${key}:${a.dataset.shNet}`);
+      });
+    });
+  });
+}
+
 async function init() {
   const resp = await fetch('data/ucfb_v1_data.json');
   DATA = await resp.json();
@@ -626,6 +778,7 @@ async function init() {
       state.track = btn.dataset.track;
       state.sortKey = null;
       renderLeaderboard();
+      renderShareBars();
       if (typeof window.ucfbTrack === 'function') window.ucfbTrack('leaderboard_track', state.track);
     });
   });
@@ -661,6 +814,7 @@ async function init() {
   renderPillars();
   renderParetoA();
   renderParetoB();
+  renderShareBars();
 }
 
 init();

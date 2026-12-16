@@ -163,6 +163,7 @@
             <div class="kpi-foot"><strong>2,534 matched windows</strong> (H = 4..168) · 11 methods · 0 faults</div>
           </div>
         </div>
+        <div class="share-bar share-bar-hero" data-share-key="benchmark"></div>
       </div>
     </section>
 
@@ -246,8 +247,9 @@
         <p class="muted small">
           <strong>Track B (H &gt; 1 · 242 views / 2,534 windows) Top 5 Summary:</strong> #1 CEP_C9_bc789e4 (0.5973 rel CRPS, 0.5852 rel MSIS, 0.041s), #2 ConformalAutoETS (0.6483 rel CRPS, 0.7086 rel MSIS), #3 ConformalAutoARIMA (0.6617 rel CRPS, 0.6475 rel MSIS), #4 ConformalAutoForecast (0.6693 rel CRPS, 0.6266 rel MSIS), #5 ConformalAutoTBATS (0.6719 rel CRPS, 0.6272 rel MSIS). Use the Track B toggle above for full interactive metrics, or read the <a href="/methodology" style="color:var(--sky)">Methodology</a> and <a href="/metrics-guide" style="color:var(--sky)">Metrics Guide</a>.
         </p>
+        <div class="share-bar share-bar-compact" id="leaderboard-share-bar" data-share-key="leaderboard"></div>
 
-        <aside class="book-spotlight" aria-label="Companion Book Spotlight">
+        <aside class="book-spotlight" id="book-spotlight" aria-label="Companion Book Spotlight">
           <a href="https://valeman.gumroad.com/l/probabilistic_forecasting_with_conformal_prediction?utm_source=conformalbenchmark&utm_medium=book_spotlight&utm_campaign=pfcp_cover" target="_blank" rel="noopener" class="book-spotlight-cover" data-book-ad="pfcp_cover">
             <img src="/images/pfcp-cover.webp" srcset="/images/pfcp-cover.webp 240w, /images/pfcp-cover-lg.webp 420w" sizes="168px" width="240" height="343" alt="Book cover: Probabilistic Forecasting with Conformal Prediction in Python by Valery Manokhin" loading="lazy" decoding="async" />
           </a>
@@ -266,6 +268,7 @@
               <a href="https://valeman.gumroad.com/l/probabilistic_forecasting_with_conformal_prediction_pro?utm_source=conformalbenchmark&utm_medium=book_spotlight&utm_campaign=pfcp_pro" target="_blank" rel="noopener" class="btn-secondary" data-book-ad="pfcp_pro">Pro Edition (+ Code Suite) ↗</a>
               <a href="https://valeriy.ai/books/probabilistic-forecasting-with-conformal-prediction/?utm_source=conformalbenchmark&utm_medium=book_spotlight&utm_campaign=pfcp_details" target="_blank" rel="noopener" class="pill" data-book-ad="pfcp_details">Book Details on valeriy.ai ↗</a>
             </div>
+            <div class="share-bar share-bar-compact" data-share-key="book"></div>
           </div>
         </aside>
       </div>
@@ -319,7 +322,7 @@
           </div>
         </div>
         <div class="pareto-stack">
-          <div class="panel panel-chart">
+          <div class="panel panel-chart" id="track-a-pareto">
             <div class="chart-head">
               <div>
                 <h3>Track A (H = 1 · 336 Units): Speed vs. Probabilistic Accuracy Pareto Frontier</h3>
@@ -332,9 +335,10 @@
               </div>
             </div>
             <div id="pareto-a" class="plotly-box" role="img" aria-label="Track A Interactive Speed vs Accuracy Pareto Frontier"></div>
+            <div class="share-bar" data-share-key="pareto_a" data-export-chart="pareto-a" data-export-name="ucfb_v1_3_track_a_pareto"></div>
           </div>
 
-          <div class="panel panel-chart">
+          <div class="panel panel-chart" id="track-b-pareto">
             <div class="chart-head">
               <div>
                 <h3>Track B (H &gt; 1 · 242 Datasets / 2,534 Windows): Multi-Step Accuracy vs. 95% Empirical Coverage</h3>
@@ -346,6 +350,7 @@
               </div>
             </div>
             <div id="pareto-b" class="plotly-box" role="img" aria-label="Track B Interactive Accuracy vs Calibration Frontier"></div>
+            <div class="share-bar" data-share-key="pareto_b" data-export-chart="pareto-b" data-export-name="ucfb_v1_3_track_b_calibration"></div>
           </div>
         </div>
       </div>
