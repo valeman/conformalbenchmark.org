@@ -110,7 +110,7 @@ function renderLeaderboard() {
       </tr>`;
     }).join('');
   } else {
-    callout.innerHTML = `<strong>Track B (H &gt; 1 Multi-Step Matched Windows) · split = <code>${state.split}</code> (${splitObj.n_ds} datasets, ${splitObj.n_win} windows vs <code>Laplace 0.17.0</code>):</strong> Evaluates current shipped <code>CSP v1.1.0</code> direct <code>h</code>-step pools, <code>ConformalAuto*</code>, and the <code>CEP-C6</code> research champion (0 faults across all 12 methods).`;
+    callout.innerHTML = `<strong>Track B (H &gt; 1 Multi-Step Matched Windows) · split = <code>${state.split}</code> (${splitObj.n_ds} datasets, ${splitObj.n_win} windows vs <code>Laplace 0.17.0</code>):</strong> Evaluates current shipped <code>CSP v1.1.0</code> direct <code>h</code>-step pools, <code>ConformalAuto*</code>, and the <code>CEP-C9</code> research champion (0 faults across all 11 active methods).`;
     thead.innerHTML = `<tr>
       <th>#</th><th>Method</th>
       ${thSort('rel CRPS', 'rel_crps')}
@@ -249,10 +249,11 @@ function renderParetoA() {
 
   // Clean non-overlapping text positions in full view (hover shows all 19, zoom reveals dense cluster)
   const FULL_LABELS_A = new Set([
-    'ConformalAutoForecast', 'ConformalAutoETS', 'CEP_C6_dfece1f',
+    'CEP_C9_bc789e4', 'ConformalAutoForecast', 'ConformalAutoETS',
     'CSP_Ultra', 'CSP_Plus', 'CSP', 'BCACI_clip', 'Laplace_skaters', 'SplitConformal',
   ]);
   const TEXT_POS_A = {
+    CEP_C9_bc789e4: 'middle left',
     ConformalAutoForecast: 'bottom right',
     ConformalAutoARIMA: 'middle right',
     ConformalAutoETS: 'middle left',
@@ -356,7 +357,7 @@ function renderParetoA() {
     },
     xaxis: {
       type: 'log',
-      range: [Math.log10(0.045), Math.log10(260)],
+      range: [Math.log10(0.045), Math.log10(320)],
       title: { text: 'Median Wall Time per Dataset (seconds · log scale)', standoff: 10 },
       gridcolor: 'rgba(148, 163, 184, 0.12)',
       zeroline: false,
@@ -428,13 +429,13 @@ function renderParetoA() {
       btn.classList.add('active');
       const mode = btn.dataset.zoomA;
       if (mode === 'full') {
-        Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.045), Math.log10(260)], 'yaxis.range': [0.54, 1.06] });
+        Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.045), Math.log10(320)], 'yaxis.range': [0.52, 1.06] });
         applyLabelsA(false);
       } else if (mode === 'fast') {
         Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.14), Math.log10(1.15)], 'yaxis.range': [0.535, 0.765] });
         applyLabelsA(true);
       } else if (mode === 'mcs') {
-        Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.14), Math.log10(180)], 'yaxis.range': [0.535, 0.775] });
+        Plotly.relayout(el, { 'xaxis.range': [Math.log10(0.14), Math.log10(260)], 'yaxis.range': [0.52, 0.775] });
         applyLabelsA(true);
       }
     });
@@ -447,7 +448,7 @@ function renderParetoB() {
 
   const groups = [
     {
-      name: '★ CEP-C6 / C4 (95% MCS)',
+      name: '★ CEP-C9 (95% MCS #1)',
       color: '#10b981',
       symbol: 'diamond',
       size: 14,
@@ -483,8 +484,9 @@ function renderParetoB() {
     },
   ];
 
-  // All 12 active methods cleanly separated across [0.855, 0.975]
+  // All 11 active methods cleanly separated across [0.855, 0.975]
   const TEXT_POS_B = {
+    CEP_C9_bc789e4: 'middle right',
     CEP_C6_dfece1f: 'middle right',
     CEP_C4_d92c2fa: 'top left',
     ConformalAutoETS: 'middle right',
