@@ -252,6 +252,7 @@
     if (!a) return;
     var u;
     try { u = new URL(a.href, location.href); } catch (err) { return; }
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
 
     // Preprint PDF download
     if (u.pathname.indexOf('.pdf') > -1) {
