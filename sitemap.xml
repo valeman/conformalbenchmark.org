@@ -37,6 +37,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://conformalbenchmark.org/paper/AutoMLBench_v1_Preprint.pdf</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://conformalbenchmark.org/paper/ConformalProphet_v1_Preprint.pdf</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://conformalbenchmark.org/conformalbenchmark.bib</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>

@@ -159,6 +159,7 @@
           <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=about_author" target="_blank" rel="noopener" class="btn-author">About the Author (valeriy.ai) ↗</a>
           <a href="https://github.com/valeman/ucfb" target="_blank" rel="noopener" class="pill">GitHub: valeman/ucfb</a>
           <a href="https://github.com/valeman/conformalforecasting" target="_blank" rel="noopener" class="pill">conformalforecasting v0.4.0</a>
+          <a href="https://github.com/valeman/ConformalProphet" target="_blank" rel="noopener" class="pill">ConformalProphet v0.2.0</a>
           <a href="https://github.com/valeman/csp-forecaster" target="_blank" rel="noopener" class="pill">csp-forecaster v1.1.0</a>
           <a href="https://github.com/valeman/pyconformal" target="_blank" rel="noopener" class="pill">pyconformal</a>
         </div>
@@ -191,14 +192,16 @@
           <div class="cite-banner-head">
             <div>
               <span class="pill pill-accent">Please Cite This Benchmark</span>
-              <h2 id="cite-banner-title" class="cite-banner-title">Using ConformalBenchmark.org (UCFB or IntermittentBench)?</h2>
+              <h2 id="cite-banner-title" class="cite-banner-title">Using ConformalBenchmark.org (UCFB, IntermittentBench, AutoMLBench, or ProphetBench)?</h2>
               <p class="cite-banner-sub">If you use these leaderboards, canonical splits, preprints, or open-source conformal forecasters in a paper, benchmark, or technical report, please cite the relevant benchmark below.</p>
             </div>
             <div class="cite-banner-controls">
               <div class="segmented" role="tablist" aria-label="Select benchmark BibTeX entry" id="hero-cite-tabs">
                 <button type="button" class="seg-btn active" data-cite-tab="ucfb">UCFB v1.3</button>
-                <button type="button" class="seg-btn" data-cite-tab="intermittent">IntermittentBench v1.0</button>
-                <button type="button" class="seg-btn" data-cite-tab="both">Both (.bib)</button>
+                <button type="button" class="seg-btn" data-cite-tab="intermittent">Intermittent</button>
+                <button type="button" class="seg-btn" data-cite-tab="automl">AutoMLBench</button>
+                <button type="button" class="seg-btn" data-cite-tab="prophet">ProphetBench</button>
+                <button type="button" class="seg-btn" data-cite-tab="both">All (.bib)</button>
               </div>
               <div class="cite-banner-actions">
                 <button type="button" class="btn-copy" id="copy-hero-bib">Copy BibTeX</button>
@@ -230,6 +233,7 @@
               <button class="seg-btn" data-track="track_b">Track B · H &gt; 1 (CRPS / MSIS)</button>
               <button class="seg-btn" data-track="track_i">Intermittent · 23 DS (FVA)</button>
               <button class="seg-btn" data-track="track_m">AutoML vs. AutoGluon · 24 DS</button>
+              <button class="seg-btn" data-track="track_p">ProphetBench · 175 Series</button>
             </div>
             <div class="segmented" role="tablist" aria-label="Split selector">
               <button class="seg-btn active" data-split="all">All Units</button>
@@ -295,6 +299,23 @@
             <button class="filter-btn" data-am-fam="ag">AutoGluon 1.6.4 (4)</button>
             <button class="filter-btn" data-am-fam="ref">Baseline (1)</button>
           </div>
+          <a href="paper/AutoMLBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">AutoMLBench v1.0 Paper (PDF) ↗</a>
+          <a href="#cite" class="pill" data-jump-cite="automl" style="text-decoration:none;white-space:nowrap">Cite (.bib)</a>
+        </div>
+
+        <div class="int-toolbar" id="prophet-toolbar" style="display:none">
+          <div class="filter-pills" id="prophet-domain-filters" role="group" aria-label="Filter ProphetBench by domain">
+            <button class="filter-btn active" data-pr-dom="all">All 6 Domains (175 Series)</button>
+            <button class="filter-btn" data-pr-dom="electricity_hourly">Electricity (H)</button>
+            <button class="filter-btn" data-pr-dom="pedestrian_hourly">Pedestrian (H)</button>
+            <button class="filter-btn" data-pr-dom="web_daily">Web Traffic (D)</button>
+            <button class="filter-btn" data-pr-dom="nn5_daily">NN5 Banking (D)</button>
+            <button class="filter-btn" data-pr-dom="m4_weekly">M4 Weekly (W)</button>
+            <button class="filter-btn" data-pr-dom="m4_monthly">M4 Monthly (MS)</button>
+          </div>
+          <a href="paper/ConformalProphet_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">ConformalProphet Paper (PDF) ↗</a>
+          <a href="https://github.com/valeman/ConformalProphet" target="_blank" rel="noopener" class="pill" style="text-decoration:none;white-space:nowrap">GitHub Repo ↗</a>
+          <a href="#cite" class="pill" data-jump-cite="prophet" style="text-decoration:none;white-space:nowrap">Cite (.bib)</a>
         </div>
 
         <div class="filter-toolbar" id="std-filter-toolbar">
@@ -582,6 +603,8 @@ pip install pyconformal</code></pre>
         <a href="/llms.txt">llms.txt</a>
         <a href="/paper/UCFB_v1_Preprint.pdf?v=1.3" target="_blank" rel="noopener">UCFB Preprint PDF</a>
         <a href="/paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">Intermittent Paper PDF</a>
+        <a href="/paper/AutoMLBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">AutoMLBench Paper PDF</a>
+        <a href="/paper/ConformalProphet_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">ConformalProphet Paper PDF</a>
         <a href="/conformalbenchmark.bib" download="conformalbenchmark.bib">BibTeX (.bib)</a>
         <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=footer&utm_campaign=about_author" target="_blank" rel="noopener">About the Author ↗</a>
       </div>

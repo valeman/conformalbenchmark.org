@@ -1,0 +1,555 @@
+{
+  "benchmark": "ProphetBench",
+  "version": "1.0.0",
+  "n_series": 175,
+  "n_domains": 6,
+  "n_frequencies": 4,
+  "domains": {
+    "electricity_hourly": {
+      "label": "Electricity Hourly",
+      "freq": "H",
+      "horizon": 48,
+      "n": 30
+    },
+    "pedestrian_hourly": {
+      "label": "Pedestrian Hourly",
+      "freq": "H",
+      "horizon": 48,
+      "n": 25
+    },
+    "web_daily": {
+      "label": "Web Traffic Daily",
+      "freq": "D",
+      "horizon": 28,
+      "n": 30
+    },
+    "nn5_daily": {
+      "label": "NN5 Banking Daily",
+      "freq": "D",
+      "horizon": 28,
+      "n": 30
+    },
+    "m4_weekly": {
+      "label": "M4 Weekly",
+      "freq": "W",
+      "horizon": 13,
+      "n": 30
+    },
+    "m4_monthly": {
+      "label": "M4 Monthly",
+      "freq": "MS",
+      "horizon": 18,
+      "n": 30
+    }
+  },
+  "paired_tests": {
+    "vs_prophet_1_6": {
+      "crps_delta_pct": -33.4,
+      "mase_delta_pct": -31.9,
+      "win_rate_pct": 76.6,
+      "wilcoxon_p": 1.97e-15,
+      "speedup": 34.8
+    },
+    "vs_neuralprophet_0_9": {
+      "crps_delta_pct": -18.3,
+      "mase_delta_pct": -12.3,
+      "win_rate_pct": 73.1,
+      "wilcoxon_p": 4.04e-12,
+      "speedup": 1173.6
+    },
+    "vs_seasonal_naive": {
+      "crps_delta_pct": -23.6,
+      "mase_delta_pct": -25.5,
+      "win_rate_pct": 86.3,
+      "wilcoxon_p": 1.06e-17
+    }
+  },
+  "methods": [
+    {
+      "method": "ConformalProphet (direct+rec)",
+      "family": "conformal",
+      "crps": 0.5314,
+      "rel_vs_prophet": 0.6654,
+      "gain_vs_prophet_pct": 33.5,
+      "mase": 0.8174,
+      "smape": 23.75,
+      "cov90": 89.1,
+      "ece90": 0.9,
+      "cov80": 77.7,
+      "cov50": 46.5,
+      "w90": 3.973,
+      "cal_err": 2.04,
+      "ms_median": 62.1,
+      "speedup_vs_prophet": 10.7,
+      "n_nan": 0,
+      "n_cross": 0,
+      "domains": {
+        "electricity_hourly": {
+          "n": 30,
+          "crps": 0.8997,
+          "mase": 1.4336,
+          "smape": 19.23,
+          "cov90": 92.4,
+          "cov80": 79.0,
+          "cov50": 42.8,
+          "w90": 6.801
+        },
+        "pedestrian_hourly": {
+          "n": 25,
+          "crps": 0.3119,
+          "mase": 0.4787,
+          "smape": 50.17,
+          "cov90": 88.8,
+          "cov80": 77.6,
+          "cov50": 49.0,
+          "w90": 2.514
+        },
+        "web_daily": {
+          "n": 30,
+          "crps": 0.5156,
+          "mase": 0.8091,
+          "smape": 41.22,
+          "cov90": 90.5,
+          "cov80": 78.8,
+          "cov50": 47.0,
+          "w90": 3.442
+        },
+        "nn5_daily": {
+          "n": 30,
+          "crps": 0.6065,
+          "mase": 0.889,
+          "smape": 22.7,
+          "cov90": 93.0,
+          "cov80": 83.6,
+          "cov50": 54.2,
+          "w90": 5.068
+        },
+        "m4_weekly": {
+          "n": 30,
+          "crps": 0.181,
+          "mase": 0.3039,
+          "smape": 4.25,
+          "cov90": 87.4,
+          "cov80": 75.6,
+          "cov50": 41.0,
+          "w90": 1.286
+        },
+        "m4_monthly": {
+          "n": 30,
+          "crps": 0.6736,
+          "mase": 0.9904,
+          "smape": 4.94,
+          "cov90": 82.6,
+          "cov80": 71.7,
+          "cov50": 45.0,
+          "w90": 4.726
+        }
+      }
+    },
+    {
+      "method": "ConformalProphet (default)",
+      "family": "conformal",
+      "crps": 0.5319,
+      "rel_vs_prophet": 0.6661,
+      "gain_vs_prophet_pct": 33.4,
+      "mase": 0.819,
+      "smape": 23.79,
+      "cov90": 89.3,
+      "ece90": 0.7,
+      "cov80": 78.0,
+      "cov50": 47.2,
+      "w90": 3.984,
+      "cal_err": 1.69,
+      "ms_median": 19.06,
+      "speedup_vs_prophet": 34.8,
+      "n_nan": 0,
+      "n_cross": 0,
+      "domains": {
+        "electricity_hourly": {
+          "n": 30,
+          "crps": 0.9072,
+          "mase": 1.4476,
+          "smape": 19.37,
+          "cov90": 92.6,
+          "cov80": 79.9,
+          "cov50": 44.7,
+          "w90": 6.847
+        },
+        "pedestrian_hourly": {
+          "n": 25,
+          "crps": 0.308,
+          "mase": 0.4708,
+          "smape": 50.13,
+          "cov90": 89.7,
+          "cov80": 78.1,
+          "cov50": 51.6,
+          "w90": 2.527
+        },
+        "web_daily": {
+          "n": 30,
+          "crps": 0.5159,
+          "mase": 0.8083,
+          "smape": 41.16,
+          "cov90": 90.5,
+          "cov80": 79.2,
+          "cov50": 46.8,
+          "w90": 3.449
+        },
+        "nn5_daily": {
+          "n": 30,
+          "crps": 0.6094,
+          "mase": 0.8974,
+          "smape": 22.94,
+          "cov90": 92.7,
+          "cov80": 83.7,
+          "cov50": 53.7,
+          "w90": 5.071
+        },
+        "m4_weekly": {
+          "n": 30,
+          "crps": 0.1814,
+          "mase": 0.3039,
+          "smape": 4.25,
+          "cov90": 87.4,
+          "cov80": 74.9,
+          "cov50": 40.8,
+          "w90": 1.301
+        },
+        "m4_monthly": {
+          "n": 30,
+          "crps": 0.6697,
+          "mase": 0.986,
+          "smape": 4.92,
+          "cov90": 82.8,
+          "cov80": 72.6,
+          "cov50": 45.7,
+          "w90": 4.708
+        }
+      }
+    },
+    {
+      "method": "ConformalProphet (no-AR)",
+      "family": "conformal",
+      "crps": 0.5347,
+      "rel_vs_prophet": 0.6695,
+      "gain_vs_prophet_pct": 33.0,
+      "mase": 0.8272,
+      "smape": 24.08,
+      "cov90": 89.4,
+      "ece90": 0.6,
+      "cov80": 78.1,
+      "cov50": 46.8,
+      "w90": 4.001,
+      "cal_err": 1.51,
+      "ms_median": 35.76,
+      "speedup_vs_prophet": 18.6,
+      "n_nan": 0,
+      "n_cross": 0,
+      "domains": {
+        "electricity_hourly": {
+          "n": 30,
+          "crps": 0.9151,
+          "mase": 1.4624,
+          "smape": 19.53,
+          "cov90": 92.6,
+          "cov80": 80.1,
+          "cov50": 45.5,
+          "w90": 6.871
+        },
+        "pedestrian_hourly": {
+          "n": 25,
+          "crps": 0.3132,
+          "mase": 0.4847,
+          "smape": 51.63,
+          "cov90": 89.2,
+          "cov80": 78.6,
+          "cov50": 50.8,
+          "w90": 2.542
+        },
+        "web_daily": {
+          "n": 30,
+          "crps": 0.5155,
+          "mase": 0.8079,
+          "smape": 41.09,
+          "cov90": 91.1,
+          "cov80": 79.0,
+          "cov50": 46.2,
+          "w90": 3.442
+        },
+        "nn5_daily": {
+          "n": 30,
+          "crps": 0.6096,
+          "mase": 0.8958,
+          "smape": 22.91,
+          "cov90": 92.7,
+          "cov80": 83.3,
+          "cov50": 52.7,
+          "w90": 5.084
+        },
+        "m4_weekly": {
+          "n": 30,
+          "crps": 0.1853,
+          "mase": 0.3122,
+          "smape": 4.35,
+          "cov90": 88.2,
+          "cov80": 75.6,
+          "cov50": 39.2,
+          "w90": 1.342
+        },
+        "m4_monthly": {
+          "n": 30,
+          "crps": 0.6694,
+          "mase": 1.0001,
+          "smape": 4.94,
+          "cov90": 82.8,
+          "cov80": 72.0,
+          "cov50": 46.5,
+          "w90": 4.723
+        }
+      }
+    },
+    {
+      "method": "NeuralProphet 0.9 (AR-Net)",
+      "family": "neural",
+      "crps": 0.6511,
+      "rel_vs_prophet": 0.8154,
+      "gain_vs_prophet_pct": 18.5,
+      "mase": 0.9343,
+      "smape": 29.84,
+      "cov90": 73.9,
+      "ece90": 16.1,
+      "cov80": 58.5,
+      "cov50": 35.9,
+      "w90": 3.701,
+      "cal_err": 26.86,
+      "ms_median": 22367.01,
+      "speedup_vs_prophet": 0.0,
+      "n_nan": 0,
+      "n_cross": 0,
+      "domains": {
+        "electricity_hourly": {
+          "n": 30,
+          "crps": 0.9587,
+          "mase": 1.4615,
+          "smape": 20.08,
+          "cov90": 82.3,
+          "cov80": 70.5,
+          "cov50": 47.1,
+          "w90": 6.471
+        },
+        "pedestrian_hourly": {
+          "n": 25,
+          "crps": 0.478,
+          "mase": 0.623,
+          "smape": 77.37,
+          "cov90": 52.9,
+          "cov80": 39.5,
+          "cov50": 23.9,
+          "w90": 1.552
+        },
+        "web_daily": {
+          "n": 30,
+          "crps": 0.5742,
+          "mase": 0.853,
+          "smape": 45.61,
+          "cov90": 79.6,
+          "cov80": 58.1,
+          "cov50": 35.6,
+          "w90": 2.921
+        },
+        "nn5_daily": {
+          "n": 30,
+          "crps": 0.6519,
+          "mase": 0.9695,
+          "smape": 24.63,
+          "cov90": 78.0,
+          "cov80": 64.6,
+          "cov50": 34.8,
+          "w90": 3.679
+        },
+        "m4_weekly": {
+          "n": 30,
+          "crps": 0.2274,
+          "mase": 0.3285,
+          "smape": 4.65,
+          "cov90": 73.3,
+          "cov80": 57.7,
+          "cov50": 33.3,
+          "w90": 1.524
+        },
+        "m4_monthly": {
+          "n": 30,
+          "crps": 1.0164,
+          "mase": 1.3702,
+          "smape": 6.7,
+          "cov90": 77.2,
+          "cov80": 60.6,
+          "cov50": 40.9,
+          "w90": 6.062
+        }
+      }
+    },
+    {
+      "method": "SeasonalNaive",
+      "family": "baseline",
+      "crps": 0.6963,
+      "rel_vs_prophet": 0.8719,
+      "gain_vs_prophet_pct": 12.8,
+      "mase": 1.0988,
+      "smape": 27.24,
+      "cov90": 91.6,
+      "ece90": 1.6,
+      "cov80": 84.6,
+      "cov50": 58.0,
+      "w90": 6.096,
+      "cal_err": 3.93,
+      "ms_median": 0.3,
+      "speedup_vs_prophet": 2242.3,
+      "n_nan": 0,
+      "n_cross": 0,
+      "domains": {
+        "electricity_hourly": {
+          "n": 30,
+          "crps": 1.0749,
+          "mase": 1.5407,
+          "smape": 18.57,
+          "cov90": 86.7,
+          "cov80": 77.8,
+          "cov50": 47.8,
+          "w90": 6.748
+        },
+        "pedestrian_hourly": {
+          "n": 25,
+          "crps": 0.4267,
+          "mase": 0.4961,
+          "smape": 47.15,
+          "cov90": 98.6,
+          "cov80": 94.4,
+          "cov50": 71.2,
+          "w90": 6.676
+        },
+        "web_daily": {
+          "n": 30,
+          "crps": 0.6541,
+          "mase": 0.9879,
+          "smape": 51.26,
+          "cov90": 95.7,
+          "cov80": 88.7,
+          "cov50": 61.5,
+          "w90": 6.565
+        },
+        "nn5_daily": {
+          "n": 30,
+          "crps": 0.768,
+          "mase": 1.1008,
+          "smape": 28.06,
+          "cov90": 95.2,
+          "cov80": 89.4,
+          "cov50": 60.5,
+          "w90": 7.942
+        },
+        "m4_weekly": {
+          "n": 30,
+          "crps": 0.3978,
+          "mase": 0.9012,
+          "smape": 10.64,
+          "cov90": 92.8,
+          "cov80": 88.5,
+          "cov50": 60.3,
+          "w90": 3.818
+        },
+        "m4_monthly": {
+          "n": 30,
+          "crps": 0.8564,
+          "mase": 1.5657,
+          "smape": 7.77,
+          "cov90": 80.7,
+          "cov80": 68.7,
+          "cov50": 46.5,
+          "w90": 4.829
+        }
+      }
+    },
+    {
+      "method": "Facebook Prophet 1.6",
+      "family": "prophet",
+      "crps": 0.7986,
+      "rel_vs_prophet": 1.0,
+      "gain_vs_prophet_pct": 0.0,
+      "mase": 1.2028,
+      "smape": 39.45,
+      "cov90": 79.1,
+      "ece90": 10.9,
+      "cov80": 71.0,
+      "cov50": 47.3,
+      "w90": 4.487,
+      "cal_err": 15.37,
+      "ms_median": 663.35,
+      "speedup_vs_prophet": 1.0,
+      "n_nan": 0,
+      "n_cross": 0,
+      "domains": {
+        "electricity_hourly": {
+          "n": 30,
+          "crps": 1.0707,
+          "mase": 1.6286,
+          "smape": 21.37,
+          "cov90": 76.8,
+          "cov80": 67.2,
+          "cov50": 42.7,
+          "w90": 4.472
+        },
+        "pedestrian_hourly": {
+          "n": 25,
+          "crps": 1.0006,
+          "mase": 1.6235,
+          "smape": 116.57,
+          "cov90": 95.0,
+          "cov80": 92.2,
+          "cov50": 65.8,
+          "w90": 9.463
+        },
+        "web_daily": {
+          "n": 30,
+          "crps": 0.6591,
+          "mase": 0.9666,
+          "smape": 56.95,
+          "cov90": 92.7,
+          "cov80": 86.7,
+          "cov50": 63.9,
+          "w90": 5.423
+        },
+        "nn5_daily": {
+          "n": 30,
+          "crps": 0.6219,
+          "mase": 0.9607,
+          "smape": 24.5,
+          "cov90": 88.6,
+          "cov80": 81.8,
+          "cov50": 56.1,
+          "w90": 3.661
+        },
+        "m4_weekly": {
+          "n": 30,
+          "crps": 0.3773,
+          "mase": 0.598,
+          "smape": 10.47,
+          "cov90": 56.4,
+          "cov80": 44.1,
+          "cov50": 23.1,
+          "w90": 1.244
+        },
+        "m4_monthly": {
+          "n": 30,
+          "crps": 1.0618,
+          "mase": 1.4392,
+          "smape": 6.82,
+          "cov90": 65.2,
+          "cov80": 54.1,
+          "cov50": 32.4,
+          "w90": 2.661
+        }
+      }
+    }
+  ]
+}

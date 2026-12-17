@@ -1,6 +1,7 @@
 let DATA = null;
 let INT_DATA = null;
 let AUTOML_DATA = null;
+let PROPHET_DATA = null;
 let state = {
   track: 'track_a',
   split: 'all',
@@ -11,6 +12,7 @@ let state = {
   intFam: 'all',
   amDom: 'all',
   amFam: 'all',
+  prDom: 'all',
   sortKey: null,
   sortDir: 'asc',
 };
@@ -292,7 +294,7 @@ function renderAutoMLLeaderboard() {
       const dir = state.sortDir === 'asc' ? 1 : -1;
       rows.sort((a, b) => ((a[k] ?? 0) - (b[k] ?? 0)) * dir);
     }
-    callout.innerHTML = `<strong>AutoMLBench v1.0 · ConformalAutoML vs. Amazon AutoGluon-TimeSeries 1.6.4 · split = <code>${spKey}</code> (${spKey === 'all' ? mf.n_datasets : 12} datasets · ${mf.n_domains} domain pillars · ${mf.total_series.toLocaleString()} series · ${mf.total_forecast_points.toLocaleString()} forecast points):</strong> <strong><code>ConformalAutoML_ultra</code> ranks #1</strong> across All 24 datasets (<code>0.573</code> Rel WQL vs. <code>AG_high_quality 0.606</code>, <code>2.1×</code> faster, <code>0</code> crossings vs. <code>149</code>) and sweeps Sealed Lockbox (<code>0.558</code> vs. <code>0.622</code>, <code>Cov90 = 89.6%</code>). Without PyTorch/Foundation Models, <code>ConformalAutoML_high</code> (<code>0.695</code>, <code>Cov90 = 89.5%</code>) beats <code>AG_no_foundation</code> (<code>0.823</code>) by <code>-15.6%</code> WQL.`;
+    callout.innerHTML = `<strong>AutoMLBench v1.0 · ConformalAutoML vs. Amazon AutoGluon-TimeSeries 1.6.4 · split = <code>${spKey}</code> (${spKey === 'all' ? mf.n_datasets : 12} datasets · ${mf.n_domains} domain pillars · ${mf.total_series.toLocaleString()} series · ${mf.total_forecast_points.toLocaleString()} forecast points):</strong> <strong><code>ConformalAutoML_ultra</code> ranks #1</strong> across All 24 datasets (<code>0.573</code> Rel WQL vs. <code>AG_high_quality 0.606</code>, <code>2.1×</code> faster, <code>0</code> crossings vs. <code>149</code>) and sweeps Sealed Lockbox (<code>0.558</code> vs. <code>0.622</code>, <code>Cov90 = 89.6%</code>). Without PyTorch/Foundation Models, <code>ConformalAutoML_high</code> (<code>0.695</code>, <code>Cov90 = 89.5%</code>) beats <code>AG_no_foundation</code> (<code>0.823</code>) by <code>-15.5%</code> WQL. <a href="paper/AutoMLBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read AutoMLBench v1.0 Paper (PDF) ↗</a>`;
     thead.innerHTML = `<tr>
       <th>#</th><th>Method</th>
       ${thSort('Rel WQL', 'rel_wql')}
@@ -345,21 +347,146 @@ function renderAutoMLLeaderboard() {
   });
 }
 
+function getProphetFamily(method) {
+  if (method.startsWith('ConformalProphet')) return { key: 'cf', label: 'ConformalProphet', cls: 'fam-cf' };
+  if (method.startsWith('NeuralProphet')) return { key: 'np', label: 'PyTorch AR-Net', cls: 'fam-amzn' };
+  if (method.startsWith('Facebook Prophet')) return { key: 'fb', label: 'Stan Prophet', cls: 'fam-sf' };
+  return { key: 'ref', label: 'Baseline', cls: 'fam-cp' };
+}
+
+function renderProphetLeaderboard() {
+  const thead = document.getElementById('lb-thead');
+  const tbody = document.getElementById('lb-tbody');
+  const callout = document.getElementById('track-callout');
+  if (!PROPHET_DATA) {
+    callout.innerHTML = 'Loading ProphetBench v1.0 data…';
+    return;
+  }
+  const thSort = (label, key) => {
+    const active = state.sortKey === key;
+    const arrow = active ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+    return `<th class="sortable ${active ? 'sort-active' : ''}" data-sort="${key}">${label}${arrow}</th>`;
+  };
+
+  if (state.prDom !== 'all') {
+    const dm = PROPHET_DATA.domains[state.prDom];
+    let rows = PROPHET_DATA.methods.map(m => ({
+      method: m.method,
+      ...m.domains[state.prDom],
+      ms_median: m.ms_median,
+    }));
+    rows.sort((a, b) => a.crps - b.crps);
+    rows = rows.map((r, i) => ({ ...r, _origRank: i }));
+    if (state.sortKey) {
+      const k = state.sortKey;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      rows.sort((a, b) => ((a[k] ?? 0) - (b[k] ?? 0)) * dir);
+    }
+    callout.innerHTML = `<strong>ProphetBench v1.0 · Domain: ${dm.label} (freq = <code>${dm.freq}</code>, H = <code>${dm.horizon}</code>, N = <code>${dm.n}</code> series):</strong> <strong><code>ConformalProphet v0.2.0</code> sweeps 6 out of 6 domains</strong> on CRPS while restoring nominal 90% coverage. <a href="paper/ConformalProphet_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read ConformalProphet Paper (PDF) ↗</a>`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Method</th>
+      ${thSort('Scaled CRPS', 'crps')}
+      ${thSort('MASE', 'mase')}
+      ${thSort('sMAPE%', 'smape')}
+      ${thSort('Cov90', 'cov90')}
+      ${thSort('Cov80', 'cov80')}
+      ${thSort('Cov50', 'cov50')}
+      ${thSort('W90', 'w90')}
+    </tr>`;
+    tbody.innerHTML = rows.map(r => {
+      const fam = getProphetFamily(r.method);
+      const isCF = fam.key === 'cf';
+      const barCol = isCF ? 'linear-gradient(90deg,#10b981,#38bdf8)' : '#f59e0b';
+      return `<tr class="${isCF ? 'row-mcs' : ''}">
+        <td>${rankBadge(r._origRank)}</td>
+        <td><span class="method-cell"><strong>${r.method}</strong><span class="fam-tag ${fam.cls}">${fam.label}</span></span></td>
+        <td class="mono"><div class="score-cell"><strong>${r.crps.toFixed(4)}</strong>${sparkBar(r.crps, 1.15, barCol)}</div></td>
+        <td class="mono">${r.mase.toFixed(4)}</td>
+        <td class="mono">${r.smape.toFixed(2)}%</td>
+        <td class="mono ${Math.abs(r.cov90 - 90) <= 3.0 ? 'cov-ok' : 'cov-bad'}">${r.cov90.toFixed(1)}%</td>
+        <td class="mono">${r.cov80.toFixed(1)}%</td>
+        <td class="mono">${r.cov50.toFixed(1)}%</td>
+        <td class="mono">${r.w90.toFixed(3)}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    let rows = PROPHET_DATA.methods.map((r, i) => ({ ...r, _origRank: i }));
+    if (state.sortKey) {
+      const k = state.sortKey;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      rows.sort((a, b) => ((a[k] ?? 0) - (b[k] ?? 0)) * dir);
+    }
+    callout.innerHTML = `<strong>ProphetBench v1.0 · ConformalProphet v0.2.0 vs. Facebook Prophet 1.6 &amp; NeuralProphet 0.9 (${PROPHET_DATA.n_series} held-out real series · ${PROPHET_DATA.n_domains} domains · ${PROPHET_DATA.n_frequencies} frequencies):</strong> <strong><code>ConformalProphet (default)</code></strong> cuts CRPS by <code>-33.4%</code> vs. Prophet (<code>p = 1.97e-15</code>) and <code>-18.3%</code> vs. NeuralProphet (<code>p = 4.04e-12</code>), sweeps <strong>6/6 domains</strong>, restores <code>89.3%</code> 90% coverage (<code>11.2%</code> narrower than Prophet), and runs at <code>19.1 ms/series</code> (<strong>35× faster than Prophet · 1,174× faster than NeuralProphet</strong>) with NumPy as the sole hard dependency. <a href="paper/ConformalProphet_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read ConformalProphet Paper (PDF) ↗</a>`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Method</th>
+      ${thSort('Scaled CRPS', 'crps')}
+      ${thSort('vs Prophet', 'gain_vs_prophet_pct')}
+      ${thSort('MASE', 'mase')}
+      ${thSort('sMAPE%', 'smape')}
+      ${thSort('Cov90', 'cov90')}
+      ${thSort('Cov80', 'cov80')}
+      ${thSort('CalErr', 'cal_err')}
+      ${thSort('W90', 'w90')}
+      ${thSort('Med (ms)', 'ms_median')}
+      ${thSort('Speedup', 'speedup_vs_prophet')}
+    </tr>`;
+    tbody.innerHTML = rows.map(r => {
+      const fam = getProphetFamily(r.method);
+      const isCF = fam.key === 'cf';
+      const barCol = isCF ? 'linear-gradient(90deg,#10b981,#38bdf8)' : (fam.key === 'np' ? '#ef4444' : '#f59e0b');
+      return `<tr class="${isCF ? 'row-mcs' : ''}">
+        <td>${rankBadge(r._origRank)}</td>
+        <td><span class="method-cell"><strong>${r.method}</strong><span class="fam-tag ${fam.cls}">${fam.label}</span></span></td>
+        <td class="mono"><div class="score-cell"><strong>${r.crps.toFixed(4)}</strong>${sparkBar(r.crps, 0.85, barCol)}</div></td>
+        <td class="mono">${fmtFva(r.gain_vs_prophet_pct)}</td>
+        <td class="mono">${r.mase.toFixed(4)}</td>
+        <td class="mono">${r.smape.toFixed(2)}%</td>
+        <td class="mono ${r.ece90 <= 2.0 ? 'cov-ok' : 'cov-bad'}">${r.cov90.toFixed(1)}%</td>
+        <td class="mono">${r.cov80.toFixed(1)}%</td>
+        <td class="mono ${r.cal_err <= 2.5 ? 'cov-ok' : 'cov-bad'}">${r.cal_err.toFixed(2)}%</td>
+        <td class="mono">${r.w90.toFixed(3)}</td>
+        <td class="mono"><strong>${r.ms_median >= 100 ? Math.round(r.ms_median).toLocaleString() : r.ms_median.toFixed(1)}</strong></td>
+        <td class="mono">${r.speedup_vs_prophet >= 10 ? r.speedup_vs_prophet.toFixed(0) + '×' : r.speedup_vs_prophet.toFixed(1) + '×'}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  thead.querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.sortKey === k) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = k;
+        state.sortDir = (k === 'gain_vs_prophet_pct' || k === 'speedup_vs_prophet' || k === 'cov90') ? 'desc' : 'asc';
+      }
+      renderProphetLeaderboard();
+    });
+  });
+}
+
 function renderLeaderboard() {
   const intBar = document.getElementById('intermittent-toolbar');
   const amBar = document.getElementById('automl-toolbar');
+  const prBar = document.getElementById('prophet-toolbar');
   const stdBar = document.getElementById('std-filter-toolbar');
   const isInt = state.track === 'track_i';
   const isAm = state.track === 'track_m';
+  const isPr = state.track === 'track_p';
   if (intBar) intBar.style.display = isInt ? 'flex' : 'none';
   if (amBar) amBar.style.display = isAm ? 'flex' : 'none';
-  if (stdBar) stdBar.style.display = (!isInt && !isAm) ? 'flex' : 'none';
+  if (prBar) prBar.style.display = isPr ? 'flex' : 'none';
+  if (stdBar) stdBar.style.display = (!isInt && !isAm && !isPr) ? 'flex' : 'none';
   if (isInt) {
     renderIntermittentLeaderboard();
     return;
   }
   if (isAm) {
     renderAutoMLLeaderboard();
+    return;
+  }
+  if (isPr) {
+    renderProphetLeaderboard();
     return;
   }
   const thead = document.getElementById('lb-thead');
@@ -1087,10 +1214,11 @@ function renderShareBars() {
 }
 
 async function init() {
-  const [resp, intResp, amResp] = await Promise.all([
+  const [resp, intResp, amResp, prResp] = await Promise.all([
     fetch('data/ucfb_v1_data.json'),
     fetch('data/intermittent_v1_data.json').catch(() => null),
     fetch('data/automl_v1_data.json').catch(() => null),
+    fetch('data/prophet_v1_data.json').catch(() => null),
   ]);
   DATA = await resp.json();
   if (intResp && intResp.ok) {
@@ -1099,14 +1227,19 @@ async function init() {
   if (amResp && amResp.ok) {
     AUTOML_DATA = await amResp.json();
   }
+  if (prResp && prResp.ok) {
+    PROPHET_DATA = await prResp.json();
+  }
 
-  // Honor URL query parameters (?track=intermittent|automl|track_i|track_m|track_b, ?sub=point|prob, ?split=lockbox)
+  // Honor URL query parameters (?track=intermittent|automl|prophet|track_i|track_m|track_p|track_b, ?sub=point|prob, ?split=lockbox)
   const params = new URLSearchParams(window.location.search);
   const qTrack = (params.get('track') || '').toLowerCase();
   if (qTrack === 'intermittent' || qTrack === 'track_i' || qTrack === 'c') {
     state.track = 'track_i';
   } else if (qTrack === 'automl' || qTrack === 'autogluon' || qTrack === 'track_m' || qTrack === 'd') {
     state.track = 'track_m';
+  } else if (qTrack === 'prophet' || qTrack === 'conformalprophet' || qTrack === 'track_p' || qTrack === 'e') {
+    state.track = 'track_p';
   } else if (qTrack === 'b' || qTrack === 'track_b') {
     state.track = 'track_b';
   }
@@ -1163,6 +1296,15 @@ async function init() {
       document.querySelectorAll('[data-am-fam]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.amFam = btn.dataset.amFam;
+      renderLeaderboard();
+    });
+  });
+  document.querySelectorAll('[data-pr-dom]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-pr-dom]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.prDom = btn.dataset.prDom;
+      state.sortKey = null;
       renderLeaderboard();
     });
   });
@@ -1226,6 +1368,28 @@ async function init() {
   note    = {ConformalBenchmark.org (IntermittentBench v1.0: 23 real-world datasets / 11 domains / 7,273 series / 29,092 cumulative lead-time forecasts per method; conformalforecasting v0.4.0)}
 }`
     },
+    automl: {
+      href: '/paper/AutoMLBench_v1.bib',
+      filename: 'AutoMLBench_v1.bib',
+      code: `@article{manokhin2026automlbench,
+  author  = {Manokhin, Valery},
+  title   = {AutoMLBench v1.0: Conformal Probabilistic AutoML vs. Amazon AutoGluon-TimeSeries Across 24 Multi-Domain Forecasting Datasets},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/AutoMLBench_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (AutoMLBench v1.0: 24 datasets / 6 domain pillars / 2,090 series / 38,880 forecast points / 50-50 SHA-256 sealed lockbox)}
+}`
+    },
+    prophet: {
+      href: '/paper/ConformalProphet_v1.bib',
+      filename: 'ConformalProphet_v1.bib',
+      code: `@article{manokhin2026conformalprophet,
+  author  = {Manokhin, Valery},
+  title   = {ConformalProphet: Reengineering Structural Additive Forecasting with Closed-Form AR-Net Lags and Distribution-Free Conformal Prediction},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/ConformalProphet_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (ProphetBench v1.0: 175 held-out series / 6 domains / 4 calendar frequencies; ConformalProphet v0.2.0)}
+}`
+    },
     both: {
       href: '/conformalbenchmark.bib',
       filename: 'conformalbenchmark.bib',
@@ -1243,10 +1407,26 @@ async function init() {
   year    = {2026},
   url     = {https://conformalbenchmark.org/paper/IntermittentBench_v1_Preprint.pdf},
   note    = {ConformalBenchmark.org (IntermittentBench v1.0: 23 real-world datasets / 11 domains / 7,273 series / 29,092 cumulative lead-time forecasts per method; conformalforecasting v0.4.0)}
+}
+
+@article{manokhin2026automlbench,
+  author  = {Manokhin, Valery},
+  title   = {AutoMLBench v1.0: Conformal Probabilistic AutoML vs. Amazon AutoGluon-TimeSeries Across 24 Multi-Domain Forecasting Datasets},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/AutoMLBench_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (AutoMLBench v1.0: 24 datasets / 6 domain pillars / 2,090 series / 38,880 forecast points / 50-50 SHA-256 sealed lockbox)}
+}
+
+@article{manokhin2026conformalprophet,
+  author  = {Manokhin, Valery},
+  title   = {ConformalProphet: Reengineering Structural Additive Forecasting with Closed-Form AR-Net Lags and Distribution-Free Conformal Prediction},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/ConformalProphet_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (ProphetBench v1.0: 175 held-out series / 6 domains / 4 calendar frequencies; ConformalProphet v0.2.0)}
 }`
     }
   };
-  let activeCiteTab = state.track === 'track_i' ? 'intermittent' : 'ucfb';
+  let activeCiteTab = state.track === 'track_i' ? 'intermittent' : (state.track === 'track_m' ? 'automl' : (state.track === 'track_p' ? 'prophet' : 'ucfb'));
   const setHeroCiteTab = (tab) => {
     if (!HERO_BIB_ENTRIES[tab]) return;
     activeCiteTab = tab;
@@ -1270,7 +1450,9 @@ async function init() {
   document.querySelectorAll('[data-track]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (btn.dataset.track === 'track_i') setHeroCiteTab('intermittent');
-      else if (activeCiteTab === 'intermittent') setHeroCiteTab('ucfb');
+      else if (btn.dataset.track === 'track_m') setHeroCiteTab('automl');
+      else if (btn.dataset.track === 'track_p') setHeroCiteTab('prophet');
+      else setHeroCiteTab('ucfb');
     });
   });
   const copyHeroBtn = document.getElementById('copy-hero-bib');
