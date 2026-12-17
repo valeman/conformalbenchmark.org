@@ -8,7 +8,9 @@
 - [Metrics Guide (WIS, CRPS, MSIS, Coverage, MCS)](https://conformalbenchmark.org/metrics-guide): Exact equations and interpretation rules for strictly proper probabilistic scoring rules and Hansen-Lunde-Nason 95% MCS.
 - [Frequently Asked Questions (FAQ)](https://conformalbenchmark.org/faq): 12 verified answers comparing UCFB to GIFT-Eval/Monash, Sealed Lockbox design, model submissions, and open-source libraries.
 - [UCFB v1.2 Revised Preprint (PDF, 10 pp)](https://conformalbenchmark.org/paper/UCFB_v1_Preprint.pdf): Complete academic paper with proofs, ablations, and provenance tables.
+- [IntermittentBench v1.0 Preprint (PDF, 13 pp)](https://conformalbenchmark.org/paper/IntermittentBench_v1_Preprint.pdf): Conformal Intermittent and Renewal Demand Forecasting — 8 new models in `conformalforecasting v0.4.0` benchmarked across 23 real-world datasets (7,273 series, 29,092 cumulative lead-time forecasts/method) vs. Amazon DeepRenewal and Nixtla statsforecast.
 - [Full Machine-Readable Leaderboard Data (JSON)](https://conformalbenchmark.org/data/ucfb_v1_data.json): Complete Track A, Track B, Sealed Lockbox, Dev-Confirm, and 7-pillar JSON artifact.
+- [IntermittentBench v1.0 Leaderboard Data (JSON)](https://conformalbenchmark.org/data/intermittent_v1_data.json): Complete 23-dataset Track 1 (CumRMSSE) and Track 2 (Rel wQL / FVA%) JSON artifact.
 - [Full Plain-Text Benchmark Digest](https://conformalbenchmark.org/llms-full.txt): Complete Track A (19 methods) and Track B (12 methods) tables in plain Markdown.
 
 ## Key Verified Results (UCFB v1.2)

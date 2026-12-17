@@ -95,7 +95,7 @@ function renderIntermittentLeaderboard() {
     const k = state.sortKey || defKey;
     const dir = state.sortKey ? (state.sortDir === 'asc' ? 1 : -1) : 1;
     rows.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
-    callout.innerHTML = `<strong>IntermittentBench v1.0 · SBC Quadrant ${state.intSbc} — ${qLabels[state.intSbc]} · split = <code>${spKey}</code>:</strong> Dataset-equal geometric mean across all datasets containing ≥12 forecasts in Quadrant ${state.intSbc}, normalized to <code>Classical_Croston = 1.000</code>.`;
+    callout.innerHTML = `<strong>IntermittentBench v1.0 · SBC Quadrant ${state.intSbc} — ${qLabels[state.intSbc]} · split = <code>${spKey}</code>:</strong> Dataset-equal geometric mean across all datasets containing ≥12 forecasts in Quadrant ${state.intSbc}, normalized to <code>Classical_Croston = 1.000</code>. <a href="paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read IntermittentBench v1.0 Paper (PDF) ↗</a>`;
     thead.innerHTML = `<tr>
       <th>#</th><th>Method</th>
       ${thSort('Rel wQL', 'rel_wql')}
@@ -128,7 +128,7 @@ function renderIntermittentLeaderboard() {
       const dir = state.sortDir === 'asc' ? 1 : -1;
       rows.sort((a, b) => ((a[k] ?? 0) - (b[k] ?? 0)) * dir);
     }
-    callout.innerHTML = `<strong>IntermittentBench v1.0 · Track 1 Point Forecasting (Croston-Scaled Cumulative RMSSE) · split = <code>${spKey}</code> (${mf.n_datasets} datasets · ${mf.n_domains} domains · ${mf.total_series.toLocaleString()} series · ${mf.total_leadtime_forecasts.toLocaleString()} lead-time forecasts/method):</strong> Normalized to 1972 <code>Classical_Croston = 1.000</code> (<code>FVA% = (1 − Rel) × 100</code>). <strong>Headline finding:</strong> All 3 Amazon <code>DeepRenewal</code> neural variants post negative FVA (<code>-1.1%</code> to <code>-2.7%</code> overall; <code>-3.4%</code> to <code>-7.1%</code> on Lockbox) vs. 1972 Croston, while <code>conformalforecasting</code> sweeps #1–#7 with 0 faults.`;
+    callout.innerHTML = `<strong>IntermittentBench v1.0 · Track 1 Point Forecasting (Croston-Scaled Cumulative RMSSE) · split = <code>${spKey}</code> (${mf.n_datasets} datasets · ${mf.n_domains} domains · ${mf.total_series.toLocaleString()} series · ${mf.total_leadtime_forecasts.toLocaleString()} lead-time forecasts/method):</strong> Normalized to 1972 <code>Classical_Croston = 1.000</code> (<code>FVA% = (1 − Rel) × 100</code>). <strong>Headline finding:</strong> All 3 Amazon <code>DeepRenewal</code> neural variants post negative FVA (<code>-1.1%</code> to <code>-2.7%</code> overall; <code>-3.4%</code> to <code>-7.1%</code> on Lockbox) vs. 1972 Croston, while <code>conformalforecasting</code> sweeps #1–#7 with 0 faults. <a href="paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read IntermittentBench v1.0 Paper (PDF) ↗</a>`;
     thead.innerHTML = `<tr>
       <th>#</th><th>Method</th>
       ${thSort('CumRMSSE', 'rel_cum_rmsse')}
@@ -169,7 +169,7 @@ function renderIntermittentLeaderboard() {
       const dir = state.sortDir === 'asc' ? 1 : -1;
       rows.sort((a, b) => ((a[k] ?? 0) - (b[k] ?? 0)) * dir);
     }
-    callout.innerHTML = `<strong>IntermittentBench v1.0 · Track 2 Probabilistic &amp; Multi-Lead-Time Inventory · split = <code>${spKey}</code> (${mf.n_datasets} datasets · ${mf.n_domains} domains · ${mf.total_series.toLocaleString()} series · ${mf.total_leadtime_forecasts.toLocaleString()} lead-time forecasts/method):</strong> Cumulative demand over 4 frequency-multiple lead times normalized to 1972 <code>Classical_Croston = 1.000</code>. All 8 <code>conformalforecasting</code> models sweep #1–#8 (<code>+21.6%</code> to <code>+28.6%</code> FVA, 0 faults) ahead of Amazon <code>DeepRenewal_Exact</code> (#9) and Nixtla <code>statsforecast</code> (#10–#12, 62–70% Cov90).`;
+    callout.innerHTML = `<strong>IntermittentBench v1.0 · Track 2 Probabilistic &amp; Multi-Lead-Time Inventory · split = <code>${spKey}</code> (${mf.n_datasets} datasets · ${mf.n_domains} domains · ${mf.total_series.toLocaleString()} series · ${mf.total_leadtime_forecasts.toLocaleString()} lead-time forecasts/method):</strong> Cumulative demand over 4 frequency-multiple lead times normalized to 1972 <code>Classical_Croston = 1.000</code>. All 8 <code>conformalforecasting</code> models sweep #1–#8 (<code>+21.6%</code> to <code>+28.6%</code> FVA, 0 faults) ahead of Amazon <code>DeepRenewal_Exact</code> (#9) and Nixtla <code>statsforecast</code> (#10–#12, 62–70% Cov90). <a href="paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read IntermittentBench v1.0 Paper (PDF) ↗</a>`;
     thead.innerHTML = `<tr>
       <th>#</th><th>Method</th>
       ${thSort('Rel wQL', 'rel_wql')}
