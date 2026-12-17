@@ -1044,10 +1044,93 @@ async function init() {
 
   document.getElementById('copy-bib').addEventListener('click', () => {
     navigator.clipboard.writeText(document.getElementById('bibtex-block').textContent.trim());
-    document.getElementById('copy-bib').textContent = 'Copied!';
-    if (typeof window.ucfbTrack === 'function') window.ucfbTrack('bibtex_copy', 'ucfb_v1_2');
-    setTimeout(() => { document.getElementById('copy-bib').textContent = 'Copy BibTeX'; }, 1600);
+    document.getElementById('copy-bib').textContent = 'Copied ✓';
+    if (typeof window.ucfbTrack === 'function') window.ucfbTrack('bibtex_copy', 'both_bottom');
+    setTimeout(() => { document.getElementById('copy-bib').textContent = 'Copy Both BibTeX'; }, 1600);
   });
+
+  // Prominent Hero BibTeX Citation Switcher & Copy/Download
+  const HERO_BIB_ENTRIES = {
+    ucfb: {
+      href: '/paper/UCFB_v1.bib',
+      filename: 'UCFB_v1.bib',
+      code: `@article{manokhin2026ucfb,
+  author  = {Manokhin, Valery},
+  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.3): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/UCFB_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (UCFB v1.3: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods)}
+}`
+    },
+    intermittent: {
+      href: '/paper/IntermittentBench_v1.bib',
+      filename: 'IntermittentBench_v1.bib',
+      code: `@article{manokhin2026intermittentbench,
+  author  = {Manokhin, Valery},
+  title   = {Conformal Intermittent and Renewal Demand Forecasting: A Suite of Distribution-Free Models and a Large-Scale Multi-Lead-Time Benchmark},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/IntermittentBench_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (IntermittentBench v1.0: 23 real-world datasets / 11 domains / 7,273 series / 29,092 cumulative lead-time forecasts per method; conformalforecasting v0.4.0)}
+}`
+    },
+    both: {
+      href: '/conformalbenchmark.bib',
+      filename: 'conformalbenchmark.bib',
+      code: `@article{manokhin2026ucfb,
+  author  = {Manokhin, Valery},
+  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.3): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/UCFB_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (UCFB v1.3: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods)}
+}
+
+@article{manokhin2026intermittentbench,
+  author  = {Manokhin, Valery},
+  title   = {Conformal Intermittent and Renewal Demand Forecasting: A Suite of Distribution-Free Models and a Large-Scale Multi-Lead-Time Benchmark},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/IntermittentBench_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (IntermittentBench v1.0: 23 real-world datasets / 11 domains / 7,273 series / 29,092 cumulative lead-time forecasts per method; conformalforecasting v0.4.0)}
+}`
+    }
+  };
+  let activeCiteTab = state.track === 'track_i' ? 'intermittent' : 'ucfb';
+  const setHeroCiteTab = (tab) => {
+    if (!HERO_BIB_ENTRIES[tab]) return;
+    activeCiteTab = tab;
+    const block = document.getElementById('hero-bibtex-block');
+    const dl = document.getElementById('dl-hero-bib');
+    if (block) block.textContent = HERO_BIB_ENTRIES[tab].code;
+    if (dl) {
+      dl.setAttribute('href', HERO_BIB_ENTRIES[tab].href);
+      dl.setAttribute('download', HERO_BIB_ENTRIES[tab].filename);
+    }
+    document.querySelectorAll('#hero-cite-tabs .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.citeTab === tab);
+    });
+  };
+  document.querySelectorAll('#hero-cite-tabs .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => setHeroCiteTab(btn.dataset.citeTab));
+  });
+  document.querySelectorAll('[data-jump-cite]').forEach(el => {
+    el.addEventListener('click', () => setHeroCiteTab(el.dataset.jumpCite));
+  });
+  document.querySelectorAll('[data-track]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.track === 'track_i') setHeroCiteTab('intermittent');
+      else if (activeCiteTab === 'intermittent') setHeroCiteTab('ucfb');
+    });
+  });
+  const copyHeroBtn = document.getElementById('copy-hero-bib');
+  if (copyHeroBtn) {
+    copyHeroBtn.addEventListener('click', () => {
+      const block = document.getElementById('hero-bibtex-block');
+      if (block) navigator.clipboard.writeText(block.textContent.trim());
+      copyHeroBtn.textContent = 'Copied ✓';
+      if (typeof window.ucfbTrack === 'function') window.ucfbTrack('bibtex_copy', 'hero_' + activeCiteTab);
+      setTimeout(() => { copyHeroBtn.textContent = 'Copy BibTeX'; }, 1600);
+    });
+  }
+  setHeroCiteTab(activeCiteTab);
 
   renderLeaderboard();
   renderPillars();

@@ -121,6 +121,7 @@
       </a>
       <nav class="nav" aria-label="Primary navigation">
         <a href="#leaderboards">Leaderboards</a>
+        <a href="#cite">Cite (BibTeX)</a>
         <a href="/methodology">Methodology</a>
         <a href="/metrics-guide">Metrics Guide</a>
         <a href="/faq">FAQ</a>
@@ -153,6 +154,7 @@
         <div class="cta-row">
           <a href="paper/UCFB_v1_Preprint.pdf?v=1.3" target="_blank" rel="noopener" class="btn-primary">Download UCFB v1.3 Preprint (PDF)</a>
           <a href="paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="btn-secondary">IntermittentBench v1.0 Paper (PDF)</a>
+          <a href="#cite" class="btn-secondary">Cite This Benchmark (BibTeX)</a>
           <button type="button" class="btn-secondary" data-open-submit>+ Submit a Model</button>
           <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=about_author" target="_blank" rel="noopener" class="btn-author">About the Author (valeriy.ai) ↗</a>
           <a href="https://github.com/valeman/ucfb" target="_blank" rel="noopener" class="pill">GitHub: valeman/ucfb</a>
@@ -184,6 +186,34 @@
           </div>
         </div>
         <div class="share-bar share-bar-hero" data-share-key="benchmark"></div>
+
+        <div class="cite-banner" id="cite" aria-labelledby="cite-banner-title">
+          <div class="cite-banner-head">
+            <div>
+              <span class="pill pill-accent">Please Cite This Benchmark</span>
+              <h2 id="cite-banner-title" class="cite-banner-title">Using ConformalBenchmark.org (UCFB or IntermittentBench)?</h2>
+              <p class="cite-banner-sub">If you use these leaderboards, canonical splits, preprints, or open-source conformal forecasters in a paper, benchmark, or technical report, please cite the relevant benchmark below.</p>
+            </div>
+            <div class="cite-banner-controls">
+              <div class="segmented" role="tablist" aria-label="Select benchmark BibTeX entry" id="hero-cite-tabs">
+                <button type="button" class="seg-btn active" data-cite-tab="ucfb">UCFB v1.3</button>
+                <button type="button" class="seg-btn" data-cite-tab="intermittent">IntermittentBench v1.0</button>
+                <button type="button" class="seg-btn" data-cite-tab="both">Both (.bib)</button>
+              </div>
+              <div class="cite-banner-actions">
+                <button type="button" class="btn-copy" id="copy-hero-bib">Copy BibTeX</button>
+                <a href="/conformalbenchmark.bib" download="conformalbenchmark.bib" class="btn-bib-dl" id="dl-hero-bib">Download .bib ↓</a>
+              </div>
+            </div>
+          </div>
+          <pre class="code-block cite-banner-code" id="hero-bibtex-block"><code>@article{manokhin2026ucfb,
+  author  = {Manokhin, Valery},
+  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.3): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/UCFB_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (UCFB v1.3: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods)}
+}</code></pre>
+        </div>
       </div>
     </section>
 
@@ -245,6 +275,7 @@
             <button class="filter-btn" data-int-fam="ref">Classical Ref (4)</button>
           </div>
           <a href="paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">IntermittentBench v1.0 Paper (PDF) ↗</a>
+          <a href="#cite" class="pill" data-jump-cite="intermittent" style="text-decoration:none;white-space:nowrap">Cite (.bib)</a>
         </div>
 
         <div class="filter-toolbar" id="std-filter-toolbar">
@@ -447,7 +478,10 @@ pip install pyconformal</code></pre>
   url     = {https://conformalbenchmark.org/paper/IntermittentBench_v1_Preprint.pdf},
   note    = {IntermittentBench v1.0 (23 datasets / 11 domains / 7,273 series / 29,092 lead-time forecasts per method; conformalforecasting v0.4.0)}
 }</code></pre>
-            <button class="btn-copy" id="copy-bib">Copy BibTeX</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <button class="btn-copy" id="copy-bib">Copy Both BibTeX</button>
+              <a href="/conformalbenchmark.bib" download="conformalbenchmark.bib" class="btn-bib-dl">Download conformalbenchmark.bib ↓</a>
+            </div>
           </div>
         </div>
 
@@ -529,6 +563,7 @@ pip install pyconformal</code></pre>
         <a href="/llms.txt">llms.txt</a>
         <a href="/paper/UCFB_v1_Preprint.pdf?v=1.3" target="_blank" rel="noopener">UCFB Preprint PDF</a>
         <a href="/paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">Intermittent Paper PDF</a>
+        <a href="/conformalbenchmark.bib" download="conformalbenchmark.bib">BibTeX (.bib)</a>
         <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=footer&utm_campaign=about_author" target="_blank" rel="noopener">About the Author ↗</a>
       </div>
     </div>
