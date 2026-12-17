@@ -12,7 +12,7 @@
 - [Canonical BibTeX Citations (.bib)](https://conformalbenchmark.org/conformalbenchmark.bib): Official BibTeX entries for both UCFB v1.3 (`manokhin2026ucfb`) and IntermittentBench v1.0 (`manokhin2026intermittentbench`).
 - [Full Machine-Readable Leaderboard Data (JSON)](https://conformalbenchmark.org/data/ucfb_v1_data.json): Complete Track A, Track B, Sealed Lockbox, Dev-Confirm, and 7-pillar JSON artifact.
 - [IntermittentBench v1.0 Leaderboard Data (JSON)](https://conformalbenchmark.org/data/intermittent_v1_data.json): Complete 23-dataset Track 1 (CumRMSSE) and Track 2 (Rel wQL / FVA%) JSON artifact.
-- [AutoMLBench v1.0 Leaderboard Data (JSON)](https://conformalbenchmark.org/data/automl_v1_data.json): 24-dataset (12 dev / 12 sealed lockbox) head-to-head comparison of `ConformalTimeSeriesPredictor` vs. Amazon `AutoGluon-TimeSeries 1.6.4` (`ConformalAutoML_ultra` #1 at `0.573` Rel WQL overall and `0.558` on sealed lockbox vs. `AG_high_quality 0.606 / 0.622`, `0` crossings vs. `149`, `2.1x` faster).
+- [AutoMLBench v1.0 Leaderboard Data (JSON)](https://conformalbenchmark.org/data/automl_v1_data.json): 24-dataset (12 dev / 12 sealed lockbox) head-to-head comparison of `ConformalAutoML` vs. Amazon `AutoGluon-TimeSeries 1.6.4` (`ConformalAutoML_ultra` #1 at `0.573` Rel WQL overall and `0.558` on sealed lockbox vs. `AG_high_quality 0.606 / 0.622`, `0` crossings vs. `149`, `2.1x` faster).
 - [Full Plain-Text Benchmark Digest](https://conformalbenchmark.org/llms-full.txt): Complete Track A (19 methods) and Track B (12 methods) tables in plain Markdown.
 
 ## Key Verified Results (UCFB v1.2)
