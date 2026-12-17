@@ -399,6 +399,59 @@ pip install pyconformal</code></pre>
           </div>
         </div>
 
+        <div class="panel" id="benchmark-alerts" style="margin-top:20px;border:1px solid rgba(56,189,248,.35);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,41,59,.88))">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+            <div style="max-width:520px">
+              <span class="pill pill-accent">Benchmark Release Alerts</span>
+              <h3 style="margin:8px 0 4px">Get Notified When UCFB v2 &amp; New Leaderboard Runs Publish</h3>
+              <p class="muted small" style="margin:0">Low-frequency email alerts strictly for major benchmark releases, newly evaluated conformal/foundation models, and updated preprints. Zero spam; reply &ldquo;unsubscribe&rdquo; anytime.</p>
+            </div>
+            <form id="ucfb-alert-form" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:280px;max-width:480px">
+              <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+              <input type="email" name="email" required placeholder="researcher@institution.edu" aria-label="Email address for benchmark alerts" style="flex:1;min-width:190px;padding:10px 12px;border-radius:8px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.85);color:#f8fafc;font-size:14px" />
+              <button type="submit" id="ucfb-alert-btn" class="btn-author" style="cursor:pointer;white-space:nowrap">Get Alerts</button>
+              <div id="ucfb-alert-msg" style="width:100%;font-size:12px;min-height:16px;color:#94a3b8" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+        <script>
+          (function () {
+            var f = document.getElementById('ucfb-alert-form');
+            if (!f) return;
+            f.addEventListener('submit', async function (e) {
+              e.preventDefault();
+              var btn = document.getElementById('ucfb-alert-btn');
+              var msg = document.getElementById('ucfb-alert-msg');
+              btn.disabled = true;
+              msg.textContent = 'Subscribing...';
+              msg.style.color = '#94a3b8';
+              var fd = new FormData(f);
+              try {
+                var r = await fetch('/api/subscribe', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ email: fd.get('email'), website: fd.get('website'), source: 'home_alert_bar' })
+                });
+                var d = await r.json().catch(function () { return {}; });
+                if (r.ok && d.ok) {
+                  msg.style.color = '#34d399';
+                  msg.textContent = d.message || 'Subscribed!';
+                  if (typeof window.ucfbTrack === 'function') window.ucfbTrack('alert_signup', 'home_alert_bar');
+                  f.reset();
+                } else {
+                  msg.style.color = '#fb7185';
+                  msg.textContent = d.error || 'Could not subscribe. Please try again.';
+                }
+              } catch (err) {
+                msg.style.color = '#fb7185';
+                msg.textContent = 'Network error. Please try again.';
+              } finally {
+                btn.disabled = false;
+              }
+            });
+          })();
+        </script>
+
         <div class="author-banner">
           <div>
             <span class="pill pill-accent">Benchmark Author &amp; Maintainer</span>
