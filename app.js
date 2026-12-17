@@ -2,6 +2,7 @@ let DATA = null;
 let INT_DATA = null;
 let AUTOML_DATA = null;
 let PROPHET_DATA = null;
+let TABULAR_DATA = null;
 let state = {
   track: 'track_a',
   split: 'all',
@@ -13,6 +14,7 @@ let state = {
   amDom: 'all',
   amFam: 'all',
   prDom: 'all',
+  tbTask: 'all',
   sortKey: null,
   sortDir: 'asc',
 };
@@ -465,18 +467,73 @@ function renderProphetLeaderboard() {
   });
 }
 
+function renderTabularLeaderboard() {
+  const thead = document.getElementById('lb-thead');
+  const tbody = document.getElementById('lb-tbody');
+  const callout = document.getElementById('track-callout');
+  if (!TABULAR_DATA) {
+    callout.innerHTML = 'Loading TabularBench v1.0 data…';
+    return;
+  }
+  const spMap = { all: 'all', sealed_lockbox: 'lockbox', dev_confirm: 'dev' };
+  const spKey = spMap[state.split] || 'all';
+  const spSum = TABULAR_DATA.splits[spKey] || TABULAR_DATA.splits.all;
+  const hq = spSum.ag_high_quality;
+  const md = spSum.ag_medium_quality;
+
+  let rows = TABULAR_DATA.datasets.filter(d => (spKey === 'all' || d.split === spKey) && (state.tbTask === 'all' || d.task === state.tbTask));
+  callout.innerHTML = `<strong>TabularBench v1.0 · ConformalTabular v0.2 vs. Official AutoGluon-Tabular 1.6.4 · split = <code>${spKey}</code> (${spSum.n} datasets · ${spSum.n_bin} binary, ${spSum.n_mul} multiclass, ${spSum.n_reg} regression):</strong> <strong>ConformalTabular wins <code>${hq.ll_wins}/${hq.ll_n}</code> classification LogLoss</strong> vs. <code>AG_high_quality</code> (<code>${hq.ll_mean_ctp.toFixed(4)}</code> vs. <code>${hq.ll_mean_ag.toFixed(4)}</code>, <code>p = ${hq.p_ll}</code>) and <code>${md.ll_wins}/${md.ll_n}</code> vs. <code>AG_medium_quality</code>, leads binary AUC (<code>${hq.auc_mean_ctp.toFixed(4)}</code> vs. <code>${hq.auc_mean_ag.toFixed(4)}</code>) &amp; Venn-Abers ECE (<code>${hq.ece_mean_ctp.toFixed(4)}</code> vs. <code>${hq.ece_mean_ag.toFixed(4)}</code>), runs <strong><code>${hq.speedup.toFixed(1)}×</code> faster</strong> (<code>${spSum.med_sec_ctp}s</code> vs. <code>${spSum.med_sec_ag_hq}s</code> median), and delivers native finite-sample 90% conformal coverage (<code>${spSum.cov90_reg_mean.toFixed(1)}%</code> CQR regression). <a href="paper/TabularBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read TabularBench v1.0 Paper (PDF) ↗</a>`;
+
+  thead.innerHTML = `<tr>
+    <th>#</th><th>Dataset</th><th>Task</th><th>Split</th>
+    <th>CTP Primary</th><th>AG-HQ Primary</th>
+    <th>CTP LogLoss</th><th>AG-HQ LogLoss</th>
+    <th>CTP ECE</th><th>AG-HQ ECE</th>
+    <th>CTP Cov90</th><th>CTP (s)</th><th>AG-HQ (s)</th>
+  </tr>`;
+
+  tbody.innerHTML = rows.map((r, idx) => {
+    const isBin = r.task === 'binary';
+    const isMul = r.task === 'multiclass';
+    const cPrim = isBin ? r.ctp.auc.toFixed(4) : (isMul ? (r.ctp.acc * 100).toFixed(2) + '%' : (r.ctp.rmse > 1000 ? Math.round(r.ctp.rmse).toLocaleString() : r.ctp.rmse.toFixed(4)));
+    const aPrim = isBin ? r.ag_high_quality.auc.toFixed(4) : (isMul ? (r.ag_high_quality.acc * 100).toFixed(2) + '%' : (r.ag_high_quality.rmse > 1000 ? Math.round(r.ag_high_quality.rmse).toLocaleString() : r.ag_high_quality.rmse.toFixed(4)));
+    const primWin = isBin ? (r.ctp.auc >= r.ag_high_quality.auc) : (isMul ? (r.ctp.acc >= r.ag_high_quality.acc) : (r.ctp.rmse <= r.ag_high_quality.rmse));
+    const llWin = (isBin || isMul) && r.ctp.logloss < r.ag_high_quality.logloss;
+    const eceWin = isBin && r.ctp.ece < r.ag_high_quality.ece;
+    const taskCls = isBin ? 'fam-cf' : (isMul ? 'fam-cep' : 'fam-cspv');
+    return `<tr class="${llWin || primWin ? 'row-mcs' : ''}">
+      <td>${rankBadge(idx)}</td>
+      <td><strong>${r.dataset}</strong> <span class="muted small">(${r.n_train + r.n_test}×${r.n_features})</span></td>
+      <td><span class="fam-tag ${taskCls}">${r.task}</span></td>
+      <td class="mono">${r.split === 'lockbox' ? '<strong>LBX</strong>' : 'dev'}</td>
+      <td class="mono ${primWin ? 'cov-ok' : ''}"><strong>${cPrim}</strong></td>
+      <td class="mono">${aPrim}</td>
+      <td class="mono ${llWin ? 'cov-ok' : ''}">${(isBin || isMul) ? '<strong>' + r.ctp.logloss.toFixed(4) + '</strong>' : '—'}</td>
+      <td class="mono">${(isBin || isMul) ? r.ag_high_quality.logloss.toFixed(4) : '—'}</td>
+      <td class="mono ${eceWin ? 'cov-ok' : ''}">${isBin ? r.ctp.ece.toFixed(4) : '—'}</td>
+      <td class="mono">${isBin ? r.ag_high_quality.ece.toFixed(4) : '—'}</td>
+      <td class="mono cov-ok"><strong>${r.ctp.cov90.toFixed(1)}%</strong></td>
+      <td class="mono"><strong>${r.ctp.sec.toFixed(1)}</strong></td>
+      <td class="mono">${r.ag_high_quality.sec.toFixed(1)}</td>
+    </tr>`;
+  }).join('');
+}
+
 function renderLeaderboard() {
   const intBar = document.getElementById('intermittent-toolbar');
   const amBar = document.getElementById('automl-toolbar');
   const prBar = document.getElementById('prophet-toolbar');
+  const tbBar = document.getElementById('tabular-toolbar');
   const stdBar = document.getElementById('std-filter-toolbar');
   const isInt = state.track === 'track_i';
   const isAm = state.track === 'track_m';
   const isPr = state.track === 'track_p';
+  const isTb = state.track === 'track_t';
   if (intBar) intBar.style.display = isInt ? 'flex' : 'none';
   if (amBar) amBar.style.display = isAm ? 'flex' : 'none';
   if (prBar) prBar.style.display = isPr ? 'flex' : 'none';
-  if (stdBar) stdBar.style.display = (!isInt && !isAm && !isPr) ? 'flex' : 'none';
+  if (tbBar) tbBar.style.display = isTb ? 'flex' : 'none';
+  if (stdBar) stdBar.style.display = (!isInt && !isAm && !isPr && !isTb) ? 'flex' : 'none';
   if (isInt) {
     renderIntermittentLeaderboard();
     return;
@@ -487,6 +544,10 @@ function renderLeaderboard() {
   }
   if (isPr) {
     renderProphetLeaderboard();
+    return;
+  }
+  if (isTb) {
+    renderTabularLeaderboard();
     return;
   }
   const thead = document.getElementById('lb-thead');
@@ -1214,11 +1275,12 @@ function renderShareBars() {
 }
 
 async function init() {
-  const [resp, intResp, amResp, prResp] = await Promise.all([
+  const [resp, intResp, amResp, prResp, tbResp] = await Promise.all([
     fetch('data/ucfb_v1_data.json'),
     fetch('data/intermittent_v1_data.json').catch(() => null),
     fetch('data/automl_v1_data.json').catch(() => null),
     fetch('data/prophet_v1_data.json').catch(() => null),
+    fetch('data/tabular_v1_data.json').catch(() => null),
   ]);
   DATA = await resp.json();
   if (intResp && intResp.ok) {
@@ -1230,8 +1292,11 @@ async function init() {
   if (prResp && prResp.ok) {
     PROPHET_DATA = await prResp.json();
   }
+  if (tbResp && tbResp.ok) {
+    TABULAR_DATA = await tbResp.json();
+  }
 
-  // Honor URL query parameters (?track=intermittent|automl|prophet|track_i|track_m|track_p|track_b, ?sub=point|prob, ?split=lockbox)
+  // Honor URL query parameters (?track=intermittent|automl|prophet|tabular|track_i|track_m|track_p|track_t|track_b)
   const params = new URLSearchParams(window.location.search);
   const qTrack = (params.get('track') || '').toLowerCase();
   if (qTrack === 'intermittent' || qTrack === 'track_i' || qTrack === 'c') {
@@ -1240,6 +1305,8 @@ async function init() {
     state.track = 'track_m';
   } else if (qTrack === 'prophet' || qTrack === 'conformalprophet' || qTrack === 'track_p' || qTrack === 'e') {
     state.track = 'track_p';
+  } else if (qTrack === 'tabular' || qTrack === 'tabularbench' || qTrack === 'track_t' || qTrack === 'f') {
+    state.track = 'track_t';
   } else if (qTrack === 'b' || qTrack === 'track_b') {
     state.track = 'track_b';
   }
@@ -1305,6 +1372,14 @@ async function init() {
       btn.classList.add('active');
       state.prDom = btn.dataset.prDom;
       state.sortKey = null;
+      renderLeaderboard();
+    });
+  });
+  document.querySelectorAll('[data-tb-task]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tb-task]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.tbTask = btn.dataset.tbTask;
       renderLeaderboard();
     });
   });
@@ -1390,15 +1465,26 @@ async function init() {
   note    = {ConformalBenchmark.org (ProphetBench v1.0: 175 held-out series / 6 domains / 4 calendar frequencies; ConformalProphet v0.2.0)}
 }`
     },
+    tabular: {
+      href: '/paper/TabularBench_v1.bib',
+      filename: 'TabularBench_v1.bib',
+      code: `@article{manokhin2026tabularbench,
+  author  = {Manokhin, Valery},
+  title   = {TabularBench v1.0: Conformal Tabular AutoML with Venn-Abers Calibration and CQR vs. Amazon AutoGluon-Tabular 1.6.4},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/TabularBench_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (TabularBench v1.0: 20 real-world tabular datasets / 9 binary, 5 multiclass, 6 regression / 11 SHA-256 sealed lockbox datasets)}
+}`
+    },
     both: {
       href: '/conformalbenchmark.bib',
       filename: 'conformalbenchmark.bib',
       code: `@article{manokhin2026ucfb,
   author  = {Manokhin, Valery},
-  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.3): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
+  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.4): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
   year    = {2026},
   url     = {https://conformalbenchmark.org/paper/UCFB_v1_Preprint.pdf},
-  note    = {ConformalBenchmark.org (UCFB v1.3: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods)}
+  note    = {ConformalBenchmark.org (UCFB v1.4: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods; Section 5 controlled ablations & 2,752-unit Set A confirmation)}
 }
 
 @article{manokhin2026intermittentbench,
@@ -1423,10 +1509,18 @@ async function init() {
   year    = {2026},
   url     = {https://conformalbenchmark.org/paper/ConformalProphet_v1_Preprint.pdf},
   note    = {ConformalBenchmark.org (ProphetBench v1.0: 175 held-out series / 6 domains / 4 calendar frequencies; ConformalProphet v0.2.0)}
+}
+
+@article{manokhin2026tabularbench,
+  author  = {Manokhin, Valery},
+  title   = {TabularBench v1.0: Conformal Tabular AutoML with Venn-Abers Calibration and CQR vs. Amazon AutoGluon-Tabular 1.6.4},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/TabularBench_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (TabularBench v1.0: 20 real-world tabular datasets / 9 binary, 5 multiclass, 6 regression / 11 SHA-256 sealed lockbox datasets)}
 }`
     }
   };
-  let activeCiteTab = state.track === 'track_i' ? 'intermittent' : (state.track === 'track_m' ? 'automl' : (state.track === 'track_p' ? 'prophet' : 'ucfb'));
+  let activeCiteTab = state.track === 'track_i' ? 'intermittent' : (state.track === 'track_m' ? 'automl' : (state.track === 'track_p' ? 'prophet' : (state.track === 'track_t' ? 'tabular' : 'ucfb')));
   const setHeroCiteTab = (tab) => {
     if (!HERO_BIB_ENTRIES[tab]) return;
     activeCiteTab = tab;
@@ -1452,6 +1546,7 @@ async function init() {
       if (btn.dataset.track === 'track_i') setHeroCiteTab('intermittent');
       else if (btn.dataset.track === 'track_m') setHeroCiteTab('automl');
       else if (btn.dataset.track === 'track_p') setHeroCiteTab('prophet');
+      else if (btn.dataset.track === 'track_t') setHeroCiteTab('tabular');
       else setHeroCiteTab('ucfb');
     });
   });

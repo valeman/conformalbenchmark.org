@@ -1,0 +1,753 @@
+{
+  "benchmark": "TabularBench",
+  "version": "1.0.0",
+  "manifest": {
+    "n_datasets": 20,
+    "n_dev": 9,
+    "n_lockbox": 11,
+    "n_binary": 9,
+    "n_multiclass": 5,
+    "n_regression": 6,
+    "total_rows": 65605
+  },
+  "splits": {
+    "all": {
+      "n": 20,
+      "n_bin": 9,
+      "n_mul": 5,
+      "n_reg": 6,
+      "ag_medium_quality": {
+        "ll_wins": 13,
+        "ll_n": 14,
+        "ll_mean_ctp": 0.2158,
+        "ll_mean_ag": 0.3378,
+        "ll_gmean_ratio": 0.5579,
+        "p_ll": 0.0002441,
+        "auc_wins": 6,
+        "auc_n": 9,
+        "auc_mean_ctp": 0.9112,
+        "auc_mean_ag": 0.9056,
+        "ece_wins": 7,
+        "ece_mean_ctp": 0.0245,
+        "ece_mean_ag": 0.0522,
+        "acc_wins_or_tie": 5,
+        "acc_mean_ctp": 0.9509,
+        "acc_mean_ag": 0.9324,
+        "rmse_wins": 2,
+        "rmse_n": 6,
+        "rmse_gmean_ratio": 1.0446,
+        "total_sec_ctp": 426.6,
+        "total_sec_ag": 390.0,
+        "speedup": 0.91
+      },
+      "ag_high_quality": {
+        "ll_wins": 13,
+        "ll_n": 14,
+        "ll_mean_ctp": 0.2158,
+        "ll_mean_ag": 0.2533,
+        "ll_gmean_ratio": 0.7447,
+        "p_ll": 0.001221,
+        "auc_wins": 6,
+        "auc_n": 9,
+        "auc_mean_ctp": 0.9112,
+        "auc_mean_ag": 0.9053,
+        "ece_wins": 6,
+        "ece_mean_ctp": 0.0245,
+        "ece_mean_ag": 0.0281,
+        "acc_wins_or_tie": 4,
+        "acc_mean_ctp": 0.9509,
+        "acc_mean_ag": 0.9408,
+        "rmse_wins": 1,
+        "rmse_n": 6,
+        "rmse_gmean_ratio": 1.0957,
+        "total_sec_ctp": 426.6,
+        "total_sec_ag": 1900.3,
+        "speedup": 4.45
+      },
+      "cov90_all_mean": 93.59,
+      "cov90_reg_mean": 91.17,
+      "cov90_bin_mean": 92.85,
+      "med_sec_ctp": 18.5,
+      "med_sec_ag_hq": 94.7,
+      "med_sec_ag_med": 15.0
+    },
+    "lockbox": {
+      "n": 11,
+      "n_bin": 5,
+      "n_mul": 3,
+      "n_reg": 3,
+      "ag_medium_quality": {
+        "ll_wins": 8,
+        "ll_n": 8,
+        "ll_mean_ctp": 0.1966,
+        "ll_mean_ag": 0.2919,
+        "ll_gmean_ratio": 0.5907,
+        "p_ll": 0.007812,
+        "auc_wins": 5,
+        "auc_n": 5,
+        "auc_mean_ctp": 0.9297,
+        "auc_mean_ag": 0.9187,
+        "ece_wins": 3,
+        "ece_mean_ctp": 0.0267,
+        "ece_mean_ag": 0.0589,
+        "acc_wins_or_tie": 3,
+        "acc_mean_ctp": 0.9278,
+        "acc_mean_ag": 0.9044,
+        "rmse_wins": 1,
+        "rmse_n": 3,
+        "rmse_gmean_ratio": 1.0156,
+        "total_sec_ctp": 256.3,
+        "total_sec_ag": 219.4,
+        "speedup": 0.86
+      },
+      "ag_high_quality": {
+        "ll_wins": 8,
+        "ll_n": 8,
+        "ll_mean_ctp": 0.1966,
+        "ll_mean_ag": 0.2463,
+        "ll_gmean_ratio": 0.6957,
+        "p_ll": 0.007812,
+        "auc_wins": 4,
+        "auc_n": 5,
+        "auc_mean_ctp": 0.9297,
+        "auc_mean_ag": 0.9188,
+        "ece_wins": 4,
+        "ece_mean_ctp": 0.0267,
+        "ece_mean_ag": 0.0303,
+        "acc_wins_or_tie": 3,
+        "acc_mean_ctp": 0.9278,
+        "acc_mean_ag": 0.9228,
+        "rmse_wins": 1,
+        "rmse_n": 3,
+        "rmse_gmean_ratio": 1.0391,
+        "total_sec_ctp": 256.3,
+        "total_sec_ag": 1047.0,
+        "speedup": 4.09
+      },
+      "cov90_all_mean": 93.65,
+      "cov90_reg_mean": 90.0,
+      "cov90_bin_mean": 93.63,
+      "med_sec_ctp": 19.0,
+      "med_sec_ag_hq": 95.1,
+      "med_sec_ag_med": 15.2
+    },
+    "dev": {
+      "n": 9,
+      "n_bin": 4,
+      "n_mul": 2,
+      "n_reg": 3,
+      "ag_medium_quality": {
+        "ll_wins": 5,
+        "ll_n": 6,
+        "ll_mean_ctp": 0.2414,
+        "ll_mean_ag": 0.399,
+        "ll_gmean_ratio": 0.517,
+        "p_ll": 0.0625,
+        "auc_wins": 1,
+        "auc_n": 4,
+        "auc_mean_ctp": 0.8881,
+        "auc_mean_ag": 0.8892,
+        "ece_wins": 4,
+        "ece_mean_ctp": 0.0219,
+        "ece_mean_ag": 0.0437,
+        "acc_wins_or_tie": 2,
+        "acc_mean_ctp": 0.9856,
+        "acc_mean_ag": 0.9744,
+        "rmse_wins": 1,
+        "rmse_n": 3,
+        "rmse_gmean_ratio": 1.0745,
+        "total_sec_ctp": 170.3,
+        "total_sec_ag": 170.6,
+        "speedup": 1.0
+      },
+      "ag_high_quality": {
+        "ll_wins": 5,
+        "ll_n": 6,
+        "ll_mean_ctp": 0.2414,
+        "ll_mean_ag": 0.2625,
+        "ll_gmean_ratio": 0.8156,
+        "p_ll": 0.1562,
+        "auc_wins": 2,
+        "auc_n": 4,
+        "auc_mean_ctp": 0.8881,
+        "auc_mean_ag": 0.8883,
+        "ece_wins": 2,
+        "ece_mean_ctp": 0.0219,
+        "ece_mean_ag": 0.0253,
+        "acc_wins_or_tie": 1,
+        "acc_mean_ctp": 0.9856,
+        "acc_mean_ag": 0.9678,
+        "rmse_wins": 0,
+        "rmse_n": 3,
+        "rmse_gmean_ratio": 1.1553,
+        "total_sec_ctp": 170.3,
+        "total_sec_ag": 853.2,
+        "speedup": 5.01
+      },
+      "cov90_all_mean": 93.51,
+      "cov90_reg_mean": 92.33,
+      "cov90_bin_mean": 91.87,
+      "med_sec_ctp": 18.2,
+      "med_sec_ag_hq": 94.4,
+      "med_sec_ag_med": 13.9
+    }
+  },
+  "datasets": [
+    {
+      "dataset": "breast_cancer",
+      "task": "binary",
+      "domain": "healthcare",
+      "split": "lockbox",
+      "n_train": 426,
+      "n_test": 143,
+      "n_features": 30,
+      "ctp": {
+        "auc": 0.99832,
+        "logloss": 0.05351,
+        "brier": 0.01364,
+        "ece": 0.02322,
+        "cov90": 97.2,
+        "avg_set_size": 1.0,
+        "sec": 14.32
+      },
+      "ag_medium_quality": {
+        "auc": 0.99182,
+        "logloss": 0.23534,
+        "brier": 0.05402,
+        "ece": 0.13872,
+        "sec": 8.39
+      },
+      "ag_high_quality": {
+        "auc": 0.99476,
+        "logloss": 0.08885,
+        "brier": 0.02431,
+        "ece": 0.05029,
+        "sec": 93.07
+      }
+    },
+    {
+      "dataset": "diabetes",
+      "task": "regression",
+      "domain": "healthcare",
+      "split": "dev",
+      "n_train": 331,
+      "n_test": 111,
+      "n_features": 10,
+      "ctp": {
+        "rmse": 52.3547,
+        "cov90": 93.69,
+        "width_std": 2.615,
+        "sec": 7.6
+      },
+      "ag_medium_quality": {
+        "rmse": 52.77278,
+        "sec": 3.33
+      },
+      "ag_high_quality": {
+        "rmse": 50.68999,
+        "sec": 94.15
+      }
+    },
+    {
+      "dataset": "digits_10class",
+      "task": "multiclass",
+      "domain": "vision_tab",
+      "split": "dev",
+      "n_train": 1347,
+      "n_test": 450,
+      "n_features": 64,
+      "ctp": {
+        "acc": 0.97111,
+        "logloss": 0.09917,
+        "cov90": 97.11,
+        "avg_set_size": 1.0,
+        "sec": 31.36
+      },
+      "ag_medium_quality": {
+        "acc": 0.97111,
+        "logloss": 0.31978,
+        "sec": 13.49
+      },
+      "ag_high_quality": {
+        "acc": 0.98,
+        "logloss": 0.13399,
+        "sec": 94.43
+      }
+    },
+    {
+      "dataset": "wine_3class",
+      "task": "multiclass",
+      "domain": "chemistry",
+      "split": "dev",
+      "n_train": 133,
+      "n_test": 45,
+      "n_features": 13,
+      "ctp": {
+        "acc": 1.0,
+        "logloss": 0.05631,
+        "cov90": 100.0,
+        "avg_set_size": 1.0,
+        "sec": 8.97
+      },
+      "ag_medium_quality": {
+        "acc": 0.97778,
+        "logloss": 0.66526,
+        "sec": 4.71
+      },
+      "ag_high_quality": {
+        "acc": 0.95556,
+        "logloss": 0.13516,
+        "sec": 93.89
+      }
+    },
+    {
+      "dataset": "credit_g",
+      "task": "binary",
+      "domain": "finance",
+      "split": "dev",
+      "n_train": 750,
+      "n_test": 250,
+      "n_features": 20,
+      "ctp": {
+        "auc": 0.79257,
+        "logloss": 0.48414,
+        "brier": 0.15927,
+        "ece": 0.02486,
+        "cov90": 88.4,
+        "avg_set_size": 1.272,
+        "sec": 10.52
+      },
+      "ag_medium_quality": {
+        "auc": 0.79863,
+        "logloss": 0.49127,
+        "brier": 0.16106,
+        "ece": 0.0435,
+        "sec": 8.76
+      },
+      "ag_high_quality": {
+        "auc": 0.7939,
+        "logloss": 0.48828,
+        "brier": 0.16156,
+        "ece": 0.04151,
+        "sec": 93.44
+      }
+    },
+    {
+      "dataset": "blood_transfusion",
+      "task": "binary",
+      "domain": "healthcare",
+      "split": "lockbox",
+      "n_train": 561,
+      "n_test": 187,
+      "n_features": 4,
+      "ctp": {
+        "auc": 0.79029,
+        "logloss": 0.45643,
+        "brier": 0.14538,
+        "ece": 0.0616,
+        "cov90": 95.72,
+        "avg_set_size": 1.487,
+        "sec": 8.22
+      },
+      "ag_medium_quality": {
+        "auc": 0.76319,
+        "logloss": 0.46706,
+        "brier": 0.14817,
+        "ece": 0.05377,
+        "sec": 5.57
+      },
+      "ag_high_quality": {
+        "auc": 0.74491,
+        "logloss": 0.48536,
+        "brier": 0.15445,
+        "ece": 0.02007,
+        "sec": 96.45
+      }
+    },
+    {
+      "dataset": "phoneme",
+      "task": "binary",
+      "domain": "signal",
+      "split": "lockbox",
+      "n_train": 4053,
+      "n_test": 1351,
+      "n_features": 5,
+      "ctp": {
+        "auc": 0.95627,
+        "logloss": 0.24057,
+        "brier": 0.0722,
+        "ece": 0.02116,
+        "cov90": 90.01,
+        "avg_set_size": 1.0,
+        "sec": 15.82
+      },
+      "ag_medium_quality": {
+        "auc": 0.95011,
+        "logloss": 0.25878,
+        "brier": 0.07805,
+        "ece": 0.01742,
+        "sec": 45.44
+      },
+      "ag_high_quality": {
+        "auc": 0.9547,
+        "logloss": 0.25397,
+        "brier": 0.0736,
+        "ece": 0.0299,
+        "sec": 95.99
+      }
+    },
+    {
+      "dataset": "bank_marketing",
+      "task": "binary",
+      "domain": "finance",
+      "split": "lockbox",
+      "n_train": 4500,
+      "n_test": 1500,
+      "n_features": 16,
+      "ctp": {
+        "auc": 0.91612,
+        "logloss": 0.21498,
+        "brier": 0.06853,
+        "ece": 0.01677,
+        "cov90": 89.67,
+        "avg_set_size": 1.0,
+        "sec": 18.64
+      },
+      "ag_medium_quality": {
+        "auc": 0.90331,
+        "logloss": 0.24663,
+        "brier": 0.07492,
+        "ece": 0.04162,
+        "sec": 11.94
+      },
+      "ag_high_quality": {
+        "auc": 0.90917,
+        "logloss": 0.23842,
+        "brier": 0.07455,
+        "ece": 0.03833,
+        "sec": 94.69
+      }
+    },
+    {
+      "dataset": "adult_income",
+      "task": "binary",
+      "domain": "socioeconomic",
+      "split": "dev",
+      "n_train": 4500,
+      "n_test": 1500,
+      "n_features": 14,
+      "ctp": {
+        "auc": 0.90933,
+        "logloss": 0.31616,
+        "brier": 0.09944,
+        "ece": 0.02759,
+        "cov90": 91.2,
+        "avg_set_size": 1.117,
+        "sec": 18.87
+      },
+      "ag_medium_quality": {
+        "auc": 0.91165,
+        "logloss": 0.31518,
+        "brier": 0.09949,
+        "ece": 0.03638,
+        "sec": 13.93
+      },
+      "ag_high_quality": {
+        "auc": 0.91357,
+        "logloss": 0.30632,
+        "brier": 0.0969,
+        "ece": 0.0229,
+        "sec": 93.82
+      }
+    },
+    {
+      "dataset": "electricity",
+      "task": "binary",
+      "domain": "energy",
+      "split": "dev",
+      "n_train": 4500,
+      "n_test": 1500,
+      "n_features": 7,
+      "ctp": {
+        "auc": 0.92507,
+        "logloss": 0.35267,
+        "brier": 0.10898,
+        "ece": 0.02832,
+        "cov90": 91.87,
+        "avg_set_size": 1.169,
+        "sec": 18.2
+      },
+      "ag_medium_quality": {
+        "auc": 0.91993,
+        "logloss": 0.45523,
+        "brier": 0.12001,
+        "ece": 0.08024,
+        "sec": 42.91
+      },
+      "ag_high_quality": {
+        "auc": 0.92044,
+        "logloss": 0.3674,
+        "brier": 0.11172,
+        "ece": 0.02582,
+        "sec": 96.4
+      }
+    },
+    {
+      "dataset": "spambase",
+      "task": "binary",
+      "domain": "web_text",
+      "split": "lockbox",
+      "n_train": 3450,
+      "n_test": 1151,
+      "n_features": 57,
+      "ctp": {
+        "auc": 0.98755,
+        "logloss": 0.12731,
+        "brier": 0.03459,
+        "ece": 0.01066,
+        "cov90": 95.57,
+        "avg_set_size": 1.0,
+        "sec": 25.03
+      },
+      "ag_medium_quality": {
+        "auc": 0.98489,
+        "logloss": 0.27424,
+        "brier": 0.04747,
+        "ece": 0.04287,
+        "sec": 25.13
+      },
+      "ag_high_quality": {
+        "auc": 0.99054,
+        "logloss": 0.13079,
+        "brier": 0.0361,
+        "ece": 0.01305,
+        "sec": 94.63
+      }
+    },
+    {
+      "dataset": "churn_telco",
+      "task": "binary",
+      "domain": "telecom",
+      "split": "dev",
+      "n_train": 3750,
+      "n_test": 1250,
+      "n_features": 20,
+      "ctp": {
+        "auc": 0.92548,
+        "logloss": 0.14005,
+        "brier": 0.03395,
+        "ece": 0.00676,
+        "cov90": 96.0,
+        "avg_set_size": 1.0,
+        "sec": 18.42
+      },
+      "ag_medium_quality": {
+        "auc": 0.92666,
+        "logloss": 0.14742,
+        "brier": 0.03544,
+        "ece": 0.01483,
+        "sec": 17.69
+      },
+      "ag_high_quality": {
+        "auc": 0.92536,
+        "logloss": 0.14413,
+        "brier": 0.03416,
+        "ece": 0.01098,
+        "sec": 94.78
+      }
+    },
+    {
+      "dataset": "vehicle_4class",
+      "task": "multiclass",
+      "domain": "mobility",
+      "split": "lockbox",
+      "n_train": 634,
+      "n_test": 212,
+      "n_features": 18,
+      "ctp": {
+        "acc": 0.81604,
+        "logloss": 0.36571,
+        "cov90": 95.28,
+        "avg_set_size": 1.307,
+        "sec": 19.0
+      },
+      "ag_medium_quality": {
+        "acc": 0.76415,
+        "logloss": 0.41163,
+        "sec": 8.45
+      },
+      "ag_high_quality": {
+        "acc": 0.81132,
+        "logloss": 0.535,
+        "sec": 94.16
+      }
+    },
+    {
+      "dataset": "segment_7class",
+      "task": "multiclass",
+      "domain": "vision_tab",
+      "split": "lockbox",
+      "n_train": 1732,
+      "n_test": 578,
+      "n_features": 18,
+      "ctp": {
+        "acc": 0.97405,
+        "logloss": 0.08899,
+        "cov90": 97.4,
+        "avg_set_size": 1.0,
+        "sec": 37.02
+      },
+      "ag_medium_quality": {
+        "acc": 0.95848,
+        "logloss": 0.41428,
+        "sec": 14.9
+      },
+      "ag_high_quality": {
+        "acc": 0.96367,
+        "logloss": 0.09087,
+        "sec": 95.09
+      }
+    },
+    {
+      "dataset": "pendigits_10class",
+      "task": "multiclass",
+      "domain": "signal",
+      "split": "lockbox",
+      "n_train": 4500,
+      "n_test": 1500,
+      "n_features": 16,
+      "ctp": {
+        "acc": 0.99333,
+        "logloss": 0.0256,
+        "cov90": 99.33,
+        "avg_set_size": 1.0,
+        "sec": 60.21
+      },
+      "ag_medium_quality": {
+        "acc": 0.99067,
+        "logloss": 0.02756,
+        "sec": 32.58
+      },
+      "ag_high_quality": {
+        "acc": 0.99333,
+        "logloss": 0.14709,
+        "sec": 95.13
+      }
+    },
+    {
+      "dataset": "california_housing",
+      "task": "regression",
+      "domain": "real_estate",
+      "split": "lockbox",
+      "n_train": 4500,
+      "n_test": 1500,
+      "n_features": 8,
+      "ctp": {
+        "rmse": 0.14957,
+        "cov90": 88.87,
+        "width_std": 1.394,
+        "sec": 25.04
+      },
+      "ag_medium_quality": {
+        "rmse": 0.14925,
+        "sec": 25.16
+      },
+      "ag_high_quality": {
+        "rmse": 0.14855,
+        "sec": 97.32
+      }
+    },
+    {
+      "dataset": "kc_house",
+      "task": "regression",
+      "domain": "real_estate",
+      "split": "dev",
+      "n_train": 4500,
+      "n_test": 1500,
+      "n_features": 21,
+      "ctp": {
+        "rmse": 146350.453,
+        "cov90": 90.47,
+        "width_std": 0.9,
+        "sec": 41.73
+      },
+      "ag_medium_quality": {
+        "rmse": 129777.76401,
+        "sec": 20.29
+      },
+      "ag_high_quality": {
+        "rmse": 113950.02869,
+        "sec": 97.28
+      }
+    },
+    {
+      "dataset": "abalone",
+      "task": "regression",
+      "domain": "biology",
+      "split": "lockbox",
+      "n_train": 3132,
+      "n_test": 1045,
+      "n_features": 8,
+      "ctp": {
+        "rmse": 2.10683,
+        "cov90": 89.67,
+        "width_std": 1.934,
+        "sec": 21.08
+      },
+      "ag_medium_quality": {
+        "rmse": 2.1554,
+        "sec": 15.19
+      },
+      "ag_high_quality": {
+        "rmse": 2.13313,
+        "sec": 94.32
+      }
+    },
+    {
+      "dataset": "airfoil_noise",
+      "task": "regression",
+      "domain": "physics",
+      "split": "dev",
+      "n_train": 1127,
+      "n_test": 376,
+      "n_features": 5,
+      "ctp": {
+        "rmse": 1.53503,
+        "cov90": 92.82,
+        "width_std": 1.039,
+        "sec": 14.63
+      },
+      "ag_medium_quality": {
+        "rmse": 1.38451,
+        "sec": 45.49
+      },
+      "ag_high_quality": {
+        "rmse": 1.32059,
+        "sec": 95.03
+      }
+    },
+    {
+      "dataset": "concrete_strength",
+      "task": "regression",
+      "domain": "engineering",
+      "split": "lockbox",
+      "n_train": 772,
+      "n_test": 258,
+      "n_features": 8,
+      "ctp": {
+        "rmse": 4.29824,
+        "cov90": 91.47,
+        "width_std": 1.163,
+        "sec": 11.93
+      },
+      "ag_medium_quality": {
+        "rmse": 4.01927,
+        "sec": 26.64
+      },
+      "ag_high_quality": {
+        "rmse": 3.80967,
+        "sec": 96.2
+      }
+    }
+  ]
+}

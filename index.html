@@ -201,6 +201,7 @@
                 <button type="button" class="seg-btn" data-cite-tab="intermittent">Intermittent</button>
                 <button type="button" class="seg-btn" data-cite-tab="automl">AutoMLBench</button>
                 <button type="button" class="seg-btn" data-cite-tab="prophet">ProphetBench</button>
+                <button type="button" class="seg-btn" data-cite-tab="tabular">TabularBench</button>
                 <button type="button" class="seg-btn" data-cite-tab="both">All (.bib)</button>
               </div>
               <div class="cite-banner-actions">
@@ -234,6 +235,7 @@
               <button class="seg-btn" data-track="track_i">Intermittent · 23 DS (FVA)</button>
               <button class="seg-btn" data-track="track_m">AutoML vs. AutoGluon · 24 DS</button>
               <button class="seg-btn" data-track="track_p">ProphetBench · 175 Series</button>
+              <button class="seg-btn" data-track="track_t">TabularBench · 20 DS</button>
             </div>
             <div class="segmented" role="tablist" aria-label="Split selector">
               <button class="seg-btn active" data-split="all">All Units</button>
@@ -316,6 +318,17 @@
           <a href="paper/ConformalProphet_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">ConformalProphet Paper (PDF) ↗</a>
           <a href="https://github.com/valeman/ConformalProphet" target="_blank" rel="noopener" class="pill" style="text-decoration:none;white-space:nowrap">GitHub Repo ↗</a>
           <a href="#cite" class="pill" data-jump-cite="prophet" style="text-decoration:none;white-space:nowrap">Cite (.bib)</a>
+        </div>
+
+        <div class="int-toolbar" id="tabular-toolbar" style="display:none">
+          <div class="filter-pills" id="tabular-task-filters" role="group" aria-label="Filter TabularBench by task">
+            <button class="filter-btn active" data-tb-task="all">All 20 Datasets</button>
+            <button class="filter-btn" data-tb-task="binary">Binary (9)</button>
+            <button class="filter-btn" data-tb-task="multiclass">Multiclass (5)</button>
+            <button class="filter-btn" data-tb-task="regression">Regression (6)</button>
+          </div>
+          <a href="paper/TabularBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">TabularBench v1.0 Paper (PDF) ↗</a>
+          <a href="#cite" class="pill" data-jump-cite="tabular" style="text-decoration:none;white-space:nowrap">Cite (.bib)</a>
         </div>
 
         <div class="filter-toolbar" id="std-filter-toolbar">
@@ -605,6 +618,7 @@ pip install pyconformal</code></pre>
         <a href="/paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">Intermittent Paper PDF</a>
         <a href="/paper/AutoMLBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">AutoMLBench Paper PDF</a>
         <a href="/paper/ConformalProphet_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">ConformalProphet Paper PDF</a>
+        <a href="/paper/TabularBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">TabularBench Paper PDF</a>
         <a href="/conformalbenchmark.bib" download="conformalbenchmark.bib">BibTeX (.bib)</a>
         <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=footer&utm_campaign=about_author" target="_blank" rel="noopener">About the Author ↗</a>
       </div>
