@@ -229,6 +229,7 @@
               <button class="seg-btn active" data-track="track_a">Track A · H = 1 (WIS)</button>
               <button class="seg-btn" data-track="track_b">Track B · H &gt; 1 (CRPS / MSIS)</button>
               <button class="seg-btn" data-track="track_i">Intermittent · 23 DS (FVA)</button>
+              <button class="seg-btn" data-track="track_m">AutoML vs. AutoGluon · 24 DS</button>
             </div>
             <div class="segmented" role="tablist" aria-label="Split selector">
               <button class="seg-btn active" data-split="all">All Units</button>
@@ -276,6 +277,24 @@
           </div>
           <a href="paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">IntermittentBench v1.0 Paper (PDF) ↗</a>
           <a href="#cite" class="pill" data-jump-cite="intermittent" style="text-decoration:none;white-space:nowrap">Cite (.bib)</a>
+        </div>
+
+        <div class="int-toolbar" id="automl-toolbar" style="display:none">
+          <div class="filter-pills" id="automl-domain-filters" role="group" aria-label="Filter AutoMLBench by domain pillar">
+            <button class="filter-btn active" data-am-dom="all">All 24 Datasets</button>
+            <button class="filter-btn" data-am-dom="energy">Energy</button>
+            <button class="filter-btn" data-am-dom="traffic">Traffic</button>
+            <button class="filter-btn" data-am-dom="retail">Retail</button>
+            <button class="filter-btn" data-am-dom="supply_chain">Supply Chain</button>
+            <button class="filter-btn" data-am-dom="environment">Environment</button>
+            <button class="filter-btn" data-am-dom="macro_health">Macro &amp; Health</button>
+          </div>
+          <div class="filter-pills" id="automl-family-filters" role="group" aria-label="Filter AutoML families">
+            <button class="filter-btn active" data-am-fam="all">All 8</button>
+            <button class="filter-btn" data-am-fam="cf">ConformalAutoML (3)</button>
+            <button class="filter-btn" data-am-fam="ag">AutoGluon 1.6.4 (4)</button>
+            <button class="filter-btn" data-am-fam="ref">Baseline (1)</button>
+          </div>
         </div>
 
         <div class="filter-toolbar" id="std-filter-toolbar">

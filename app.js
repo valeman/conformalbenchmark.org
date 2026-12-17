@@ -1,5 +1,6 @@
 let DATA = null;
 let INT_DATA = null;
+let AUTOML_DATA = null;
 let state = {
   track: 'track_a',
   split: 'all',
@@ -8,6 +9,8 @@ let state = {
   intSub: 'prob',
   intSbc: 'all',
   intFam: 'all',
+  amDom: 'all',
+  amFam: 'all',
   sortKey: null,
   sortDir: 'asc',
 };
@@ -220,16 +223,143 @@ function renderIntermittentLeaderboard() {
   });
 }
 
+function getAutoMLFamily(method) {
+  if (method.startsWith('ConformalAutoML')) {
+    const label = method.includes('ultra') ? 'CF + FM + CQR' : (method.includes('fast') ? 'Pure NumPy' : 'Zero-PyTorch ML');
+    return { key: 'cf', label, cls: 'fam-cf' };
+  }
+  if (method.startsWith('AG_')) {
+    const label = method === 'AG_no_foundation' ? 'AG No-FM' : 'AutoGluon 1.6.4';
+    return { key: 'ag', label, cls: 'fam-amzn' };
+  }
+  return { key: 'ref', label: 'Anchor', cls: 'fam-cp' };
+}
+
+function renderAutoMLLeaderboard() {
+  const thead = document.getElementById('lb-thead');
+  const tbody = document.getElementById('lb-tbody');
+  const callout = document.getElementById('track-callout');
+  if (!AUTOML_DATA) {
+    callout.innerHTML = 'Loading AutoMLBench v1.0 data…';
+    return;
+  }
+  const spMap = { all: 'all', sealed_lockbox: 'lockbox', dev_confirm: 'dev' };
+  const spKey = spMap[state.split] || 'all';
+  const spObj = AUTOML_DATA.splits[spKey] || AUTOML_DATA.splits.all;
+  const mf = AUTOML_DATA.manifest;
+
+  const thSort = (label, key) => {
+    const active = state.sortKey === key;
+    const arrow = active ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+    return `<th class="sortable ${active ? 'sort-active' : ''}" data-sort="${key}">${label}${arrow}</th>`;
+  };
+
+  if (state.amDom !== 'all') {
+    const domLabels = { energy: 'Energy & Utilities', traffic: 'Traffic & Mobility', retail: 'Retail & Grocery', supply_chain: 'Supply Chain & Spare Parts', environment: 'Weather & Environment', macro_health: 'Healthcare, Hospitality & Macro' };
+    const base = (spObj.by_domain[state.amDom] || []).map((r, i) => ({ ...r, _origRank: i }));
+    let rows = base.filter(r => state.amFam === 'all' || getAutoMLFamily(r.method).key === state.amFam);
+    const k = state.sortKey || 'rel_wql';
+    const dir = state.sortKey ? (state.sortDir === 'asc' ? 1 : -1) : 1;
+    rows.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
+    callout.innerHTML = `<strong>AutoMLBench v1.0 · Domain: ${domLabels[state.amDom] || state.amDom} · split = <code>${spKey}</code>:</strong> Geometric mean Rel WQL normalized to <code>SeasonalNaive = 1.000</code>. Zero quantile-crossing penalty inflation (crossings reported cleanly in <code>Xng</code>).`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Method</th>
+      ${thSort('Rel WQL', 'rel_wql')}
+      <th>Skill%</th>
+      ${thSort('Cov90', 'cov90')}
+      ${thSort('Xng', 'crossings')}
+      ${thSort('Datasets', 'n_ds')}
+    </tr>`;
+    tbody.innerHTML = rows.map((r, idx) => {
+      const fam = getAutoMLFamily(r.method);
+      const isCF = fam.key === 'cf';
+      const barCol = isCF ? 'linear-gradient(90deg,#10b981,#38bdf8)' : (r.rel_wql >= 1.0 ? '#ef4444' : '#f59e0b');
+      return `<tr class="${isCF ? 'row-mcs' : ''}">
+        <td>${rankBadge(idx)}</td>
+        <td><span class="method-cell"><strong>${r.method}</strong><span class="fam-tag ${fam.cls}">${fam.label}</span></span></td>
+        <td class="mono"><div class="score-cell"><strong>${Number(r.rel_wql).toFixed(3)}</strong>${sparkBar(r.rel_wql, 1.15, barCol)}</div></td>
+        <td class="mono">${fmtFva(r.skill_pct)}</td>
+        <td class="mono ${Math.abs(r.cov90 - 0.90) <= 0.025 ? 'cov-ok' : ''}">${(r.cov90 * 100).toFixed(1)}%</td>
+        <td class="mono ${r.crossings > 0 ? 'cov-bad' : ''}">${r.crossings}</td>
+        <td class="mono">${r.n_ds}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    const base = [...spObj.leaderboard].sort((a, b) => a.rel_wql - b.rel_wql).map((r, i) => ({ ...r, _origRank: i }));
+    let rows = base.filter(r => state.amFam === 'all' || getAutoMLFamily(r.method).key === state.amFam);
+    if (state.sortKey) {
+      const k = state.sortKey;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      rows.sort((a, b) => ((a[k] ?? 0) - (b[k] ?? 0)) * dir);
+    }
+    callout.innerHTML = `<strong>AutoMLBench v1.0 · ConformalAutoML vs. Amazon AutoGluon-TimeSeries 1.6.4 · split = <code>${spKey}</code> (${spKey === 'all' ? mf.n_datasets : 12} datasets · ${mf.n_domains} domain pillars · ${mf.total_series.toLocaleString()} series · ${mf.total_forecast_points.toLocaleString()} forecast points):</strong> <strong><code>ConformalAutoML_ultra</code> ranks #1</strong> across All 24 datasets (<code>0.573</code> Rel WQL vs. <code>AG_high_quality 0.606</code>, <code>2.1×</code> faster, <code>0</code> crossings vs. <code>149</code>) and sweeps Sealed Lockbox (<code>0.558</code> vs. <code>0.622</code>, <code>Cov90 = 89.6%</code>). Without PyTorch/Foundation Models, <code>ConformalAutoML_high</code> (<code>0.695</code>, <code>Cov90 = 89.5%</code>) beats <code>AG_no_foundation</code> (<code>0.823</code>) by <code>-15.6%</code> WQL.`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Method</th>
+      ${thSort('Rel WQL', 'rel_wql')}
+      ${thSort('Skill%', 'skill_wql_pct')}
+      ${thSort('Rel WIS', 'rel_wis')}
+      ${thSort('MASE', 'rel_mase')}
+      ${thSort('RMSSE', 'rel_rmsse')}
+      ${thSort('Cov90', 'cov90')}
+      ${thSort('ECE90', 'ece90')}
+      ${thSort('CSL95', 'csl95')}
+      ${thSort('Flt', 'faults')}
+      ${thSort('Xng', 'crossings')}
+      ${thSort('Med (s)', 'med_sec')}
+      ${thSort('Total (s)', 'total_sec')}
+    </tr>`;
+    tbody.innerHTML = rows.map(r => {
+      const fam = getAutoMLFamily(r.method);
+      const isCF = fam.key === 'cf';
+      const barCol = isCF ? 'linear-gradient(90deg,#10b981,#38bdf8)' : (r.rel_wql >= 1.0 ? '#ef4444' : '#f59e0b');
+      return `<tr class="${isCF ? 'row-mcs' : ''}">
+        <td>${rankBadge(r._origRank)}</td>
+        <td><span class="method-cell"><strong>${r.method}</strong><span class="fam-tag ${fam.cls}">${fam.label}</span></span></td>
+        <td class="mono"><div class="score-cell"><strong>${r.rel_wql.toFixed(3)}</strong>${sparkBar(r.rel_wql, 1.10, barCol)}</div></td>
+        <td class="mono">${fmtFva(r.skill_wql_pct)}</td>
+        <td class="mono">${r.rel_wis.toFixed(3)}</td>
+        <td class="mono">${r.rel_mase.toFixed(3)}</td>
+        <td class="mono">${r.rel_rmsse.toFixed(3)}</td>
+        <td class="mono ${r.ece90 <= 2.0 ? 'cov-ok' : ''}">${(r.cov90 * 100).toFixed(1)}%</td>
+        <td class="mono ${r.ece90 <= 1.0 ? 'cov-ok' : (r.ece90 >= 3.0 ? 'cov-bad' : '')}">${r.ece90.toFixed(1)}%</td>
+        <td class="mono">${(r.csl95 * 100).toFixed(1)}%</td>
+        <td class="mono ${r.faults > 0 ? 'cov-bad' : ''}">${r.faults}</td>
+        <td class="mono ${r.crossings > 0 ? 'cov-bad' : ''}">${r.crossings}</td>
+        <td class="mono">${r.med_sec.toFixed(1)}</td>
+        <td class="mono">${Math.round(r.total_sec)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  thead.querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.sortKey === k) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = k;
+        state.sortDir = (k === 'skill_wql_pct' || k === 'cov90' || k === 'csl95') ? 'desc' : 'asc';
+      }
+      renderAutoMLLeaderboard();
+    });
+  });
+}
+
 function renderLeaderboard() {
   const intBar = document.getElementById('intermittent-toolbar');
+  const amBar = document.getElementById('automl-toolbar');
   const stdBar = document.getElementById('std-filter-toolbar');
-  if (intBar && stdBar) {
-    const isInt = state.track === 'track_i';
-    intBar.style.display = isInt ? 'flex' : 'none';
-    stdBar.style.display = isInt ? 'none' : 'flex';
-  }
-  if (state.track === 'track_i') {
+  const isInt = state.track === 'track_i';
+  const isAm = state.track === 'track_m';
+  if (intBar) intBar.style.display = isInt ? 'flex' : 'none';
+  if (amBar) amBar.style.display = isAm ? 'flex' : 'none';
+  if (stdBar) stdBar.style.display = (!isInt && !isAm) ? 'flex' : 'none';
+  if (isInt) {
     renderIntermittentLeaderboard();
+    return;
+  }
+  if (isAm) {
+    renderAutoMLLeaderboard();
     return;
   }
   const thead = document.getElementById('lb-thead');
@@ -957,20 +1087,26 @@ function renderShareBars() {
 }
 
 async function init() {
-  const [resp, intResp] = await Promise.all([
+  const [resp, intResp, amResp] = await Promise.all([
     fetch('data/ucfb_v1_data.json'),
     fetch('data/intermittent_v1_data.json').catch(() => null),
+    fetch('data/automl_v1_data.json').catch(() => null),
   ]);
   DATA = await resp.json();
   if (intResp && intResp.ok) {
     INT_DATA = await intResp.json();
   }
+  if (amResp && amResp.ok) {
+    AUTOML_DATA = await amResp.json();
+  }
 
-  // Honor URL query parameters (?track=intermittent|track_i|track_b, ?sub=point|prob, ?split=lockbox)
+  // Honor URL query parameters (?track=intermittent|automl|track_i|track_m|track_b, ?sub=point|prob, ?split=lockbox)
   const params = new URLSearchParams(window.location.search);
   const qTrack = (params.get('track') || '').toLowerCase();
   if (qTrack === 'intermittent' || qTrack === 'track_i' || qTrack === 'c') {
     state.track = 'track_i';
+  } else if (qTrack === 'automl' || qTrack === 'autogluon' || qTrack === 'track_m' || qTrack === 'd') {
+    state.track = 'track_m';
   } else if (qTrack === 'b' || qTrack === 'track_b') {
     state.track = 'track_b';
   }
@@ -1010,6 +1146,23 @@ async function init() {
       btn.classList.add('active');
       state.intSbc = btn.dataset.sbc;
       state.sortKey = null;
+      renderLeaderboard();
+    });
+  });
+  document.querySelectorAll('[data-am-dom]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-am-dom]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.amDom = btn.dataset.amDom;
+      state.sortKey = null;
+      renderLeaderboard();
+    });
+  });
+  document.querySelectorAll('[data-am-fam]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-am-fam]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.amFam = btn.dataset.amFam;
       renderLeaderboard();
     });
   });
