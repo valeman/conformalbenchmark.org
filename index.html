@@ -137,7 +137,7 @@
           <button type="button" class="btn-secondary" data-open-submit>+ Submit a Model</button>
           <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=about_author" target="_blank" rel="noopener" class="btn-author">About the Author (valeriy.ai) ↗</a>
           <a href="https://github.com/valeman/ucfb" target="_blank" rel="noopener" class="pill">GitHub: valeman/ucfb</a>
-          <a href="https://github.com/valeman/conformalforecasting" target="_blank" rel="noopener" class="pill">conformalforecasting v0.3.2</a>
+          <a href="https://github.com/valeman/conformalforecasting" target="_blank" rel="noopener" class="pill">conformalforecasting v0.4.0</a>
           <a href="https://github.com/valeman/csp-forecaster" target="_blank" rel="noopener" class="pill">csp-forecaster v1.1.0</a>
           <a href="https://github.com/valeman/pyconformal" target="_blank" rel="noopener" class="pill">pyconformal</a>
         </div>
@@ -179,6 +179,7 @@
             <div class="segmented" role="tablist" aria-label="Track selector">
               <button class="seg-btn active" data-track="track_a">Track A · H = 1 (WIS)</button>
               <button class="seg-btn" data-track="track_b">Track B · H &gt; 1 (CRPS / MSIS)</button>
+              <button class="seg-btn" data-track="track_i">Intermittent · 23 DS (FVA)</button>
             </div>
             <div class="segmented" role="tablist" aria-label="Split selector">
               <button class="seg-btn active" data-split="all">All Units</button>
@@ -205,7 +206,28 @@
 
         <div class="callout-strip" id="track-callout"><strong>Track A (H = 1 Online Rolling-Origin) · split = <code>all</code> (336 units, 7 equal-weight pillars):</strong> Lower rel WIS vs <code>SplitConformal</code> is better. Failures/NaNs incur a strict <code>100×</code> penalty (no silent drops). Shaded rows belong to the 95% Hansen–Lunde–Nason Model Confidence Set.</div>
 
-        <div class="filter-toolbar">
+        <div class="int-toolbar" id="intermittent-toolbar" style="display:none">
+          <div class="segmented" role="tablist" aria-label="Intermittent sub-track">
+            <button class="seg-btn active" data-int-sub="prob">Probabilistic &amp; Lead-Time FVA (Rel wQL)</button>
+            <button class="seg-btn" data-int-sub="point">Point Forecasting (Croston-Scaled CumRMSSE)</button>
+          </div>
+          <div class="filter-pills" id="sbc-filters" role="group" aria-label="Filter by SBC quadrant">
+            <button class="filter-btn active" data-sbc="all">All 23 Datasets</button>
+            <button class="filter-btn" data-sbc="I">I · Intermittent</button>
+            <button class="filter-btn" data-sbc="L">L · Lumpy</button>
+            <button class="filter-btn" data-sbc="E">E · Erratic</button>
+            <button class="filter-btn" data-sbc="S">S · Smooth Control</button>
+          </div>
+          <div class="filter-pills" id="int-family-filters" role="group" aria-label="Filter intermittent families">
+            <button class="filter-btn active" data-int-fam="all">All 22</button>
+            <button class="filter-btn" data-int-fam="cf">ConformalForecasting (8)</button>
+            <button class="filter-btn" data-int-fam="amzn">Amazon DeepRenewal (3)</button>
+            <button class="filter-btn" data-int-fam="sf">Nixtla StatsForecast (7)</button>
+            <button class="filter-btn" data-int-fam="ref">Classical Ref (4)</button>
+          </div>
+        </div>
+
+        <div class="filter-toolbar" id="std-filter-toolbar">
           <div class="filter-pills" id="family-filters" role="group" aria-label="Filter by method family">
             <button class="filter-btn active" data-family="all">All Methods</button>
             <button class="filter-btn" data-family="mcs">95% MCS Only</button>

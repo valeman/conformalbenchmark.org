@@ -1,9 +1,13 @@
 let DATA = null;
+let INT_DATA = null;
 let state = {
   track: 'track_a',
   split: 'all',
   pillar: 'P1_Energy_Grid_Weather',
   family: 'all',
+  intSub: 'prob',
+  intSbc: 'all',
+  intFam: 'all',
   sortKey: null,
   sortDir: 'asc',
 };
@@ -50,7 +54,184 @@ function sparkBar(val, maxVal, color) {
   return `<div class="spark-track"><div class="spark-fill" style="width:${pct.toFixed(1)}%;background:${color}"></div></div>`;
 }
 
+function getIntFamily(method) {
+  if (method.startsWith('Conformal')) return { key: 'cf', label: 'CF', cls: 'fam-cf' };
+  if (method.startsWith('Amazon_')) return { key: 'amzn', label: 'Amazon DRP', cls: 'fam-amzn' };
+  if (method.startsWith('SF_')) return { key: 'sf', label: 'Nixtla SF', cls: 'fam-sf' };
+  return { key: 'ref', label: 'Ref', cls: 'fam-cp' };
+}
+
+function fmtFva(pct) {
+  if (pct === undefined || pct === null || Number.isNaN(pct)) return '—';
+  const sign = pct >= 0 ? '+' : '';
+  const cls = pct > 0.05 ? 'fva-pos' : (pct < -0.05 ? 'fva-neg' : 'muted');
+  return `<span class="${cls}">${sign}${pct.toFixed(1)}%</span>`;
+}
+
+function renderIntermittentLeaderboard() {
+  const thead = document.getElementById('lb-thead');
+  const tbody = document.getElementById('lb-tbody');
+  const callout = document.getElementById('track-callout');
+  if (!INT_DATA) {
+    callout.innerHTML = 'Loading IntermittentBench v1.0 data…';
+    return;
+  }
+  const spMap = { all: 'all', sealed_lockbox: 'lockbox', dev_confirm: 'dev' };
+  const spKey = spMap[state.split] || 'all';
+  const spObj = INT_DATA.splits[spKey] || INT_DATA.splits.all;
+  const mf = INT_DATA.manifest;
+
+  const thSort = (label, key) => {
+    const active = state.sortKey === key;
+    const arrow = active ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+    return `<th class="sortable ${active ? 'sort-active' : ''}" data-sort="${key}">${label}${arrow}</th>`;
+  };
+
+  if (state.intSbc !== 'all') {
+    const qLabels = { I: 'Intermittent (ADI ≥ 1.32, CV² < 0.49)', L: 'Lumpy (ADI ≥ 1.32, CV² ≥ 0.49)', E: 'Erratic (ADI < 1.32, CV² ≥ 0.49)', S: 'Smooth Control (ADI < 1.32, CV² < 0.49)' };
+    const qRows = (spObj.by_sbc[state.intSbc] || []).map((r, i) => ({ ...r, _origRank: i }));
+    let rows = qRows.filter(r => state.intFam === 'all' || getIntFamily(r.method).key === state.intFam);
+    const defKey = state.intSub === 'point' ? 'rel_mae' : 'rel_wql';
+    const k = state.sortKey || defKey;
+    const dir = state.sortKey ? (state.sortDir === 'asc' ? 1 : -1) : 1;
+    rows.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
+    callout.innerHTML = `<strong>IntermittentBench v1.0 · SBC Quadrant ${state.intSbc} — ${qLabels[state.intSbc]} · split = <code>${spKey}</code>:</strong> Dataset-equal geometric mean across all datasets containing ≥12 forecasts in Quadrant ${state.intSbc}, normalized to <code>Classical_Croston = 1.000</code>.`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Method</th>
+      ${thSort('Rel wQL', 'rel_wql')}
+      <th>FVA (wQL)</th>
+      ${thSort('Rel MAE', 'rel_mae')}
+      ${thSort('CSL95', 'csl95')}
+      ${thSort('Cov90', 'cov90')}
+      ${thSort('Datasets', 'n_ds')}
+    </tr>`;
+    tbody.innerHTML = rows.map((r, idx) => {
+      const fam = getIntFamily(r.method);
+      const isCF = fam.key === 'cf';
+      const barCol = isCF ? 'linear-gradient(90deg,#10b981,#38bdf8)' : (r.rel_wql >= 1.0 ? '#ef4444' : '#f59e0b');
+      return `<tr class="${isCF ? 'row-mcs' : ''}">
+        <td>${rankBadge(idx)}</td>
+        <td><span class="method-cell"><strong>${r.method}</strong><span class="fam-tag ${fam.cls}">${fam.label}</span></span></td>
+        <td class="mono"><div class="score-cell"><strong>${Number(r.rel_wql).toFixed(3)}</strong>${sparkBar(r.rel_wql, 1.25, barCol)}</div></td>
+        <td class="mono">${fmtFva((1.0 - r.rel_wql) * 100)}</td>
+        <td class="mono">${Number(r.rel_mae).toFixed(3)}</td>
+        <td class="mono ${r.csl95 < 0.85 ? 'cov-bad' : 'cov-ok'}">${(r.csl95 * 100).toFixed(1)}%</td>
+        <td class="mono ${r.cov90 < 0.72 ? 'cov-bad' : ''}">${(r.cov90 * 100).toFixed(1)}%</td>
+        <td class="mono">${r.n_ds}</td>
+      </tr>`;
+    }).join('');
+  } else if (state.intSub === 'point') {
+    const base = [...spObj.leaderboard].sort((a, b) => a.rel_cum_rmsse - b.rel_cum_rmsse).map((r, i) => ({ ...r, _origRank: i }));
+    let rows = base.filter(r => state.intFam === 'all' || getIntFamily(r.method).key === state.intFam);
+    if (state.sortKey) {
+      const k = state.sortKey;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      rows.sort((a, b) => ((a[k] ?? 0) - (b[k] ?? 0)) * dir);
+    }
+    callout.innerHTML = `<strong>IntermittentBench v1.0 · Track 1 Point Forecasting (Croston-Scaled Cumulative RMSSE) · split = <code>${spKey}</code> (${mf.n_datasets} datasets · ${mf.n_domains} domains · ${mf.total_series.toLocaleString()} series · ${mf.total_leadtime_forecasts.toLocaleString()} lead-time forecasts/method):</strong> Normalized to 1972 <code>Classical_Croston = 1.000</code> (<code>FVA% = (1 − Rel) × 100</code>). <strong>Headline finding:</strong> All 3 Amazon <code>DeepRenewal</code> neural variants post negative FVA (<code>-1.1%</code> to <code>-2.7%</code> overall; <code>-3.4%</code> to <code>-7.1%</code> on Lockbox) vs. 1972 Croston, while <code>conformalforecasting</code> sweeps #1–#7 with 0 faults.`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Method</th>
+      ${thSort('CumRMSSE', 'rel_cum_rmsse')}
+      ${thSort('FVA%', 'fva_cum_rmsse_pct')}
+      ${thSort('IntOnly ≥20%', 'int_only_rel_cum_rmsse')}
+      ${thSort('StepRMSSE', 'rel_rmsse')}
+      ${thSort('Rel MAE', 'rel_mae_cum')}
+      ${thSort('Rel MASE', 'rel_mase')}
+      ${thSort('Rel SPEC', 'rel_spec')}
+      ${thSort('MedBias', 'bias_rel_med')}
+      ${thSort('Flt', 'faults')}
+      ${thSort('ms', 'ms_med')}
+    </tr>`;
+    tbody.innerHTML = rows.map(r => {
+      const fam = getIntFamily(r.method);
+      const isCF = fam.key === 'cf';
+      const barCol = isCF ? 'linear-gradient(90deg,#10b981,#38bdf8)' : (r.rel_cum_rmsse >= 1.0 ? '#ef4444' : '#818cf8');
+      return `<tr class="${isCF ? 'row-mcs' : ''}">
+        <td>${rankBadge(r._origRank)}</td>
+        <td><span class="method-cell"><strong>${r.method}</strong><span class="fam-tag ${fam.cls}">${fam.label}</span></span></td>
+        <td class="mono"><div class="score-cell"><strong>${r.rel_cum_rmsse.toFixed(3)}</strong>${sparkBar(r.rel_cum_rmsse, 1.35, barCol)}</div></td>
+        <td class="mono">${fmtFva(r.fva_cum_rmsse_pct)}</td>
+        <td class="mono">${r.int_only_rel_cum_rmsse.toFixed(3)}</td>
+        <td class="mono">${r.rel_rmsse.toFixed(3)}</td>
+        <td class="mono">${r.rel_mae_cum.toFixed(3)}</td>
+        <td class="mono">${r.rel_mase.toFixed(3)}</td>
+        <td class="mono">${r.rel_spec.toFixed(3)}</td>
+        <td class="mono">${r.bias_rel_med >= 0 ? '+' : ''}${r.bias_rel_med.toFixed(3)}</td>
+        <td class="mono ${r.faults > 0 ? 'cov-bad' : ''}">${r.faults}</td>
+        <td class="mono">${Number(r.ms_med).toFixed(1)}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    const base = [...spObj.leaderboard].sort((a, b) => a.rel_wql - b.rel_wql).map((r, i) => ({ ...r, _origRank: i }));
+    let rows = base.filter(r => state.intFam === 'all' || getIntFamily(r.method).key === state.intFam);
+    if (state.sortKey) {
+      const k = state.sortKey;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      rows.sort((a, b) => ((a[k] ?? 0) - (b[k] ?? 0)) * dir);
+    }
+    callout.innerHTML = `<strong>IntermittentBench v1.0 · Track 2 Probabilistic &amp; Multi-Lead-Time Inventory · split = <code>${spKey}</code> (${mf.n_datasets} datasets · ${mf.n_domains} domains · ${mf.total_series.toLocaleString()} series · ${mf.total_leadtime_forecasts.toLocaleString()} lead-time forecasts/method):</strong> Cumulative demand over 4 frequency-multiple lead times normalized to 1972 <code>Classical_Croston = 1.000</code>. All 8 <code>conformalforecasting</code> models sweep #1–#8 (<code>+21.6%</code> to <code>+28.6%</code> FVA, 0 faults) ahead of Amazon <code>DeepRenewal_Exact</code> (#9) and Nixtla <code>statsforecast</code> (#10–#12, 62–70% Cov90).`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Method</th>
+      ${thSort('Rel wQL', 'rel_wql')}
+      ${thSort('FVA%', 'fva_wql_pct')}
+      ${thSort('IntOnly ≥20%', 'int_only_rel_wql')}
+      ${thSort('DomEq', 'dom_eq_rel_wql')}
+      ${thSort('Rel q95', 'rel_q95')}
+      ${thSort('CSL95', 'csl95')}
+      ${thSort('Cov90', 'cov90')}
+      ${thSort('Short95', 'short95_pct')}
+      ${thSort('PIT', 'pit_edge')}
+      ${thSort('Flt', 'faults')}
+      ${thSort('ms', 'ms_med')}
+    </tr>`;
+    tbody.innerHTML = rows.map(r => {
+      const fam = getIntFamily(r.method);
+      const isCF = fam.key === 'cf';
+      const barCol = isCF ? 'linear-gradient(90deg,#10b981,#2dd4bf)' : (r.rel_wql >= 1.0 ? '#ef4444' : '#f59e0b');
+      return `<tr class="${isCF ? 'row-mcs' : ''}">
+        <td>${rankBadge(r._origRank)}</td>
+        <td><span class="method-cell"><strong>${r.method}</strong><span class="fam-tag ${fam.cls}">${fam.label}</span></span></td>
+        <td class="mono"><div class="score-cell"><strong>${r.rel_wql.toFixed(3)}</strong>${sparkBar(r.rel_wql, 1.25, barCol)}</div></td>
+        <td class="mono">${fmtFva(r.fva_wql_pct)}</td>
+        <td class="mono">${r.int_only_rel_wql.toFixed(3)}</td>
+        <td class="mono">${r.dom_eq_rel_wql.toFixed(3)}</td>
+        <td class="mono">${r.rel_q95.toFixed(3)}</td>
+        <td class="mono ${r.csl95 < 0.85 ? 'cov-bad' : 'cov-ok'}">${(r.csl95 * 100).toFixed(1)}%</td>
+        <td class="mono ${r.cov90 < 0.72 ? 'cov-bad' : ''}">${(r.cov90 * 100).toFixed(1)}%</td>
+        <td class="mono">${r.short95_pct.toFixed(2)}%</td>
+        <td class="mono">${r.pit_edge.toFixed(3)}</td>
+        <td class="mono ${r.faults > 0 ? 'cov-bad' : ''}">${r.faults}</td>
+        <td class="mono">${Number(r.ms_med).toFixed(1)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  thead.querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.sortKey === k) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = k;
+        state.sortDir = (k.includes('fva') || k === 'csl95' || k === 'cov90' || k === 'n_ds') ? 'desc' : 'asc';
+      }
+      renderLeaderboard();
+    });
+  });
+}
+
 function renderLeaderboard() {
+  const intBar = document.getElementById('intermittent-toolbar');
+  const stdBar = document.getElementById('std-filter-toolbar');
+  if (intBar && stdBar) {
+    const isInt = state.track === 'track_i';
+    intBar.style.display = isInt ? 'flex' : 'none';
+    stdBar.style.display = isInt ? 'none' : 'flex';
+  }
+  if (state.track === 'track_i') {
+    renderIntermittentLeaderboard();
+    return;
+  }
   const thead = document.getElementById('lb-thead');
   const tbody = document.getElementById('lb-tbody');
   const callout = document.getElementById('track-callout');
@@ -679,6 +860,14 @@ function getSharePayload(key) {
     };
   }
   if (key === 'leaderboard') {
+    if (state.track === 'track_i') {
+      return {
+        label: 'Share Intermittent Results',
+        url: 'https://conformalbenchmark.org/?track=intermittent#leaderboards',
+        title: 'IntermittentBench v1.0 (23 Real Datasets · 7,273 Series): All 3 Amazon DeepRenewal Variants Trail 1972 Croston on Cumulative RMSSE',
+        text: 'IntermittentBench v1.0 across 23 real datasets (7,273 series, 29,092 lead-time forecasts): All 3 Amazon DeepRenewal variants post negative FVA (-1.1% to -7.1%) vs 1972 Croston on cumulative RMSSE, while conformalforecasting sweeps #1-#8 on Track 2 (+21.6% to +28.6% FVA, 0 faults) and #1-#7 on Track 1.',
+      };
+    }
     const isB = state.track === 'track_b';
     return {
       label: isB ? 'Share Track B Results' : 'Share Track A Results',
@@ -768,8 +957,32 @@ function renderShareBars() {
 }
 
 async function init() {
-  const resp = await fetch('data/ucfb_v1_data.json');
+  const [resp, intResp] = await Promise.all([
+    fetch('data/ucfb_v1_data.json'),
+    fetch('data/intermittent_v1_data.json').catch(() => null),
+  ]);
   DATA = await resp.json();
+  if (intResp && intResp.ok) {
+    INT_DATA = await intResp.json();
+  }
+
+  // Honor URL query parameters (?track=intermittent|track_i|track_b, ?sub=point|prob, ?split=lockbox)
+  const params = new URLSearchParams(window.location.search);
+  const qTrack = (params.get('track') || '').toLowerCase();
+  if (qTrack === 'intermittent' || qTrack === 'track_i' || qTrack === 'c') {
+    state.track = 'track_i';
+  } else if (qTrack === 'b' || qTrack === 'track_b') {
+    state.track = 'track_b';
+  }
+  const qSub = (params.get('sub') || '').toLowerCase();
+  if (qSub === 'point' || qSub === 'prob') state.intSub = qSub;
+  const qSplit = (params.get('split') || '').toLowerCase();
+  if (qSplit === 'lockbox' || qSplit === 'sealed_lockbox') state.split = 'sealed_lockbox';
+  else if (qSplit === 'dev' || qSplit === 'dev_confirm') state.split = 'dev_confirm';
+
+  document.querySelectorAll('[data-track]').forEach(b => b.classList.toggle('active', b.dataset.track === state.track));
+  document.querySelectorAll('[data-split]').forEach(b => b.classList.toggle('active', b.dataset.split === state.split));
+  document.querySelectorAll('[data-int-sub]').forEach(b => b.classList.toggle('active', b.dataset.intSub === state.intSub));
 
   document.querySelectorAll('[data-track]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -780,6 +993,32 @@ async function init() {
       renderLeaderboard();
       renderShareBars();
       if (typeof window.ucfbTrack === 'function') window.ucfbTrack('leaderboard_track', state.track);
+    });
+  });
+  document.querySelectorAll('[data-int-sub]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-int-sub]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.intSub = btn.dataset.intSub;
+      state.sortKey = null;
+      renderLeaderboard();
+    });
+  });
+  document.querySelectorAll('[data-sbc]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-sbc]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.intSbc = btn.dataset.sbc;
+      state.sortKey = null;
+      renderLeaderboard();
+    });
+  });
+  document.querySelectorAll('[data-int-fam]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-int-fam]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.intFam = btn.dataset.intFam;
+      renderLeaderboard();
     });
   });
   document.querySelectorAll('[data-split]').forEach(btn => {
