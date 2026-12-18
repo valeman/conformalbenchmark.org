@@ -1687,7 +1687,7 @@ function renderShareBars() {
 async function init() {
   const [resp, fmResp, intResp, amResp, prResp, tbResp] = await Promise.all([
     fetch('data/ucfb_v1_data.json'),
-    fetch('data/fm_conformal_v1_data.json').catch(() => null),
+    fetch('data/fm_conformal_v1_data.json?v=1.0').catch(() => null),
     fetch('data/intermittent_v1_data.json').catch(() => null),
     fetch('data/automl_v1_data.json').catch(() => null),
     fetch('data/prophet_v1_data.json').catch(() => null),
