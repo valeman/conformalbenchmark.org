@@ -75,6 +75,16 @@
             "@type": "DataDownload",
             "encodingFormat": "application/pdf",
             "contentUrl": "https://conformalbenchmark.org/paper/IntermittentBench_v1_Preprint.pdf"
+          },
+          {
+            "@type": "DataDownload",
+            "encodingFormat": "application/json",
+            "contentUrl": "https://conformalbenchmark.org/data/fm_conformal_v1_data.json"
+          },
+          {
+            "@type": "DataDownload",
+            "encodingFormat": "application/pdf",
+            "contentUrl": "https://conformalbenchmark.org/paper/FM_ConformalBench_v1_Preprint.pdf"
           }
         ],
         "sameAs": [
@@ -98,6 +108,14 @@
         "author": { "@id": "https://valeriy.ai/#person" },
         "datePublished": "2026-12-17",
         "url": "https://conformalbenchmark.org/paper/IntermittentBench_v1_Preprint.pdf",
+        "isPartOf": { "@id": "https://conformalbenchmark.org/#website" }
+      },
+      {
+        "@type": "ScholarlyArticle",
+        "headline": "Calibrated on Average, Broken on Tails: Does Conformal Prediction Make Time-Series Foundation Models Better?",
+        "author": { "@id": "https://valeriy.ai/#person" },
+        "datePublished": "2026-12-18",
+        "url": "https://conformalbenchmark.org/paper/FM_ConformalBench_v1_Preprint.pdf",
         "isPartOf": { "@id": "https://conformalbenchmark.org/#website" }
       }
     ]
@@ -126,6 +144,7 @@
         <a href="/metrics-guide">Metrics Guide</a>
         <a href="/faq">FAQ</a>
         <button type="button" class="nav-submit" data-open-submit>Submit a Model</button>
+        <a href="https://conformalprediction.com/?utm_source=conformalbenchmark&utm_medium=nav&utm_campaign=conformal_hub" target="_blank" rel="noopener" class="nav-author">Conformal Hub ↗</a>
         <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=nav&utm_campaign=about_author" target="_blank" rel="noopener" class="nav-author">About the Author ↗</a>
         <a href="https://hiddensovietai.com/who-invented-transformers?utm_source=conformalbenchmark&utm_medium=referral&utm_campaign=footer" target="_blank" rel="noopener">Soviet AI History ↗</a>
         <a href="paper/UCFB_v1_Preprint.pdf?v=1.3" target="_blank" rel="noopener" class="nav-cta">Preprint PDF</a>
@@ -153,6 +172,7 @@
 
         <div class="cta-row">
           <a href="paper/UCFB_v1_Preprint.pdf?v=1.3" target="_blank" rel="noopener" class="btn-primary">Download UCFB v1.3 Preprint (PDF)</a>
+          <a href="paper/FM_ConformalBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="btn-secondary">Foundation Models + CP Paper (PDF)</a>
           <a href="paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="btn-secondary">IntermittentBench v1.0 Paper (PDF)</a>
           <a href="#cite" class="btn-secondary">Cite This Benchmark (BibTeX)</a>
           <button type="button" class="btn-secondary" data-open-submit>+ Submit a Model</button>
@@ -192,12 +212,13 @@
           <div class="cite-banner-head">
             <div>
               <span class="pill pill-accent">Please Cite This Benchmark</span>
-              <h2 id="cite-banner-title" class="cite-banner-title">Using ConformalBenchmark.org (UCFB, IntermittentBench, AutoMLBench, or ProphetBench)?</h2>
+              <h2 id="cite-banner-title" class="cite-banner-title">Using ConformalBenchmark.org (UCFB, FM-ConformalBench, IntermittentBench, AutoMLBench, or ProphetBench)?</h2>
               <p class="cite-banner-sub">If you use these leaderboards, canonical splits, preprints, or open-source conformal forecasters in a paper, benchmark, or technical report, please cite the relevant benchmark below.</p>
             </div>
             <div class="cite-banner-controls">
               <div class="segmented" role="tablist" aria-label="Select benchmark BibTeX entry" id="hero-cite-tabs">
                 <button type="button" class="seg-btn active" data-cite-tab="ucfb">UCFB v1.3</button>
+                <button type="button" class="seg-btn" data-cite-tab="fm">FM-ConformalBench</button>
                 <button type="button" class="seg-btn" data-cite-tab="intermittent">Intermittent</button>
                 <button type="button" class="seg-btn" data-cite-tab="automl">AutoMLBench</button>
                 <button type="button" class="seg-btn" data-cite-tab="prophet">ProphetBench</button>
@@ -232,6 +253,7 @@
             <div class="segmented" role="tablist" aria-label="Track selector">
               <button class="seg-btn active" data-track="track_a">Track A · H = 1 (WIS)</button>
               <button class="seg-btn" data-track="track_b">Track B · H &gt; 1 (CRPS / MSIS)</button>
+              <button class="seg-btn" data-track="track_f">Foundation Models + CP · 336 DS</button>
               <button class="seg-btn" data-track="track_i">Intermittent · 23 DS (FVA)</button>
               <button class="seg-btn" data-track="track_m">AutoML vs. AutoGluon · 24 DS</button>
               <button class="seg-btn" data-track="track_p">ProphetBench · 175 Series</button>
@@ -261,6 +283,23 @@
         </div>
 
         <div class="callout-strip" id="track-callout"><strong>Track A (H = 1 Online Rolling-Origin) · split = <code>all</code> (336 units, 7 equal-weight pillars):</strong> Lower rel WIS vs <code>SplitConformal</code> is better. Failures/NaNs incur a strict <code>100×</code> penalty (no silent drops). Shaded rows belong to the 95% Hansen–Lunde–Nason Model Confidence Set.</div>
+
+        <div class="int-toolbar" id="fm-toolbar" style="display:none">
+          <div class="filter-pills" id="fm-view-filters" role="group" aria-label="Filter Foundation Model conformal wrappers">
+            <button class="filter-btn active" data-fm-view="raw_aci">Key Comparison (Raw / +ScaledCQR / +ACI-CQR)</button>
+            <button class="filter-btn" data-fm-view="all_wrappers">All 6 Wrappers</button>
+            <button class="filter-btn" data-fm-view="raw_only">Raw Native Only</button>
+            <button class="filter-btn" data-fm-view="aci_only">+ACI-CQR Only</button>
+          </div>
+          <div class="filter-pills" id="fm-ood-filters" role="group" aria-label="Filter Foundation Model OOD regime">
+            <button class="filter-btn active" data-fm-ood="all">All 336 DS (7 Pillars)</button>
+            <button class="filter-btn" data-fm-ood="public_archive">Public Archive (188 DS)</button>
+            <button class="filter-btn" data-fm-ood="strict_unseen_ood">Strictly Unseen OOD (148 DS)</button>
+          </div>
+          <a href="#fm-conformal-charts" class="pill" style="text-decoration:none;white-space:nowrap">Jump to FM Charts ↓</a>
+          <a href="paper/FM_ConformalBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">FM-ConformalBench Paper (PDF) ↗</a>
+          <a href="#cite" class="pill" data-jump-cite="fm" style="text-decoration:none;white-space:nowrap">Cite (.bib)</a>
+        </div>
 
         <div class="int-toolbar" id="intermittent-toolbar" style="display:none">
           <div class="segmented" role="tablist" aria-label="Intermittent sub-track">
@@ -479,6 +518,33 @@
             <div id="pareto-b" class="plotly-box" role="img" aria-label="Track B Interactive Accuracy vs Calibration Frontier"></div>
             <div class="share-bar" data-share-key="pareto_b" data-export-chart="pareto-b" data-export-name="ucfb_v1_3_track_b_calibration"></div>
           </div>
+
+          <div class="panel panel-chart" id="fm-conformal-charts">
+            <div class="chart-head">
+              <div>
+                <h3>Foundation Models + Conformal Prediction (FM-ConformalBench v1.0 · All 336 UCFB Datasets): Before → After Calibration</h3>
+                <p class="muted small-inline">Raw native foundation models (red) suffer 17.3%–59.8% per-dataset 95% miscalibration (&gt;5 pp off nominal). Strictly causal <code>+Scaled CQR</code> (blue) and <code>+Online ACI-CQR</code> (emerald) slash miscalibration by <strong>69%–88%</strong> across all 6 architectures and rescue abrupt level-shift coverage by +6.5 to +8.8 pp.</p>
+              </div>
+              <div class="zoom-bar" role="group" aria-label="FM chart metric switcher">
+                <button class="zoom-btn active" data-fm-chart="off95">95% Miscalibration (% Off &gt;5pp)</button>
+                <button class="zoom-btn" data-fm-chart="off80">80% Miscalibration (% Off &gt;5pp)</button>
+                <button class="zoom-btn" data-fm-chart="shift95">Abrupt Shift Cov95 Rescue</button>
+              </div>
+            </div>
+            <div id="fm-dumbbell-chart" class="plotly-box" role="img" aria-label="Foundation Models Before and After Conformalization Interactive Chart"></div>
+            <div class="share-bar" data-share-key="fm_dumbbell" data-export-chart="fm-dumbbell-chart" data-export-name="fm_conformal_bench_v1_before_after"></div>
+          </div>
+
+          <div class="panel panel-chart" id="fm-pillar-section">
+            <div class="chart-head">
+              <div>
+                <h3>FM-ConformalBench v1.0 · 7-Pillar Relative WIS Heatmap (6 Frontier Foundation Models + Scaled CQR · N = 336)</h3>
+                <p class="muted small-inline">Equal-weight 7-pillar decomposition vs. <code>SplitConformal = 1.000</code> (lower is better). Exposes <code>TimesFM-3.0</code>&rsquo;s 2.33× linear-detrending lead on P3 Macro, <code>Chronos-3-Base</code>&rsquo;s causal accuracy across P4–P6, and strict zero-leak OOD control <code>CTSFM-Base v3</code>&rsquo;s competitiveness on P5 Cloud and P7 Finance.</p>
+              </div>
+            </div>
+            <div id="fm-pillar-heatmap" class="plotly-box" style="min-height:420px" role="img" aria-label="Foundation Models 7-Pillar Relative WIS Interactive Heatmap"></div>
+            <div class="share-bar" data-share-key="fm_heatmap" data-export-chart="fm-pillar-heatmap" data-export-name="fm_conformal_bench_v1_7pillar_heatmap"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -598,6 +664,7 @@ pip install pyconformal</code></pre>
             <p>PhD from Royal Holloway supervised by Vladimir Vovk (co-creator of conformal prediction). Author of <em>Applied Conformal Prediction</em>, <em>Mastering Modern Time Series Forecasting</em>, and <em>Probabilistic Forecasting with Conformal Prediction in Python</em>.</p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a href="https://conformalprediction.com/?utm_source=conformalbenchmark&utm_medium=author_card&utm_campaign=conformal_hub" target="_blank" rel="noopener" class="btn-author">ConformalPrediction.com Hub ↗</a>
             <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=author_card&utm_campaign=about_author" target="_blank" rel="noopener" class="btn-author">About the Author (valeriy.ai) ↗</a>
             <a href="https://valeriy.ai/books/?utm_source=conformalbenchmark&utm_medium=author_card&utm_campaign=books" target="_blank" rel="noopener" class="pill">Explore Forecasting &amp; CP Books ↗</a>
           </div>
@@ -615,11 +682,13 @@ pip install pyconformal</code></pre>
         <a href="/faq">FAQ</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="/paper/UCFB_v1_Preprint.pdf?v=1.3" target="_blank" rel="noopener">UCFB Preprint PDF</a>
+        <a href="/paper/FM_ConformalBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">FM-ConformalBench PDF</a>
         <a href="/paper/IntermittentBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">Intermittent Paper PDF</a>
         <a href="/paper/AutoMLBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">AutoMLBench Paper PDF</a>
         <a href="/paper/ConformalProphet_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">ConformalProphet Paper PDF</a>
         <a href="/paper/TabularBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener">TabularBench Paper PDF</a>
         <a href="/conformalbenchmark.bib" download="conformalbenchmark.bib">BibTeX (.bib)</a>
+        <a href="https://conformalprediction.com/?utm_source=conformalbenchmark&utm_medium=footer&utm_campaign=conformal_hub" target="_blank" rel="noopener">ConformalPrediction.com ↗</a>
         <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=footer&utm_campaign=about_author" target="_blank" rel="noopener">About the Author ↗</a>
       </div>
     </div>

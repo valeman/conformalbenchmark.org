@@ -1,4 +1,5 @@
 let DATA = null;
+let FM_DATA = null;
 let INT_DATA = null;
 let AUTOML_DATA = null;
 let PROPHET_DATA = null;
@@ -8,6 +9,9 @@ let state = {
   split: 'all',
   pillar: 'P1_Energy_Grid_Weather',
   family: 'all',
+  fmView: 'raw_aci',
+  fmOod: 'all',
+  fmChartMetric: 'off95',
   intSub: 'prob',
   intSbc: 'all',
   intFam: 'all',
@@ -519,21 +523,219 @@ function renderTabularLeaderboard() {
   }).join('');
 }
 
+function renderFMLeaderboard() {
+  const thead = document.getElementById('lb-thead');
+  const tbody = document.getElementById('lb-tbody');
+  const callout = document.getElementById('track-callout');
+  if (!FM_DATA) {
+    callout.innerHTML = 'Loading FM-ConformalBench v1.0 data…';
+    return;
+  }
+  const spMap = { all: 'all', sealed_lockbox: 'sealed_lockbox', dev_confirm: 'dev' };
+  const spKey = spMap[state.split] || 'all';
+  const spObj = FM_DATA.splits[spKey] || FM_DATA.splits.all;
+  const meta = FM_DATA.model_meta || {};
+  const mcsMap = spObj.mcs_95_rel_wis || {};
+  const fmOrder = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v3_ood', 'chronos_bolt_base'];
+  const ucfbLeaders = ['CEP_C9_bc789e4', 'ConformalAutoForecast', 'CSP_Ultra', 'ConformalAutoARIMA', 'Laplace_skaters'];
+
+  const wrapperTag = (w) => {
+    if (w === 'Raw') return '<span class="fam-tag fam-lap">Raw Native</span>';
+    if (w === 'ACI_CQR') return '<span class="fam-tag fam-cep">+ACI-CQR</span>';
+    if (w === 'ScaledCQR') return '<span class="fam-tag fam-cf">+ScaledCQR</span>';
+    if (w === 'UCFB v1') return '<span class="fam-tag fam-csp">UCFB v1 (No GPU)</span>';
+    return `<span class="fam-tag fam-cp">+${w}</span>`;
+  };
+
+  const thSort = (label, key) => {
+    const active = state.sortKey === key;
+    const arrow = active ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+    return `<th class="sortable ${active ? 'sort-active' : ''}" data-sort="${key}">${label}${arrow}</th>`;
+  };
+
+  const rows = [];
+  if (state.fmOod !== 'all') {
+    const oodKey = state.fmOod;
+    const oodTitle = oodKey === 'strict_unseen_ood' ? 'Strictly Unseen OOD (P6 BOOM + P7 Finance)' : 'Public Archive (P1–P5)';
+    const wList = state.fmView === 'raw_only' ? ['Raw'] : (state.fmView === 'aci_only' ? ['ACI_CQR'] : ['Raw', 'ScaledCQR', 'ACI_CQR']);
+    let nOod = 0;
+    for (const m of fmOrder) {
+      const mObj = spObj.fm_models[m];
+      if (!mObj || !mObj.by_ood || !mObj.by_ood[oodKey]) continue;
+      for (const w of wList) {
+        const d = mObj.by_ood[oodKey][w];
+        if (!d) continue;
+        nOod = d.n;
+        rows.push({
+          model: meta[m]?.label || m,
+          org: meta[m]?.org || '',
+          oodNote: m === 'ctsfm_base_v3_ood' ? '100% OOD' : '',
+          wrapper: w,
+          rel_wis: d.rel_wis_gm,
+          mase: d.mase_gm,
+          cov95: d.cov95,
+          off95: d.pct_off5pp_95,
+          cov80: d.cov80,
+          off80: d.pct_off5pp_80,
+          isConformal: w !== 'Raw',
+        });
+      }
+    }
+    const k = state.sortKey || 'rel_wis';
+    const dir = state.sortKey ? (state.sortDir === 'asc' ? 1 : -1) : 1;
+    rows.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
+    callout.innerHTML = `<strong>FM-ConformalBench v1.0 · ${oodTitle} · split = <code>${spKey}</code> (${nOod} datasets):</strong> Tests Hypothesis H6 (seen public archives vs. strictly unseen OOD). Raw decile-only FMs suffer a <strong>+11.7 to +13.3 pp surge</strong> in 95% miscalibration on strict OOD, while strictly causal <code>+ACI-CQR</code> collapses OOD miscalibration to <strong>2.0%–6.8%</strong> (−84% to −95%). <a href="paper/FM_ConformalBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read FM-ConformalBench v1.0 Paper (PDF) ↗</a>`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Foundation Model</th><th>Wrapper</th>
+      ${thSort('rel WIS (GM)', 'rel_wis')}
+      ${thSort('MASE', 'mase')}
+      ${thSort('Cov95', 'cov95')}
+      ${thSort('Off >5pp (95%)', 'off95')}
+      ${thSort('Cov80', 'cov80')}
+      ${thSort('Off >5pp (80%)', 'off80')}
+    </tr>`;
+    tbody.innerHTML = rows.map((r, idx) => {
+      const barCol = r.isConformal ? 'linear-gradient(90deg,#10b981,#38bdf8)' : '#f87171';
+      const off95Cls = r.off95 <= 10 ? 'cov-ok' : (r.off95 >= 20 ? 'cov-bad' : '');
+      const off80Cls = r.off80 <= 18 ? 'cov-ok' : (r.off80 >= 40 ? 'cov-bad' : '');
+      return `<tr class="${r.wrapper === 'ACI_CQR' ? 'row-mcs' : ''}">
+        <td>${rankBadge(idx)}</td>
+        <td><span class="method-cell"><strong>${r.model}</strong><span class="fam-tag ${r.oodNote ? 'fam-cspv' : 'fam-sf'}">${r.oodNote || r.org}</span></span></td>
+        <td>${wrapperTag(r.wrapper)}</td>
+        <td class="mono"><div class="score-cell"><strong>${r.rel_wis.toFixed(4)}</strong>${sparkBar(r.rel_wis, 0.95, barCol)}</div></td>
+        <td class="mono">${r.mase.toFixed(4)}</td>
+        <td class="mono ${Math.abs(r.cov95 - 0.95) <= 0.015 ? 'cov-ok' : (Math.abs(r.cov95 - 0.95) >= 0.03 ? 'cov-bad' : '')}">${(r.cov95 * 100).toFixed(1)}%</td>
+        <td class="mono ${off95Cls}"><strong>${r.off95.toFixed(1)}%</strong></td>
+        <td class="mono">${(r.cov80 * 100).toFixed(1)}%</td>
+        <td class="mono ${off80Cls}"><strong>${r.off80.toFixed(1)}%</strong></td>
+      </tr>`;
+    }).join('');
+  } else {
+    const wList = state.fmView === 'all_wrappers'
+      ? ['Raw', 'SplitCP', 'CQR', 'ScaledCQR', 'NexCQR', 'ACI_CQR']
+      : (state.fmView === 'raw_only' ? ['Raw'] : (state.fmView === 'aci_only' ? ['ACI_CQR'] : ['Raw', 'ScaledCQR', 'ACI_CQR']));
+
+    for (const m of fmOrder) {
+      const mObj = spObj.fm_models[m];
+      if (!mObj) continue;
+      for (const w of wList) {
+        const d = mObj.wrappers[w];
+        if (!d) continue;
+        const mcsKey = `${m}__${w}`;
+        rows.push({
+          model: meta[m]?.label || m,
+          org: meta[m]?.org || '',
+          oodNote: m === 'ctsfm_base_v3_ood' ? '100% OOD' : '',
+          wrapper: w,
+          rel_wis_7p: d.rel_wis_7p,
+          ci95: d.rel_wis_ci95,
+          mase_7p: d.mase_7p,
+          cov95: d.cov95,
+          off95: d.pct_off5pp_95,
+          off80: d.pct_off5pp_80,
+          shift95: d.shift_cov95,
+          mcs_p: mcsMap[mcsKey] !== undefined ? mcsMap[mcsKey] : null,
+          isUcfb: false,
+        });
+      }
+    }
+    for (const b of ucfbLeaders) {
+      const d = spObj.ucfb_baselines?.[b];
+      if (!d) continue;
+      rows.push({
+        model: b,
+        org: 'Training-Free',
+        oodNote: 'Zero GPU',
+        wrapper: 'UCFB v1',
+        rel_wis_7p: d.rel_wis_7p,
+        ci95: null,
+        mase_7p: d.mase_7p,
+        cov95: d.cov95,
+        off95: d.pct_off5pp_95,
+        off80: null,
+        shift95: null,
+        mcs_p: mcsMap[b] !== undefined ? mcsMap[b] : null,
+        isUcfb: true,
+      });
+    }
+    const baseSorted = [...rows].sort((a, b) => a.rel_wis_7p - b.rel_wis_7p).map((r, i) => ({ ...r, _origRank: i }));
+    const k = state.sortKey;
+    if (k) {
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      baseSorted.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
+    }
+
+    callout.innerHTML = `<strong>FM-ConformalBench v1.0 · Does Conformal Prediction Make Foundation Models Better? · split = <code>${spKey}</code> (${spObj.n_units} UCFB datasets, 7 equal-weight pillars, exact 11-alpha WIS vs <code>SplitConformal</code>):</strong> Strictly causal <code>+ACI-CQR</code> slashes per-dataset 95% miscalibration by <strong>69%–88%</strong> across all 6 frontier TSFMs (<code>TimesFM-3.0</code> 27.7% → <strong>3.3%</strong>; <code>Chronos-3-Base</code> 59.8% → <strong>9.5%</strong> &amp; <strong>−23.3% IS95</strong> under CQR), while training-free <code>CEP_C9</code> leads overall MASE (<strong>0.4055</strong>) inside the same 95% MCS. <em>Causality note:</em> <code>Chronos-3-Base</code> is run strictly with <code>cross_learning=False</code> (eliminating v3.0.0's default cross-batch leakage). <a href="paper/FM_ConformalBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read FM-ConformalBench v1.0 Paper (PDF) ↗</a>`;
+
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Model</th><th>Wrapper</th>
+      ${thSort('rel WIS (7P)', 'rel_wis_7p')}
+      <th>95% Boot CI</th>
+      ${thSort('MASE', 'mase_7p')}
+      ${thSort('Cov95', 'cov95')}
+      ${thSort('Off >5pp (95%)', 'off95')}
+      ${thSort('Off >5pp (80%)', 'off80')}
+      ${thSort('Shift Cov95', 'shift95')}
+      ${thSort('95% MCS', 'mcs_p')}
+    </tr>`;
+    tbody.innerHTML = baseSorted.map(r => {
+      const inMcs = r.mcs_p !== null && r.mcs_p >= 0.05;
+      const barCol = r.isUcfb ? 'linear-gradient(90deg,#06b6d4,#38bdf8)' : (r.wrapper === 'Raw' ? '#f87171' : 'linear-gradient(90deg,#10b981,#38bdf8)');
+      const off95Cls = r.off95 <= 10 ? 'cov-ok' : (r.off95 >= 20 ? 'cov-bad' : '');
+      const off80Cls = r.off80 !== null ? (r.off80 <= 18 ? 'cov-ok' : (r.off80 >= 40 ? 'cov-bad' : '')) : '';
+      const covCls = Math.abs(r.cov95 - 0.95) <= 0.015 ? 'cov-ok' : (Math.abs(r.cov95 - 0.95) >= 0.03 ? 'cov-bad' : '');
+      return `<tr class="${inMcs ? 'row-mcs' : ''}">
+        <td>${rankBadge(r._origRank)}</td>
+        <td><span class="method-cell"><strong>${r.model}</strong><span class="fam-tag ${r.isUcfb ? 'fam-cep' : (r.oodNote ? 'fam-cspv' : 'fam-sf')}">${r.oodNote || r.org}</span></span></td>
+        <td>${wrapperTag(r.wrapper)}</td>
+        <td class="mono"><div class="score-cell"><strong>${r.rel_wis_7p.toFixed(4)}</strong>${sparkBar(r.rel_wis_7p, 0.98, barCol)}</div></td>
+        <td class="mono muted">${r.ci95 ? fmtCI(r.ci95[0], r.ci95[1]) : '—'}</td>
+        <td class="mono">${r.mase_7p.toFixed(4)}</td>
+        <td class="mono ${covCls}">${(r.cov95 * 100).toFixed(1)}%</td>
+        <td class="mono ${off95Cls}"><strong>${r.off95.toFixed(1)}%</strong></td>
+        <td class="mono ${off80Cls}">${r.off80 !== null ? '<strong>' + r.off80.toFixed(1) + '%</strong>' : '—'}</td>
+        <td class="mono">${r.shift95 !== null ? (r.shift95 * 100).toFixed(1) + '%' : '—'}</td>
+        <td>${r.mcs_p !== null ? mcsBadge(r.mcs_p, r.mcs_p >= 0.999) : '<span class="muted small">—</span>'}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  thead.querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.sortKey === k) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = k;
+        state.sortDir = (k === 'mcs_p' || k === 'shift95' || k === 'cov95') ? 'desc' : 'asc';
+      }
+      renderLeaderboard();
+    });
+  });
+}
+
 function renderLeaderboard() {
+  const fmBar = document.getElementById('fm-toolbar');
   const intBar = document.getElementById('intermittent-toolbar');
   const amBar = document.getElementById('automl-toolbar');
   const prBar = document.getElementById('prophet-toolbar');
   const tbBar = document.getElementById('tabular-toolbar');
   const stdBar = document.getElementById('std-filter-toolbar');
+  const isFm = state.track === 'track_f';
   const isInt = state.track === 'track_i';
   const isAm = state.track === 'track_m';
   const isPr = state.track === 'track_p';
   const isTb = state.track === 'track_t';
+  if (fmBar) fmBar.style.display = isFm ? 'flex' : 'none';
   if (intBar) intBar.style.display = isInt ? 'flex' : 'none';
   if (amBar) amBar.style.display = isAm ? 'flex' : 'none';
   if (prBar) prBar.style.display = isPr ? 'flex' : 'none';
   if (tbBar) tbBar.style.display = isTb ? 'flex' : 'none';
-  if (stdBar) stdBar.style.display = (!isInt && !isAm && !isPr && !isTb) ? 'flex' : 'none';
+  if (stdBar) stdBar.style.display = (!isFm && !isInt && !isAm && !isPr && !isTb) ? 'flex' : 'none';
+  if (isFm) {
+    renderFMLeaderboard();
+    return;
+  }
   if (isInt) {
     renderIntermittentLeaderboard();
     return;
@@ -1140,6 +1342,190 @@ function renderParetoB() {
   });
 }
 
+function renderFMDumbbell() {
+  const el = document.getElementById('fm-dumbbell-chart');
+  if (!el || !FM_DATA || !window.Plotly) return;
+  const fms = FM_DATA.splits.all.fm_models;
+  const meta = FM_DATA.model_meta || {};
+  const order = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v3_ood', 'chronos_bolt_base'].filter(m => fms[m]);
+  const labels = order.map(m => `${meta[m]?.label || m} (${meta[m]?.org || ''})`);
+
+  const metric = state.fmChartMetric || 'off95';
+  const isShift = metric === 'shift95';
+  const getVal = (m, w) => {
+    const obj = fms[m].wrappers[w];
+    if (metric === 'off95') return obj.pct_off5pp_95;
+    if (metric === 'off80') return obj.pct_off5pp_80;
+    return obj.shift_cov95 * 100;
+  };
+
+  const rawV = order.map(m => getVal(m, 'Raw'));
+  const scV = order.map(m => getVal(m, 'ScaledCQR'));
+  const aciV = order.map(m => getVal(m, 'ACI_CQR'));
+
+  const traces = [];
+  order.forEach((m, i) => {
+    traces.push({
+      x: [rawV[i], aciV[i]],
+      y: [labels[i], labels[i]],
+      mode: 'lines',
+      line: { color: 'rgba(148, 163, 184, 0.45)', width: 5 },
+      hoverinfo: 'skip',
+      showlegend: false,
+    });
+  });
+
+  traces.push({
+    name: 'Raw Native FM',
+    x: rawV,
+    y: labels,
+    mode: 'markers+text',
+    text: rawV.map(v => `${v.toFixed(1)}%`),
+    textposition: isShift ? 'middle left' : 'middle right',
+    textfont: { family: 'JetBrains Mono, monospace', size: 11.5, color: '#fda4af' },
+    marker: { color: '#ef4444', size: 14, symbol: 'circle', line: { color: '#0b1224', width: 1.5 } },
+    hovertemplate: '<b>%{y}</b><br>Raw Native FM: <b>%{x:.1f}%</b><extra></extra>',
+  });
+
+  traces.push({
+    name: '+ Scaled CQR (CQR-r)',
+    x: scV,
+    y: labels,
+    mode: 'markers',
+    marker: { color: '#38bdf8', size: 13, symbol: 'diamond', line: { color: '#0b1224', width: 1.5 } },
+    hovertemplate: '<b>%{y}</b><br>+Scaled CQR: <b>%{x:.1f}%</b><extra></extra>',
+  });
+
+  traces.push({
+    name: '+ Online ACI-CQR',
+    x: aciV,
+    y: labels,
+    mode: 'markers+text',
+    text: aciV.map((v, i) => {
+      if (isShift) {
+        const diff = v - rawV[i];
+        return `${v.toFixed(1)}% (${diff >= 0 ? '+' : ''}${diff.toFixed(1)} pp)`;
+      }
+      const red = ((rawV[i] - v) / Math.max(rawV[i], 1e-6)) * 100;
+      return `${v.toFixed(1)}% (−${red.toFixed(0)}%)`;
+    }),
+    textposition: isShift ? 'middle right' : 'top center',
+    textfont: { family: 'JetBrains Mono, monospace', size: 11.5, color: '#34d399' },
+    marker: { color: '#10b981', size: 14, symbol: 'square', line: { color: '#0b1224', width: 1.5 } },
+    hovertemplate: '<b>%{y}</b><br>+Online ACI-CQR: <b>%{x:.1f}%</b><extra></extra>',
+  });
+
+  const xTitle = metric === 'off95'
+    ? '% of 336 Datasets Miscalibrated (> 5 pp Off Nominal 95% Coverage · Lower Is Better)'
+    : (metric === 'off80'
+      ? '% of 336 Datasets Miscalibrated (> 5 pp Off Nominal 80% Coverage · Lower Is Better)'
+      : '95% Empirical Coverage Under Abrupt Level Shifts (% · Closer to 95% Target Is Better)');
+
+  const layout = {
+    paper_bgcolor: '#0b1224',
+    plot_bgcolor: '#0d1425',
+    font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
+    margin: { l: 210, r: 75, t: 54, b: 64 },
+    hovermode: 'closest',
+    hoverlabel: { bgcolor: '#0f172a', bordercolor: '#38bdf8', font: { family: 'JetBrains Mono, monospace', size: 12, color: '#f8fafc' } },
+    legend: { orientation: 'h', yanchor: 'bottom', y: 1.03, xanchor: 'left', x: 0, bgcolor: '#0b1224', font: { size: 12, color: '#e2e8f0' } },
+    xaxis: {
+      range: isShift ? [55, 98] : [0, Math.max(...rawV) + 14],
+      title: { text: xTitle, standoff: 10, font: { color: '#cbd5e1' } },
+      gridcolor: 'rgba(148, 163, 184, 0.14)',
+      linecolor: 'rgba(148, 163, 184, 0.24)',
+      mirror: true,
+      zeroline: false,
+      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
+    },
+    yaxis: {
+      autorange: 'reversed',
+      gridcolor: 'rgba(148, 163, 184, 0.08)',
+      linecolor: 'rgba(148, 163, 184, 0.24)',
+      mirror: true,
+      tickfont: { size: 12, color: '#f8fafc' },
+    },
+    shapes: isShift ? [{
+      type: 'line', xref: 'x', yref: 'paper', x0: 95, x1: 95, y0: 0, y1: 1,
+      line: { color: '#34d399', width: 1.8, dash: 'dash' },
+    }] : [],
+  };
+
+  Plotly.newPlot(el, traces, layout, {
+    ...PLOTLY_CONFIG,
+    toImageButtonOptions: { format: 'png', width: 1360, height: 680, scale: 2, filename: `fm_conformal_bench_v1_${metric}` },
+  });
+}
+
+function renderFMPillarHeatmap() {
+  const el = document.getElementById('fm-pillar-heatmap');
+  if (!el || !FM_DATA || !window.Plotly) return;
+  const fms = FM_DATA.splits.all.fm_models;
+  const meta = FM_DATA.model_meta || {};
+  const order = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v3_ood', 'chronos_bolt_base'].filter(m => fms[m]);
+  const pillars = Object.keys(PILLAR_LABELS);
+  const xLabels = pillars.map(p => PILLAR_LABELS[p].replace(' & ', '/'));
+  const yLabels = order.map(m => `${meta[m]?.label || m} (+ScaledCQR)`);
+
+  const z = [];
+  const text = [];
+  const customdata = [];
+  for (const m of order) {
+    const zRow = [];
+    const tRow = [];
+    const cRow = [];
+    for (const p of pillars) {
+      const cell = fms[m].by_pillar[p]?.ScaledCQR;
+      const v = cell ? cell.rel_wis_gm : null;
+      zRow.push(v);
+      tRow.push(v !== null ? v.toFixed(3) : '—');
+      cRow.push(cell ? `n=${cell.n} · MASE=${cell.mase_gm.toFixed(3)} · Cov95=${(cell.cov95 * 100).toFixed(1)}%` : '');
+    }
+    z.push(zRow);
+    text.push(tRow);
+    customdata.push(cRow);
+  }
+
+  const trace = {
+    type: 'heatmap',
+    z,
+    x: xLabels,
+    y: yLabels,
+    text,
+    customdata,
+    texttemplate: '<b>%{text}</b>',
+    textfont: { family: 'JetBrains Mono, monospace', size: 12, color: '#f8fafc' },
+    colorscale: [
+      [0.0, '#059669'],
+      [0.35, '#0891b2'],
+      [0.65, '#334155'],
+      [0.85, '#b45309'],
+      [1.0, '#dc2626'],
+    ],
+    zmin: 0.35,
+    zmax: 1.00,
+    colorbar: {
+      title: { text: 'rel WIS', font: { color: '#cbd5e1', size: 11 } },
+      tickfont: { family: 'JetBrains Mono, monospace', color: '#cbd5e1', size: 11 },
+    },
+    hovertemplate: '<b>%{y}</b><br>%{x}<br>rel WIS: <b>%{z:.4f}</b><br>%{customdata}<extra></extra>',
+  };
+
+  const layout = {
+    paper_bgcolor: '#0b1224',
+    plot_bgcolor: '#0d1425',
+    font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
+    margin: { l: 220, r: 30, t: 24, b: 95 },
+    xaxis: { tickangle: -20, tickfont: { size: 11.5, color: '#e2e8f0' } },
+    yaxis: { autorange: 'reversed', tickfont: { size: 12, color: '#f8fafc' } },
+  };
+
+  Plotly.newPlot(el, [trace], layout, {
+    ...PLOTLY_CONFIG,
+    toImageButtonOptions: { format: 'png', width: 1360, height: 640, scale: 2, filename: 'fm_conformal_bench_v1_7pillar_heatmap' },
+  });
+}
+
 const SHARE_ICONS = {
   png: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
@@ -1177,7 +1563,31 @@ function getSharePayload(key) {
       text: 'Probabilistic Forecasting with Conformal Prediction in Python by Valery Manokhin — the companion book covering split/inductive conformal forecasting, Conformal ETS & ARIMA, EnbPI, ACI, CQR, and Conformal Seasonal Pools.',
     };
   }
+  if (key === 'fm_dumbbell') {
+    return {
+      label: 'Export & Share Chart',
+      url: 'https://conformalbenchmark.org/?track=fm#fm-conformal-charts',
+      title: 'FM-ConformalBench v1.0: Conformal Prediction Slashes Foundation Model Miscalibration by 69%–88% Across 336 Datasets',
+      text: 'Do Time-Series Foundation Models need conformal prediction? Across 336 UCFB datasets & 6 frontier TSFMs (TimesFM-3.0, Chronos-3, TiRex, Chronos-2, Chronos-Bolt, CTSFM-v3), raw 95% miscalibration hits 17.3%–59.8%. Strictly causal ACI-CQR slashes it by 69%–88% across every architecture.',
+    };
+  }
+  if (key === 'fm_heatmap') {
+    return {
+      label: 'Export & Share Chart',
+      url: 'https://conformalbenchmark.org/?track=fm#fm-pillar-section',
+      title: 'FM-ConformalBench v1.0: 7-Pillar Relative WIS Across 6 Frontier Time-Series Foundation Models (N = 336)',
+      text: '7-Pillar Relative WIS across 336 UCFB datasets for TimesFM-3.0, Chronos-3-Base (causal), TiRex-35M, Chronos-2, CTSFM-Base v3 (100% OOD), and Chronos-Bolt-Base — live interactive diagnostics on ConformalBenchmark.org.',
+    };
+  }
   if (key === 'leaderboard') {
+    if (state.track === 'track_f') {
+      return {
+        label: 'Share Foundation Model Results',
+        url: 'https://conformalbenchmark.org/?track=fm#leaderboards',
+        title: 'FM-ConformalBench v1.0 (336 UCFB Datasets): Conformal Prediction Slashes TSFM Miscalibration by 69%–88%',
+        text: 'FM-ConformalBench v1.0 across all 336 UCFB datasets: Raw TSFMs fail 95% calibration on 17.3%–59.8% of datasets; strictly causal ACI-CQR cuts miscalibration by 69%–88%, CQR cuts Chronos-3 IS95 by -23.3%, and training-free CEP_C9 leads overall MASE (0.4055).',
+      };
+    }
     if (state.track === 'track_i') {
       return {
         label: 'Share Intermittent Results',
@@ -1275,14 +1685,18 @@ function renderShareBars() {
 }
 
 async function init() {
-  const [resp, intResp, amResp, prResp, tbResp] = await Promise.all([
+  const [resp, fmResp, intResp, amResp, prResp, tbResp] = await Promise.all([
     fetch('data/ucfb_v1_data.json'),
+    fetch('data/fm_conformal_v1_data.json').catch(() => null),
     fetch('data/intermittent_v1_data.json').catch(() => null),
     fetch('data/automl_v1_data.json').catch(() => null),
     fetch('data/prophet_v1_data.json').catch(() => null),
     fetch('data/tabular_v1_data.json').catch(() => null),
   ]);
   DATA = await resp.json();
+  if (fmResp && fmResp.ok) {
+    FM_DATA = await fmResp.json();
+  }
   if (intResp && intResp.ok) {
     INT_DATA = await intResp.json();
   }
@@ -1296,10 +1710,12 @@ async function init() {
     TABULAR_DATA = await tbResp.json();
   }
 
-  // Honor URL query parameters (?track=intermittent|automl|prophet|tabular|track_i|track_m|track_p|track_t|track_b)
+  // Honor URL query parameters (?track=fm|foundation|intermittent|automl|prophet|tabular|track_f|track_i|track_m|track_p|track_t|track_b)
   const params = new URLSearchParams(window.location.search);
   const qTrack = (params.get('track') || '').toLowerCase();
-  if (qTrack === 'intermittent' || qTrack === 'track_i' || qTrack === 'c') {
+  if (qTrack === 'fm' || qTrack === 'foundation' || qTrack === 'fm_conformal' || qTrack === 'track_f') {
+    state.track = 'track_f';
+  } else if (qTrack === 'intermittent' || qTrack === 'track_i' || qTrack === 'c') {
     state.track = 'track_i';
   } else if (qTrack === 'automl' || qTrack === 'autogluon' || qTrack === 'track_m' || qTrack === 'd') {
     state.track = 'track_m';
@@ -1329,6 +1745,32 @@ async function init() {
       renderLeaderboard();
       renderShareBars();
       if (typeof window.ucfbTrack === 'function') window.ucfbTrack('leaderboard_track', state.track);
+    });
+  });
+  document.querySelectorAll('[data-fm-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-fm-view]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.fmView = btn.dataset.fmView;
+      state.sortKey = null;
+      renderLeaderboard();
+    });
+  });
+  document.querySelectorAll('[data-fm-ood]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-fm-ood]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.fmOod = btn.dataset.fmOod;
+      state.sortKey = null;
+      renderLeaderboard();
+    });
+  });
+  document.querySelectorAll('[data-fm-chart]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-fm-chart]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.fmChartMetric = btn.dataset.fmChart;
+      renderFMDumbbell();
     });
   });
   document.querySelectorAll('[data-int-sub]').forEach(btn => {
@@ -1432,6 +1874,17 @@ async function init() {
   note    = {ConformalBenchmark.org (UCFB v1.3: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods)}
 }`
     },
+    fm: {
+      href: '/paper/FM_ConformalBench_v1.bib',
+      filename: 'FM_ConformalBench_v1.bib',
+      code: `@article{manokhin2026fmconformalbench,
+  author  = {Manokhin, Valery},
+  title   = {Calibrated on Average, Broken on Tails: Does Conformal Prediction Make Time-Series Foundation Models Better?},
+  year    = {2026},
+  url     = {https://conformalbenchmark.org/paper/FM_ConformalBench_v1_Preprint.pdf},
+  note    = {ConformalBenchmark.org (FM-ConformalBench v1.0: 336 active UCFB datasets across 7 pillars / 6 frontier TSFMs x 5 strictly causal conformal wrappers + 232-dataset / 6,396-window Stage 1 audit)}
+}`
+    },
     intermittent: {
       href: '/paper/IntermittentBench_v1.bib',
       filename: 'IntermittentBench_v1.bib',
@@ -1520,7 +1973,7 @@ async function init() {
 }`
     }
   };
-  let activeCiteTab = state.track === 'track_i' ? 'intermittent' : (state.track === 'track_m' ? 'automl' : (state.track === 'track_p' ? 'prophet' : (state.track === 'track_t' ? 'tabular' : 'ucfb')));
+  let activeCiteTab = state.track === 'track_f' ? 'fm' : (state.track === 'track_i' ? 'intermittent' : (state.track === 'track_m' ? 'automl' : (state.track === 'track_p' ? 'prophet' : (state.track === 'track_t' ? 'tabular' : 'ucfb'))));
   const setHeroCiteTab = (tab) => {
     if (!HERO_BIB_ENTRIES[tab]) return;
     activeCiteTab = tab;
@@ -1543,7 +1996,8 @@ async function init() {
   });
   document.querySelectorAll('[data-track]').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (btn.dataset.track === 'track_i') setHeroCiteTab('intermittent');
+      if (btn.dataset.track === 'track_f') setHeroCiteTab('fm');
+      else if (btn.dataset.track === 'track_i') setHeroCiteTab('intermittent');
       else if (btn.dataset.track === 'track_m') setHeroCiteTab('automl');
       else if (btn.dataset.track === 'track_p') setHeroCiteTab('prophet');
       else if (btn.dataset.track === 'track_t') setHeroCiteTab('tabular');
@@ -1566,6 +2020,8 @@ async function init() {
   renderPillars();
   renderParetoA();
   renderParetoB();
+  renderFMDumbbell();
+  renderFMPillarHeatmap();
   renderShareBars();
 }
 
