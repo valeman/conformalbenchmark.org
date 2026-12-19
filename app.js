@@ -1566,7 +1566,17 @@ function renderFMDumbbell() {
   const fms = FM_DATA.splits.all.fm_models;
   const meta = FM_DATA.model_meta || {};
   const order = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'].filter(m => fms[m]);
-  const labels = order.map(m => `${meta[m]?.label || m} (${meta[m]?.org || ''})`);
+  const shortOrg = {
+    timesfm_3_0: 'TimesFM-3.0 (Google)',
+    chronos_3_base: 'Chronos-3-Base (Amazon)',
+    t0_gamma: 't0-gamma 256M (Forecasting Co.)',
+    tirex_35m: 'TiRex-35M (NX-AI)',
+    chronos_2: 'Chronos-2 (Amazon)',
+    ctsfm_large_v6_ood: 'CTSFM-Large v6 (185M · OOD)',
+    ctsfm_base_v5_ood: 'CTSFM-Base v5 (83M · OOD)',
+    chronos_bolt_base: 'Chronos-Bolt (Amazon)',
+  };
+  const labels = order.map(m => shortOrg[m] || `${meta[m]?.label || m}`);
 
   const metric = state.fmChartMetric || 'off95';
   const isShift = metric === 'shift95';
@@ -1598,7 +1608,7 @@ function renderFMDumbbell() {
     x: rawV,
     y: labels,
     mode: 'markers+text',
-    text: rawV.map(v => `${v.toFixed(1)}%`),
+    text: rawV.map(v => ` ${v.toFixed(1)}%`),
     textposition: isShift ? 'middle left' : 'middle right',
     textfont: { family: 'JetBrains Mono, monospace', size: 11.5, color: '#fda4af' },
     marker: { color: '#ef4444', size: 14, symbol: 'circle', line: { color: '#0b1224', width: 1.5 } },
@@ -1622,12 +1632,12 @@ function renderFMDumbbell() {
     text: aciV.map((v, i) => {
       if (isShift) {
         const diff = v - rawV[i];
-        return `${v.toFixed(1)}% (${diff >= 0 ? '+' : ''}${diff.toFixed(1)} pp)`;
+        return ` ${v.toFixed(1)}% (${diff >= 0 ? '+' : ''}${diff.toFixed(1)} pp)`;
       }
       const red = ((rawV[i] - v) / Math.max(rawV[i], 1e-6)) * 100;
-      return `${v.toFixed(1)}% (−${red.toFixed(0)}%)`;
+      return ` ${v.toFixed(1)}% (−${red.toFixed(0)}%)`;
     }),
-    textposition: isShift ? 'middle right' : 'top center',
+    textposition: isShift ? 'middle right' : 'top right',
     textfont: { family: 'JetBrains Mono, monospace', size: 11.5, color: '#34d399' },
     marker: { color: '#10b981', size: 14, symbol: 'square', line: { color: '#0b1224', width: 1.5 } },
     hovertemplate: '<b>%{y}</b><br>+Online ACI-CQR: <b>%{x:.1f}%</b><extra></extra>',
@@ -1643,12 +1653,12 @@ function renderFMDumbbell() {
     paper_bgcolor: '#0b1224',
     plot_bgcolor: '#0d1425',
     font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
-    margin: { l: 210, r: 75, t: 54, b: 64 },
+    margin: { l: 245, r: 90, t: 62, b: 64 },
     hovermode: 'closest',
     hoverlabel: { bgcolor: '#0f172a', bordercolor: '#38bdf8', font: { family: 'JetBrains Mono, monospace', size: 12, color: '#f8fafc' } },
     legend: { orientation: 'h', yanchor: 'bottom', y: 1.03, xanchor: 'left', x: 0, bgcolor: '#0b1224', font: { size: 12, color: '#e2e8f0' } },
     xaxis: {
-      range: isShift ? [55, 98] : [0, Math.max(...rawV) + 14],
+      range: isShift ? [55, 102] : [-1.5, Math.max(...rawV) + 15],
       title: { text: xTitle, standoff: 10, font: { color: '#cbd5e1' } },
       gridcolor: 'rgba(148, 163, 184, 0.14)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
@@ -1657,11 +1667,11 @@ function renderFMDumbbell() {
       tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
     },
     yaxis: {
-      autorange: 'reversed',
+      range: [order.length - 0.35, -0.78],
       gridcolor: 'rgba(148, 163, 184, 0.08)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
       mirror: true,
-      tickfont: { size: 12, color: '#f8fafc' },
+      tickfont: { size: 11.5, color: '#f8fafc' },
     },
     shapes: isShift ? [{
       type: 'line', xref: 'x', yref: 'paper', x0: 95, x1: 95, y0: 0, y1: 1,
@@ -1683,7 +1693,7 @@ function renderFMPillarHeatmap() {
   const order = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'].filter(m => fms[m]);
   const pillars = Object.keys(PILLAR_LABELS);
   const xLabels = pillars.map(p => PILLAR_LABELS[p].replace(' & ', '/'));
-  const yLabels = order.map(m => `${meta[m]?.label || m} (+ScaledCQR)`);
+  const yLabels = order.map(m => `${meta[m]?.label || m}`);
 
   const z = [];
   const text = [];
@@ -1711,8 +1721,10 @@ function renderFMPillarHeatmap() {
     y: yLabels,
     text,
     customdata,
+    xgap: 2,
+    ygap: 2,
     texttemplate: '<b>%{text}</b>',
-    textfont: { family: 'JetBrains Mono, monospace', size: 12, color: '#f8fafc' },
+    textfont: { family: 'JetBrains Mono, monospace', size: 11.5, color: '#f8fafc' },
     colorscale: [
       [0.0, '#059669'],
       [0.35, '#0891b2'],
@@ -1723,19 +1735,21 @@ function renderFMPillarHeatmap() {
     zmin: 0.35,
     zmax: 1.00,
     colorbar: {
+      x: 1.03,
+      thickness: 16,
       title: { text: 'rel WIS', font: { color: '#cbd5e1', size: 11 } },
       tickfont: { family: 'JetBrains Mono, monospace', color: '#cbd5e1', size: 11 },
     },
-    hovertemplate: '<b>%{y}</b><br>%{x}<br>rel WIS: <b>%{z:.4f}</b><br>%{customdata}<extra></extra>',
+    hovertemplate: '<b>%{y} (+ScaledCQR)</b><br>%{x}<br>rel WIS: <b>%{z:.4f}</b><br>%{customdata}<extra></extra>',
   };
 
   const layout = {
     paper_bgcolor: '#0b1224',
     plot_bgcolor: '#0d1425',
     font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
-    margin: { l: 220, r: 30, t: 24, b: 95 },
-    xaxis: { tickangle: -20, tickfont: { size: 11.5, color: '#e2e8f0' } },
-    yaxis: { autorange: 'reversed', tickfont: { size: 12, color: '#f8fafc' } },
+    margin: { l: 195, r: 85, t: 28, b: 100 },
+    xaxis: { tickangle: -20, tickfont: { size: 11.5, color: '#e2e8f0' }, automargin: true },
+    yaxis: { autorange: 'reversed', tickfont: { size: 11.5, color: '#f8fafc' }, automargin: true },
   };
 
   Plotly.newPlot(el, [trace], layout, {
