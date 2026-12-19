@@ -74,9 +74,16 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: #c7dcff; }
   border: 1px solid rgba(56, 189, 248, 0.38);
   background: rgba(56, 189, 248, 0.10); color: #e0f2fe; font-weight: 600;
 }
-@media (max-width: 1220px) {
+@media (max-width: 1380px) {
+  .topbar-inner { padding: 10px 14px; gap: 10px; }
+  .brand-sub { display: none; }
+  .nav { gap: 9px; }
+  .nav a, .nav button.nav-submit { font-size: 0.77rem; }
+  .nav a.nav-author, .nav a.nav-cta, .nav button.nav-submit { padding: 4px 8px; }
+}
+@media (max-width: 1120px) {
   .topbar-inner { flex-wrap: wrap; }
-  .nav { flex-wrap: wrap; gap: 10px 14px; }
+  .nav { flex-wrap: wrap; gap: 8px 12px; }
 }
 .nav a.nav-cta:hover { background: rgba(56, 189, 248, 0.20); color: #fff; }
 
