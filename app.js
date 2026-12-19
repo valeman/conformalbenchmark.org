@@ -1,5 +1,6 @@
 let DATA = null;
 let FM_DATA = null;
+let CALIB_DATA = null;
 let INT_DATA = null;
 let AUTOML_DATA = null;
 let PROPHET_DATA = null;
@@ -12,6 +13,7 @@ let state = {
   fmView: 'raw_aci',
   fmOod: 'all',
   fmChartMetric: 'off95',
+  calibPil: 'p1',
   intSub: 'prob',
   intSbc: 'all',
   intFam: 'all',
@@ -536,7 +538,7 @@ function renderFMLeaderboard() {
   const spObj = FM_DATA.splits[spKey] || FM_DATA.splits.all;
   const meta = FM_DATA.model_meta || {};
   const mcsMap = spObj.mcs_95_rel_wis || {};
-  const fmOrder = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v3_ood', 'chronos_bolt_base'];
+  const fmOrder = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v4_ood', 'ctsfm_base_v3_ood', 'chronos_bolt_base'];
   const ucfbLeaders = ['CEP_C9_bc789e4', 'ConformalAutoForecast', 'CSP_Ultra', 'ConformalAutoARIMA', 'Laplace_skaters'];
 
   const wrapperTag = (w) => {
@@ -554,7 +556,60 @@ function renderFMLeaderboard() {
   };
 
   const rows = [];
-  if (state.fmOod !== 'all') {
+  if (state.fmOod === 'postcutoff_v2' && FM_DATA.postcutoff_v2) {
+    const pcModels = FM_DATA.postcutoff_v2.models || {};
+    const wList = state.fmView === 'raw_only' ? ['Raw'] : (state.fmView === 'aci_only' ? ['ACI_CQR'] : ['Raw', 'ScaledCQR', 'ACI_CQR']);
+    for (const m of ['tirex_35m', 'chronos_2', 'ctsfm_base_v4_ood', 'chronos_bolt_base']) {
+      const mObj = pcModels[m];
+      if (!mObj) continue;
+      for (const w of wList) {
+        const d = mObj.wrappers[w];
+        if (!d) continue;
+        rows.push({
+          model: meta[m]?.label || m,
+          org: meta[m]?.org || '',
+          oodNote: m.startsWith('ctsfm_') ? '100% OOD' : '',
+          wrapper: w,
+          rel_wis: d.rel_wis_pil_gm,
+          mase: mObj.mase_pil_gm,
+          cov95: d.cov95,
+          off95: d.pct_off5pp_95,
+          cov80: d.cov80,
+          off80: d.pct_off5pp_80,
+          isConformal: w !== 'Raw',
+        });
+      }
+    }
+    const k = state.sortKey || 'rel_wis';
+    const dir = state.sortKey ? (state.sortDir === 'asc' ? 1 : -1) : 1;
+    rows.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
+    callout.innerHTML = `<strong>FM-ConformalBench v2 · Fresh Post-Cutoff Expansion (185 Brand-New Deduplicated Datasets · 521 Total Corpus):</strong> Confirms universal conformal calibration gains on 185 freshly ingested post-cutoff series across 6 pillars (zero overlap with UCFB 336). Strictly causal <code>+ACI-CQR</code> slashes 95% miscalibration by <strong>74%–86%</strong> across every evaluated architecture, while our 42.3M zero-leak <code>CTSFM-Base v4</code> beats <code>Chronos-2</code> on MASE (<strong>0.8008</strong> vs 0.8146) and crushes 205M <code>Chronos-Bolt</code> (0.9855).`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Foundation Model</th><th>Wrapper</th>
+      ${thSort('rel WIS (6P)', 'rel_wis')}
+      ${thSort('MASE', 'mase')}
+      ${thSort('Cov95', 'cov95')}
+      ${thSort('Off >5pp (95%)', 'off95')}
+      ${thSort('Cov80', 'cov80')}
+      ${thSort('Off >5pp (80%)', 'off80')}
+    </tr>`;
+    tbody.innerHTML = rows.map((r, idx) => {
+      const barCol = r.isConformal ? 'linear-gradient(90deg,#10b981,#38bdf8)' : '#f87171';
+      const off95Cls = r.off95 <= 10 ? 'cov-ok' : (r.off95 >= 20 ? 'cov-bad' : '');
+      const off80Cls = r.off80 <= 22 ? 'cov-ok' : (r.off80 >= 40 ? 'cov-bad' : '');
+      return `<tr class="${r.wrapper === 'ACI_CQR' ? 'row-mcs' : ''}">
+        <td>${rankBadge(idx)}</td>
+        <td><span class="method-cell"><strong>${r.model}</strong><span class="fam-tag ${r.oodNote ? 'fam-cspv' : 'fam-sf'}">${r.oodNote || r.org}</span></span></td>
+        <td>${wrapperTag(r.wrapper)}</td>
+        <td class="mono"><div class="score-cell"><strong>${r.rel_wis.toFixed(4)}</strong>${sparkBar(r.rel_wis, 0.95, barCol)}</div></td>
+        <td class="mono">${r.mase.toFixed(4)}</td>
+        <td class="mono ${Math.abs(r.cov95 - 0.95) <= 0.015 ? 'cov-ok' : (Math.abs(r.cov95 - 0.95) >= 0.03 ? 'cov-bad' : '')}">${(r.cov95 * 100).toFixed(1)}%</td>
+        <td class="mono ${off95Cls}"><strong>${r.off95.toFixed(1)}%</strong></td>
+        <td class="mono">${(r.cov80 * 100).toFixed(1)}%</td>
+        <td class="mono ${off80Cls}"><strong>${r.off80.toFixed(1)}%</strong></td>
+      </tr>`;
+    }).join('');
+  } else if (state.fmOod !== 'all') {
     const oodKey = state.fmOod;
     const oodTitle = oodKey === 'strict_unseen_ood' ? 'Strictly Unseen OOD (P6 BOOM + P7 Finance)' : 'Public Archive (P1–P5)';
     const wList = state.fmView === 'raw_only' ? ['Raw'] : (state.fmView === 'aci_only' ? ['ACI_CQR'] : ['Raw', 'ScaledCQR', 'ACI_CQR']);
@@ -569,7 +624,7 @@ function renderFMLeaderboard() {
         rows.push({
           model: meta[m]?.label || m,
           org: meta[m]?.org || '',
-          oodNote: m === 'ctsfm_base_v3_ood' ? '100% OOD' : '',
+          oodNote: m.startsWith('ctsfm_') ? '100% OOD' : '',
           wrapper: w,
           rel_wis: d.rel_wis_gm,
           mase: d.mase_gm,
@@ -625,7 +680,7 @@ function renderFMLeaderboard() {
         rows.push({
           model: meta[m]?.label || m,
           org: meta[m]?.org || '',
-          oodNote: m === 'ctsfm_base_v3_ood' ? '100% OOD' : '',
+          oodNote: m.startsWith('ctsfm_') ? '100% OOD' : '',
           wrapper: w,
           rel_wis_7p: d.rel_wis_7p,
           ci95: d.rel_wis_ci95,
@@ -714,26 +769,148 @@ function renderFMLeaderboard() {
   });
 }
 
+function renderCalibBenchLeaderboard() {
+  const thead = document.getElementById('lb-thead');
+  const tbody = document.getElementById('lb-tbody');
+  const callout = document.getElementById('track-callout');
+  if (!CALIB_DATA) {
+    callout.innerHTML = 'Loading Unified CalibBench v1.0 data…';
+    return;
+  }
+  const p = CALIB_DATA.pillars;
+  if (state.calibPil === 'p1') {
+    const p1 = p.pillar1_tabular_classification;
+    callout.innerHTML = `<strong>${p1.title}</strong> (<a href="${p1.source_url}" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">${p1.source} ↗</a>): ${p1.protocol}. <strong>Key finding:</strong> ${p1.headline} <em>Note:</em> ${p1.model_caveat}`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Post-Hoc Calibrator</th><th>Family</th>
+      <th>Expected Δ Log-Loss</th><th>Log-Loss Win %</th>
+      <th>Expected Δ Brier</th><th>Brier Win %</th>
+      <th>AUC-ROC Impact</th><th>Key Takeaway</th>
+    </tr>`;
+    tbody.innerHTML = p1.calibrators.map((c, idx) => {
+      const isConf = c.family === 'Conformal';
+      const llStr = c.delta_logloss_pct !== null ? `<span class="cov-ok"><strong>${c.delta_logloss_pct.toFixed(2)}%</strong></span>` : '<span class="cov-bad">Degrades</span>';
+      const wlStr = c.win_logloss_pct !== null ? `${c.win_logloss_pct.toFixed(1)}%` : '—';
+      const brStr = c.delta_brier_pct !== null ? `<span class="cov-ok"><strong>${c.delta_brier_pct.toFixed(2)}%</strong></span>` : '<span class="muted">See paper</span>';
+      const wbStr = c.win_brier_pct !== null ? `${c.win_brier_pct.toFixed(1)}%` : '—';
+      return `<tr class="${isConf ? 'row-mcs' : ''}">
+        <td>${rankBadge(idx)}</td>
+        <td><strong>${c.method}</strong></td>
+        <td><span class="fam-tag ${isConf ? 'fam-cep' : (c.family === 'Parametric' ? 'fam-cf' : 'fam-cp')}">${c.family}</span></td>
+        <td class="mono">${llStr}</td>
+        <td class="mono">${wlStr}</td>
+        <td class="mono">${brStr}</td>
+        <td class="mono">${wbStr}</td>
+        <td class="mono muted">${c.auc_note}</td>
+        <td class="small">${c.notes}</td>
+      </tr>`;
+    }).join('');
+  } else if (state.calibPil === 'p2') {
+    const p2 = p.pillar2_tabular_regression;
+    callout.innerHTML = `<strong>${p2.pillar} (${p2.n_datasets} Unique Real-World Datasets, 5-Fold CV):</strong> ${p2.protocol}. <strong>Headline finding:</strong> Raw Quantile GBDT fails 95% and 80% calibration on <strong>72.7%</strong> of datasets (88.3% / 70.8% coverage). Distribution-free <code>CQR</code> and <code>Scaled CQR</code> drive miscalibration to <strong>0.0%</strong> at both 95% and 80% while simultaneously cutting 95% Interval Score by <strong>−4.93%</strong> (<strong>11/11 dataset wins</strong>, Wilcoxon p = 9.77e-4).`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Method</th><th>Cov95</th><th>Off &gt;5pp (95%)</th>
+      <th>Cov90</th><th>Cov80</th><th>Off &gt;5pp (80%)</th>
+      <th>rel IS95 vs Raw</th><th>Δ IS95 %</th><th>Wins vs Raw</th><th>Wilcoxon p</th>
+    </tr>`;
+    const order = ['CQR', 'ScaledCQR', 'Raw_QGBDT', 'SplitCP'];
+    tbody.innerHTML = order.map((m, idx) => {
+      const v = p2.summary[m];
+      const isBest = m === 'CQR' || m === 'ScaledCQR';
+      const off95Cls = v.pct_off5pp_95 === 0 ? 'cov-ok' : 'cov-bad';
+      const off80Cls = v.pct_off5pp_80 === 0 ? 'cov-ok' : (v.pct_off5pp_80 > 20 ? 'cov-bad' : '');
+      return `<tr class="${isBest ? 'row-mcs' : ''}">
+        <td>${rankBadge(idx)}</td>
+        <td><span class="method-cell"><strong>${m}</strong><span class="fam-tag ${isBest ? 'fam-cep' : (m === 'Raw_QGBDT' ? 'fam-lap' : 'fam-cf')}">${m === 'Raw_QGBDT' ? 'Uncalibrated' : 'Conformal'}</span></span></td>
+        <td class="mono ${Math.abs(v.cov95 - 0.95) <= 0.01 ? 'cov-ok' : 'cov-bad'}">${(v.cov95 * 100).toFixed(1)}%</td>
+        <td class="mono ${off95Cls}"><strong>${v.pct_off5pp_95.toFixed(1)}%</strong></td>
+        <td class="mono">${(v.cov90 * 100).toFixed(1)}%</td>
+        <td class="mono">${(v.cov80 * 100).toFixed(1)}%</td>
+        <td class="mono ${off80Cls}"><strong>${v.pct_off5pp_80.toFixed(1)}%</strong></td>
+        <td class="mono"><strong>${v.rel_is95_vs_raw.toFixed(4)}</strong></td>
+        <td class="mono ${v.delta_is95_pct < 0 ? 'cov-ok' : (v.delta_is95_pct > 0 ? 'cov-bad' : '')}">${v.delta_is95_pct >= 0 ? '+' : ''}${v.delta_is95_pct.toFixed(2)}%</td>
+        <td class="mono">${m === 'Raw_QGBDT' ? '—' : `${v.wins_vs_raw_is95}/${v.n_datasets}`}</td>
+        <td class="mono">${m === 'Raw_QGBDT' ? '—' : v.wilcoxon_p_vs_raw_is95.toExponential(2)}</td>
+      </tr>`;
+    }).join('');
+  } else if (state.calibPil === 'p2_ds') {
+    const p2 = p.pillar2_tabular_regression;
+    callout.innerHTML = `<strong>Pillar 2 · Per-Dataset Breakdown (${p2.n_datasets} Unique Real-World Regression Datasets, 5-Fold CV):</strong> Every single dataset (11/11) shows strict 95% Interval Score improvement AND exact ~95% coverage restoration under <code>CQR</code>.`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Dataset</th><th>Domain</th><th>Shape</th>
+      <th>Raw Cov95</th><th>CQR Cov95</th><th>ScaledCQR Cov95</th>
+      <th>Raw IS95</th><th>CQR IS95</th><th>ScaledCQR IS95</th>
+    </tr>`;
+    tbody.innerHTML = p2.datasets.map((ds, idx) => {
+      const r = ds.metrics.Raw_QGBDT['95'];
+      const c = ds.metrics.CQR['95'];
+      const s = ds.metrics.ScaledCQR['95'];
+      return `<tr class="row-mcs">
+        <td>${rankBadge(idx)}</td>
+        <td><strong>${ds.dataset}</strong></td>
+        <td><span class="fam-tag fam-sf">${ds.domain}</span></td>
+        <td class="mono muted">${ds.n_rows.toLocaleString()}×${ds.n_features}</td>
+        <td class="mono ${Math.abs(r.cov - 0.95) > 0.05 ? 'cov-bad' : ''}">${(r.cov * 100).toFixed(1)}%</td>
+        <td class="mono cov-ok"><strong>${(c.cov * 100).toFixed(1)}%</strong></td>
+        <td class="mono cov-ok"><strong>${(s.cov * 100).toFixed(1)}%</strong></td>
+        <td class="mono">${r.is_norm.toFixed(3)}</td>
+        <td class="mono cov-ok"><strong>${c.is_norm.toFixed(3)}</strong></td>
+        <td class="mono cov-ok">${s.is_norm.toFixed(3)}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    const p3 = p.pillar3_tsfm_summary;
+    callout.innerHTML = `<strong>${p3.title}:</strong> ${p3.headline} Switch to the <strong>Foundation Models + CP · 521 DS</strong> tab for full 336 UCFB + 185 Post-Cutoff wrapper filters and interactive Plotly diagnostics.`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>TSFM Architecture</th><th>Raw rel WIS (185 PC2)</th><th>MASE</th>
+      <th>Raw Off &gt;5pp (95%)</th><th>+ScaledCQR Off95</th><th>+ACI-CQR Off95</th>
+      <th>Raw Off &gt;5pp (80%)</th><th>+ACI-CQR Off80</th>
+    </tr>`;
+    const names = { tirex_35m: 'TiRex-35M (NX-AI)', chronos_2: 'Chronos-2 (Amazon)', ctsfm_base_v4_ood: 'CTSFM-Base v4 (42M, 100% OOD)', chronos_bolt_base: 'Chronos-Bolt-Base (205M)' };
+    tbody.innerHTML = Object.entries(p3.postcutoff_v2).map(([m, obj], idx) => {
+      const r = obj.wrappers.Raw, sc = obj.wrappers.ScaledCQR, ac = obj.wrappers.ACI_CQR;
+      return `<tr class="${idx < 3 ? 'row-mcs' : ''}">
+        <td>${rankBadge(idx)}</td>
+        <td><strong>${names[m] || m}</strong></td>
+        <td class="mono"><strong>${r.rel_wis_pil_gm.toFixed(4)}</strong></td>
+        <td class="mono">${obj.mase_pil_gm.toFixed(4)}</td>
+        <td class="mono cov-bad">${r.pct_off5pp_95.toFixed(1)}%</td>
+        <td class="mono">${sc.pct_off5pp_95.toFixed(1)}%</td>
+        <td class="mono cov-ok"><strong>${ac.pct_off5pp_95.toFixed(1)}%</strong></td>
+        <td class="mono cov-bad">${r.pct_off5pp_80.toFixed(1)}%</td>
+        <td class="mono cov-ok"><strong>${ac.pct_off5pp_80.toFixed(1)}%</strong></td>
+      </tr>`;
+    }).join('');
+  }
+}
+
 function renderLeaderboard() {
   const fmBar = document.getElementById('fm-toolbar');
+  const calibBar = document.getElementById('calib-toolbar');
   const intBar = document.getElementById('intermittent-toolbar');
   const amBar = document.getElementById('automl-toolbar');
   const prBar = document.getElementById('prophet-toolbar');
   const tbBar = document.getElementById('tabular-toolbar');
   const stdBar = document.getElementById('std-filter-toolbar');
   const isFm = state.track === 'track_f';
+  const isCal = state.track === 'track_c';
   const isInt = state.track === 'track_i';
   const isAm = state.track === 'track_m';
   const isPr = state.track === 'track_p';
   const isTb = state.track === 'track_t';
   if (fmBar) fmBar.style.display = isFm ? 'flex' : 'none';
+  if (calibBar) calibBar.style.display = isCal ? 'flex' : 'none';
   if (intBar) intBar.style.display = isInt ? 'flex' : 'none';
   if (amBar) amBar.style.display = isAm ? 'flex' : 'none';
   if (prBar) prBar.style.display = isPr ? 'flex' : 'none';
   if (tbBar) tbBar.style.display = isTb ? 'flex' : 'none';
-  if (stdBar) stdBar.style.display = (!isFm && !isInt && !isAm && !isPr && !isTb) ? 'flex' : 'none';
+  if (stdBar) stdBar.style.display = (!isFm && !isCal && !isInt && !isAm && !isPr && !isTb) ? 'flex' : 'none';
   if (isFm) {
     renderFMLeaderboard();
+    return;
+  }
+  if (isCal) {
+    renderCalibBenchLeaderboard();
     return;
   }
   if (isInt) {
@@ -1347,7 +1524,7 @@ function renderFMDumbbell() {
   if (!el || !FM_DATA || !window.Plotly) return;
   const fms = FM_DATA.splits.all.fm_models;
   const meta = FM_DATA.model_meta || {};
-  const order = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v3_ood', 'chronos_bolt_base'].filter(m => fms[m]);
+  const order = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v4_ood', 'ctsfm_base_v3_ood', 'chronos_bolt_base'].filter(m => fms[m]);
   const labels = order.map(m => `${meta[m]?.label || m} (${meta[m]?.org || ''})`);
 
   const metric = state.fmChartMetric || 'off95';
@@ -1462,7 +1639,7 @@ function renderFMPillarHeatmap() {
   if (!el || !FM_DATA || !window.Plotly) return;
   const fms = FM_DATA.splits.all.fm_models;
   const meta = FM_DATA.model_meta || {};
-  const order = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v3_ood', 'chronos_bolt_base'].filter(m => fms[m]);
+  const order = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v4_ood', 'ctsfm_base_v3_ood', 'chronos_bolt_base'].filter(m => fms[m]);
   const pillars = Object.keys(PILLAR_LABELS);
   const xLabels = pillars.map(p => PILLAR_LABELS[p].replace(' & ', '/'));
   const yLabels = order.map(m => `${meta[m]?.label || m} (+ScaledCQR)`);
@@ -1685,9 +1862,10 @@ function renderShareBars() {
 }
 
 async function init() {
-  const [resp, fmResp, intResp, amResp, prResp, tbResp] = await Promise.all([
+  const [resp, fmResp, calResp, intResp, amResp, prResp, tbResp] = await Promise.all([
     fetch('data/ucfb_v1_data.json'),
-    fetch('data/fm_conformal_v1_data.json?v=1.0').catch(() => null),
+    fetch('data/fm_conformal_v1_data.json?v=1.1').catch(() => null),
+    fetch('data/calib_bench_v1_data.json?v=1.0').catch(() => null),
     fetch('data/intermittent_v1_data.json').catch(() => null),
     fetch('data/automl_v1_data.json').catch(() => null),
     fetch('data/prophet_v1_data.json').catch(() => null),
@@ -1696,6 +1874,9 @@ async function init() {
   DATA = await resp.json();
   if (fmResp && fmResp.ok) {
     FM_DATA = await fmResp.json();
+  }
+  if (calResp && calResp.ok) {
+    CALIB_DATA = await calResp.json();
   }
   if (intResp && intResp.ok) {
     INT_DATA = await intResp.json();
@@ -1715,6 +1896,8 @@ async function init() {
   const qTrack = (params.get('track') || '').toLowerCase();
   if (qTrack === 'fm' || qTrack === 'foundation' || qTrack === 'fm_conformal' || qTrack === 'track_f') {
     state.track = 'track_f';
+  } else if (qTrack === 'calib' || qTrack === 'calibbench' || qTrack === 'calibration' || qTrack === 'track_c') {
+    state.track = 'track_c';
   } else if (qTrack === 'intermittent' || qTrack === 'track_i' || qTrack === 'c') {
     state.track = 'track_i';
   } else if (qTrack === 'automl' || qTrack === 'autogluon' || qTrack === 'track_m' || qTrack === 'd') {
@@ -1762,6 +1945,14 @@ async function init() {
       btn.classList.add('active');
       state.fmOod = btn.dataset.fmOod;
       state.sortKey = null;
+      renderLeaderboard();
+    });
+  });
+  document.querySelectorAll('[data-calib-pil]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-calib-pil]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.calibPil = btn.dataset.calibPil;
       renderLeaderboard();
     });
   });
