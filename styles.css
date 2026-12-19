@@ -50,28 +50,33 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: #c7dcff; }
 }
 .topbar-inner {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 13px 24px; gap: 18px; flex-wrap: wrap;
+  padding: 11px 20px; gap: 12px; flex-wrap: nowrap;
+  max-width: 1380px;
 }
-.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0; }
 .brand-mark {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  padding: 6px 10px; border-radius: 9px; font-weight: 800; font-size: 0.86rem;
+  padding: 5px 9px; border-radius: 9px; font-weight: 800; font-size: 0.84rem;
   background: linear-gradient(135deg, var(--accent-strong), var(--emerald));
   color: #f8fafc; letter-spacing: 0.05em;
   box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
 }
-.brand-title { font-weight: 700; font-size: 0.98rem; letter-spacing: -0.01em; }
-.brand-sub { font-size: 0.76rem; color: var(--muted); }
-.nav { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+.brand-title { font-weight: 700; font-size: 0.95rem; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.nav { display: flex; gap: 12px; flex-wrap: nowrap; align-items: center; }
 .nav a {
-  color: var(--muted); text-decoration: none; font-size: 0.86rem; font-weight: 500;
-  transition: color 0.15s ease;
+  color: var(--muted); text-decoration: none; font-size: 0.80rem; font-weight: 500;
+  white-space: nowrap; transition: color 0.15s ease;
 }
 .nav a:hover { color: var(--text); }
 .nav a.nav-cta {
-  padding: 6px 12px; border-radius: 8px;
+  padding: 5px 10px; border-radius: 8px;
   border: 1px solid rgba(56, 189, 248, 0.38);
   background: rgba(56, 189, 248, 0.10); color: #e0f2fe; font-weight: 600;
+}
+@media (max-width: 1220px) {
+  .topbar-inner { flex-wrap: wrap; }
+  .nav { flex-wrap: wrap; gap: 10px 14px; }
 }
 .nav a.nav-cta:hover { background: rgba(56, 189, 248, 0.20); color: #fff; }
 
@@ -251,6 +256,13 @@ h3 { font-size: 1.04rem; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.
 .lb-table th, .lb-table td {
   padding: 9px 7px; text-align: right; border-bottom: 1px solid rgba(148, 163, 184, 0.09);
   white-space: nowrap;
+}
+.lb-table td.wrap-note, .lb-table th.wrap-note {
+  white-space: normal; text-align: left; max-width: 280px; min-width: 170px;
+  line-height: 1.38; font-size: 0.77rem;
+}
+.lb-table td.wrap-auc {
+  white-space: normal; max-width: 155px; line-height: 1.32; font-size: 0.76rem;
 }
 .lb-table th {
   color: var(--muted); font-weight: 600; font-size: 0.73rem;
@@ -456,16 +468,16 @@ h3 { font-size: 1.04rem; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.
 
 /* About the Author & Submit Model Topbar Buttons */
 .nav a.nav-author {
-  padding: 6px 12px; border-radius: 8px;
+  padding: 5px 10px; border-radius: 8px;
   border: 1px solid rgba(251, 191, 36, 0.45);
   background: rgba(251, 191, 36, 0.12); color: #fde68a; font-weight: 600;
 }
 .nav a.nav-author:hover { background: rgba(251, 191, 36, 0.22); color: #fff; }
 .nav button.nav-submit {
-  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit;
+  padding: 5px 10px; border-radius: 8px; cursor: pointer; font-family: inherit;
   border: 1px solid rgba(16, 185, 129, 0.45);
-  background: rgba(16, 185, 129, 0.14); color: #a7f3d0; font-weight: 600; font-size: 0.84rem;
-  transition: background 0.15s ease, color 0.15s ease;
+  background: rgba(16, 185, 129, 0.14); color: #a7f3d0; font-weight: 600; font-size: 0.80rem;
+  white-space: nowrap; transition: background 0.15s ease, color 0.15s ease;
 }
 .nav button.nav-submit:hover { background: rgba(16, 185, 129, 0.25); color: #fff; }
 

@@ -539,7 +539,7 @@ function renderFMLeaderboard() {
   const meta = FM_DATA.model_meta || {};
   const mcsMap = spObj.mcs_95_rel_wis || {};
   const fmOrder = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v4_ood', 'ctsfm_base_v3_ood', 'chronos_bolt_base'];
-  const ucfbLeaders = ['CEP_C9_bc789e4', 'ConformalAutoForecast', 'CSP_Ultra', 'ConformalAutoARIMA', 'Laplace_skaters'];
+  const ucfbLeaders = ['CEP_C14_73f372b', 'ConformalAutoForecast', 'CSP_Ultra', 'ConformalAutoARIMA', 'Laplace_skaters'];
 
   const wrapperTag = (w) => {
     if (w === 'Raw') return '<span class="fam-tag fam-lap">Raw Native</span>';
@@ -783,9 +783,9 @@ function renderCalibBenchLeaderboard() {
     callout.innerHTML = `<strong>${p1.title}</strong> (<a href="${p1.source_url}" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">${p1.source} ↗</a>): ${p1.protocol}. <strong>Key finding:</strong> ${p1.headline} <em>Note:</em> ${p1.model_caveat}`;
     thead.innerHTML = `<tr>
       <th>#</th><th>Post-Hoc Calibrator</th><th>Family</th>
-      <th>Expected Δ Log-Loss</th><th>Log-Loss Win %</th>
-      <th>Expected Δ Brier</th><th>Brier Win %</th>
-      <th>AUC-ROC Impact</th><th>Key Takeaway</th>
+      <th>Δ Log-Loss</th><th>LL Win %</th>
+      <th>Δ Brier</th><th>Brier Win %</th>
+      <th>AUC Impact</th><th class="wrap-note">Key Takeaway</th>
     </tr>`;
     tbody.innerHTML = p1.calibrators.map((c, idx) => {
       const isConf = c.family === 'Conformal';
@@ -801,8 +801,8 @@ function renderCalibBenchLeaderboard() {
         <td class="mono">${wlStr}</td>
         <td class="mono">${brStr}</td>
         <td class="mono">${wbStr}</td>
-        <td class="mono muted">${c.auc_note}</td>
-        <td class="small">${c.notes}</td>
+        <td class="mono muted wrap-auc">${c.auc_note}</td>
+        <td class="wrap-note">${c.notes}</td>
       </tr>`;
     }).join('');
   } else if (state.calibPil === 'p2') {
@@ -988,7 +988,7 @@ function renderLeaderboard() {
       </tr>`;
     }).join('');
   } else {
-    callout.innerHTML = `<strong>Track B (H &gt; 1 Multi-Step Matched Windows) · split = <code>${state.split}</code> (${splitObj.n_ds} datasets, ${splitObj.n_win} windows vs <code>Laplace 0.17.0</code>):</strong> Evaluates current shipped <code>CSP v1.1.0</code> direct <code>h</code>-step pools, <code>ConformalAuto*</code>, and the <code>CEP-C9</code> research champion (0 faults across all 11 active methods).`;
+    callout.innerHTML = `<strong>Track B (H &gt; 1 Multi-Step Matched Windows) · split = <code>${state.split}</code> (${splitObj.n_ds} datasets, ${splitObj.n_win} windows vs <code>Laplace 0.17.0</code>):</strong> Evaluates current shipped <code>CSP v1.1.0</code> direct <code>h</code>-step pools, <code>ConformalAuto*</code>, and the <code>CEP-C14</code> research champion (0 faults across all 11 active methods).`;
     thead.innerHTML = `<tr>
       <th>#</th><th>Method</th>
       ${thSort('rel CRPS', 'rel_crps')}
@@ -1127,10 +1127,11 @@ function renderParetoA() {
 
   // Clean non-overlapping text positions in full view (hover shows all 19, zoom reveals dense cluster)
   const FULL_LABELS_A = new Set([
-    'CEP_C9_bc789e4', 'ConformalAutoForecast', 'ConformalAutoETS',
+    'CEP_C14_73f372b', 'ConformalAutoForecast', 'ConformalAutoETS',
     'CSP_Ultra', 'CSP_Plus', 'CSP', 'BCACI_clip', 'Laplace_skaters', 'SplitConformal',
   ]);
   const TEXT_POS_A = {
+    CEP_C14_73f372b: 'top left',
     CEP_C9_bc789e4: 'top left',
     ConformalAutoForecast: 'bottom right',
     ConformalAutoARIMA: 'middle right',
@@ -1282,7 +1283,7 @@ function renderParetoA() {
       },
       {
         xref: 'paper', yref: 'paper', x: 0.992, y: 0.982, xanchor: 'right', yanchor: 'top',
-        text: 'ConformalBenchmark.org · UCFB v1.3 (Track A · 336 Units)',
+        text: 'ConformalBenchmark.org · UCFB v1.5 (Track A · 336 Units)',
         showarrow: false,
         font: { size: 10.5, color: '#94a3b8', family: 'JetBrains Mono, monospace' },
       },
@@ -1339,7 +1340,7 @@ function renderParetoB() {
 
   const groups = [
     {
-      name: '★ CEP-C9 (95% MCS #1)',
+      name: '★ CEP-C14 (95% MCS #1)',
       color: '#10b981',
       symbol: 'diamond',
       size: 14,
@@ -1377,6 +1378,7 @@ function renderParetoB() {
 
   // All 11 active methods cleanly separated across [0.855, 0.975]
   const TEXT_POS_B = {
+    CEP_C14_73f372b: 'middle right',
     CEP_C9_bc789e4: 'middle right',
     CEP_C6_dfece1f: 'middle right',
     CEP_C4_d92c2fa: 'top left',
@@ -1441,7 +1443,7 @@ function renderParetoB() {
     },
     {
       xref: 'paper', yref: 'paper', x: 0.012, y: 0.025, xanchor: 'left',
-      text: 'ConformalBenchmark.org · UCFB v1.3 (Track B · 242 Views / 2,534 Windows)',
+      text: 'ConformalBenchmark.org · UCFB v1.5 (Track B · 242 Views / 2,534 Windows)',
       showarrow: false,
       font: { size: 10.5, color: '#64748b', family: 'JetBrains Mono, monospace' },
     },
@@ -1720,16 +1722,16 @@ function getSharePayload(key) {
     return {
       label: 'Export & Share Chart',
       url: 'https://conformalbenchmark.org/#track-a-pareto',
-      title: 'UCFB v1.3 Track A Pareto Frontier: CEP #1 across 336 datasets & 7 pillars',
-      text: 'UCFB v1.3 Track A Pareto Frontier (336 datasets, 7 equal-weight pillars): CEP ranks #1 (0.5993 rel WIS, 95.3% coverage, 6/7 pillars) and ConformalAuto* leads fast open-source at 0.19s-0.26s, beating all 9 academic conformal baselines.',
+      title: 'UCFB v1.5 Track A Pareto Frontier: CEP-C14 #1 across 336 datasets & 7 pillars',
+      text: 'UCFB v1.5 Track A Pareto Frontier (336 datasets, 7 equal-weight pillars): CEP-C14 ranks #1 (0.5834 rel WIS, 95.6% coverage, 6/7 pillars, #1 sealed lockbox) and ConformalAuto* leads fast open-source at 0.19s-0.26s, beating all 9 academic conformal baselines.',
     };
   }
   if (key === 'pareto_b') {
     return {
       label: 'Export & Share Chart',
       url: 'https://conformalbenchmark.org/#track-b-pareto',
-      title: 'UCFB v1.3 Track B Multi-Step Calibration (242 views / 2,534 windows)',
-      text: 'UCFB v1.3 Track B Multi-Step Conformal Forecasting (242 views, 2,534 windows): CEP-C9 leads at 0.5973 rel CRPS (0.041s, MCS #1), alongside ConformalAutoETS (0.6483) and CSP v1.1.0 direct multi-step pools.',
+      title: 'UCFB v1.5 Track B Multi-Step Calibration (242 views / 2,534 windows)',
+      text: 'UCFB v1.5 Track B Multi-Step Conformal Forecasting (242 views, 2,534 windows): CEP-C14 leads at 0.5969 rel CRPS (0.034s, MCS #1), alongside ConformalAutoETS (0.6483) and CSP v1.1.0 direct multi-step pools.',
     };
   }
   if (key === 'book') {
@@ -1778,18 +1780,18 @@ function getSharePayload(key) {
       label: isB ? 'Share Track B Results' : 'Share Track A Results',
       url: 'https://conformalbenchmark.org/#leaderboards',
       title: isB
-        ? 'UCFB v1.3 Track B Leaderboard (242 multi-step views / 2,534 windows)'
-        : 'UCFB v1.3 Track A Leaderboard: CEP + CSP + ConformalAuto* sweep Top 10 across 336 datasets',
+        ? 'UCFB v1.5 Track B Leaderboard (242 multi-step views / 2,534 windows)'
+        : 'UCFB v1.5 Track A Leaderboard: CEP-C14 + CSP + ConformalAuto* sweep Top 10 across 336 datasets',
       text: isB
-        ? 'UCFB v1.3 Track B (H>1, 242 views / 2,534 windows): CEP #1 (0.5973 rel CRPS, 0.041s), followed by ConformalAutoETS, ConformalAutoARIMA, ConformalAutoForecast, and CSP v1.1.0.'
-        : 'UCFB v1.3 Track A (H=1, 336 datasets, 7 pillars): CEP #1 (0.5993 rel WIS, 95.3% cov95) + CSP + ConformalAuto* sweep the Top 10, beating all 9 academic conformal baselines (all MCS p <= 0.001).',
+        ? 'UCFB v1.5 Track B (H>1, 242 views / 2,534 windows): CEP-C14 #1 (0.5969 rel CRPS, 0.034s), followed by ConformalAutoETS, ConformalAutoARIMA, ConformalAutoForecast, and CSP v1.1.0.'
+        : 'UCFB v1.5 Track A (H=1, 336 datasets, 7 pillars): CEP-C14 #1 (0.5834 rel WIS, 95.6% cov95, #1 sealed lockbox) + CSP + ConformalAuto* sweep the Top 10, beating all 9 academic conformal baselines (all MCS p <= 0.001).',
     };
   }
   return {
     label: 'Share Benchmark',
     url: 'https://conformalbenchmark.org/',
-    title: 'ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.3)',
-    text: 'Unified Conformal Forecasting Benchmark (UCFB v1.3): dual-horizon (336 Track A units + 242 Track B views / 2,534 windows), 7 equal-weight pillars, 95% MCS & 10,000-draw bootstrap CIs. CEP #1 on both tracks.',
+    title: 'ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.5)',
+    text: 'Unified Conformal Forecasting Benchmark (UCFB v1.5): dual-horizon (336 Track A units + 242 Track B views / 2,534 windows), 7 equal-weight pillars, 95% MCS & 10,000-draw bootstrap CIs. CEP-C14 #1 on both tracks.',
   };
 }
 
@@ -1863,7 +1865,7 @@ function renderShareBars() {
 
 async function init() {
   const [resp, fmResp, calResp, intResp, amResp, prResp, tbResp] = await Promise.all([
-    fetch('data/ucfb_v1_data.json'),
+    fetch('data/ucfb_v1_data.json?v=1.5'),
     fetch('data/fm_conformal_v1_data.json?v=1.1').catch(() => null),
     fetch('data/calib_bench_v1_data.json?v=1.0').catch(() => null),
     fetch('data/intermittent_v1_data.json').catch(() => null),
@@ -2059,10 +2061,10 @@ async function init() {
       filename: 'UCFB_v1.bib',
       code: `@article{manokhin2026ucfb,
   author  = {Manokhin, Valery},
-  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.3): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
+  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.5): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
   year    = {2026},
   url     = {https://conformalbenchmark.org/paper/UCFB_v1_Preprint.pdf},
-  note    = {ConformalBenchmark.org (UCFB v1.3: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods)}
+  note    = {ConformalBenchmark.org (UCFB v1.5: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods)}
 }`
     },
     fm: {

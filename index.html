@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.3)</title>
+  <title>ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.5)</title>
   <meta name="description" content="The open dual-horizon benchmark for conformal prediction and statistical probabilistic time-series forecasting: Track A (H=1, 336 canonical units across 7 equal-weight pillars) and Track B (H>1, 242 views / 2,534 windows) with 10,000-draw bootstrap CIs and 95% Model Confidence Sets." />
   <meta name="theme-color" content="#070c18" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="canonical" href="https://conformalbenchmark.org/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://conformalbenchmark.org/" />
-  <meta property="og:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.3)" />
+  <meta property="og:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.5)" />
   <meta property="og:description" content="Dual-horizon (H=1 and H>1), seven-pillar, canonical-split benchmark with SHA-256 provenance, 95% Model Confidence Sets, and reproducible artifacts." />
   <meta property="og:image" content="https://conformalbenchmark.org/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.3)" />
+  <meta name="twitter:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.5)" />
   <meta name="twitter:description" content="Track A (H=1): 336 units · Track B (H>1): 242 views / 2,534 windows · 7 equal-weight pillars · Formal 95% MCS &amp; 10,000-draw bootstrap CIs." />
   <meta name="twitter:image" content="https://conformalbenchmark.org/og-image.png" />
   <script type="application/ld+json">
@@ -47,12 +47,12 @@
       {
         "@type": "Dataset",
         "@id": "https://conformalbenchmark.org/#dataset",
-        "name": "Unified Conformal Forecasting Benchmark (UCFB v1.3)",
+        "name": "Unified Conformal Forecasting Benchmark (UCFB v1.5)",
         "url": "https://conformalbenchmark.org/",
         "description": "A dual-horizon (H=1 and H>1), seven-pillar, canonical-split open benchmark for conformal and statistical probabilistic time-series forecasting with deterministic SHA-256 canonical-base splits, 100x fault penalties, 10,000-draw paired bootstrap CIs, and 95% Model Confidence Sets.",
         "license": "https://opensource.org/licenses/MIT",
-        "version": "1.3",
-        "dateModified": "2026-12-16",
+        "version": "1.5",
+        "dateModified": "2026-12-19",
         "creator": { "@id": "https://valeriy.ai/#person" },
         "variableMeasured": ["Weighted Interval Score (WIS)", "Continuous Ranked Probability Score (CRPS)", "Mean Scaled Interval Score (MSIS)", "95% Empirical Coverage", "90% Empirical Coverage", "Model Confidence Set p-value"],
         "distribution": [
@@ -134,7 +134,7 @@
         <span class="brand-mark">UCFB</span>
         <div>
           <div class="brand-title">ConformalBenchmark.org</div>
-          <div class="brand-sub">Unified Conformal Forecasting Benchmark · Dual-Horizon · 7 Pillars · Canonical-Split</div>
+          <div class="brand-sub">Dual-Horizon · 7 Pillars · Canonical-Split</div>
         </div>
       </a>
       <nav class="nav" aria-label="Primary navigation">
@@ -156,7 +156,7 @@
     <section class="hero">
       <div class="container">
         <div class="badge-row">
-          <span class="pill pill-accent">UCFB v1.3 Release</span>
+          <span class="pill pill-accent">UCFB v1.5 Release</span>
           <span class="pill">Canonical-Base SHA-256 Splits</span>
           <span class="pill">Hansen–Lunde–Nason 95% MCS</span>
           <span class="pill pill-live"><i class="live-dot"></i>Track A: 336 (19 methods) · Track B: 242 views (11 methods)</span>
@@ -192,13 +192,13 @@
           </div>
           <div class="kpi-card kpi-accent">
             <div class="kpi-label">Track A (H = 1) Leader</div>
-            <div class="kpi-value kpi-model accent" id="kpi-track-a" title="CEP_C9_bc789e4">CEP-C9 · 0.5993</div>
-            <div class="kpi-foot" id="kpi-track-a-sub"><strong>6/7 pillars · MCS #1</strong> · #1 Fast OSS: AutoForecast 0.6349 (0.26s)</div>
+            <div class="kpi-value kpi-model accent" id="kpi-track-a" title="CEP_C14_73f372b">CEP-C14 · 0.5834</div>
+            <div class="kpi-foot" id="kpi-track-a-sub"><strong>6/7 pillars · #1 Lockbox · MCS #1</strong> · #1 Fast OSS: AutoForecast 0.6349 (0.26s)</div>
           </div>
           <div class="kpi-card kpi-teal">
             <div class="kpi-label">Track B (H &gt; 1) Leader</div>
-            <div class="kpi-value kpi-model teal" id="kpi-track-b" title="CEP_C9_bc789e4">CEP-C9 · 0.5973</div>
-            <div class="kpi-foot" id="kpi-track-b-sub"><strong>0.041s · MCS #1</strong> · #1 Open-Source: AutoETS 0.6483</div>
+            <div class="kpi-value kpi-model teal" id="kpi-track-b" title="CEP_C14_73f372b">CEP-C14 · 0.5969</div>
+            <div class="kpi-foot" id="kpi-track-b-sub"><strong>0.034s · MCS #1</strong> · #1 Open-Source: AutoETS 0.6483</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Track B Corpus (H &gt; 1)</div>
@@ -217,7 +217,7 @@
             </div>
             <div class="cite-banner-controls">
               <div class="segmented" role="tablist" aria-label="Select benchmark BibTeX entry" id="hero-cite-tabs">
-                <button type="button" class="seg-btn active" data-cite-tab="ucfb">UCFB v1.3</button>
+                <button type="button" class="seg-btn active" data-cite-tab="ucfb">UCFB v1.5</button>
                 <button type="button" class="seg-btn" data-cite-tab="fm">FM-ConformalBench</button>
                 <button type="button" class="seg-btn" data-cite-tab="intermittent">Intermittent</button>
                 <button type="button" class="seg-btn" data-cite-tab="automl">AutoMLBench</button>
@@ -233,10 +233,10 @@
           </div>
           <pre class="code-block cite-banner-code" id="hero-bibtex-block"><code>@article{manokhin2026ucfb,
   author  = {Manokhin, Valery},
-  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.3): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
+  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.5): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
   year    = {2026},
   url     = {https://conformalbenchmark.org/paper/UCFB_v1_Preprint.pdf},
-  note    = {ConformalBenchmark.org (UCFB v1.3: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods)}
+  note    = {ConformalBenchmark.org (UCFB v1.5: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods)}
 }</code></pre>
         </div>
       </div>
@@ -401,7 +401,7 @@
               <tr><th>#</th><th>Method</th><th>rel WIS (7P)</th><th>95% Boot CI</th><th>DM t</th><th>BH-FDR p</th><th>95% MCS</th><th>W/L</th><th>cov95</th><th>cov90</th><th>Flt</th><th>Wall (s)</th></tr>
             </thead>
             <tbody id="lb-tbody">
-              <tr class="row-mcs"><td>1</td><td><strong>CEP_C9_bc789e4</strong></td><td class="mono">0.5993</td><td class="mono">[0.5356, 0.6621]</td><td class="mono">-10.27</td><td class="mono">2.13e-20</td><td>★ MCS #1 (1.000)</td><td class="mono">309/27</td><td class="mono">0.953</td><td class="mono">0.910</td><td class="mono">0</td><td class="mono">167.31</td></tr>
+              <tr class="row-mcs"><td>1</td><td><strong>CEP_C14_73f372b</strong></td><td class="mono">0.5834</td><td class="mono">[0.5220, 0.6441]</td><td class="mono">-10.87</td><td class="mono">1.66e-22</td><td>★ MCS #1 (1.000)</td><td class="mono">321/15</td><td class="mono">0.956</td><td class="mono">0.912</td><td class="mono">0</td><td class="mono">110.46</td></tr>
               <tr class="row-mcs"><td>2</td><td><strong>ConformalAutoForecast</strong></td><td class="mono">0.6349</td><td class="mono">[0.5715, 0.6976]</td><td class="mono">-9.29</td><td class="mono">1.98e-17</td><td>In 95% MCS (0.489)</td><td class="mono">299/37</td><td class="mono">0.951</td><td class="mono">0.905</td><td class="mono">0</td><td class="mono">0.26</td></tr>
               <tr class="row-mcs"><td>3</td><td><strong>ConformalAutoARIMA</strong></td><td class="mono">0.6404</td><td class="mono">[0.5756, 0.7049]</td><td class="mono">-9.01</td><td class="mono">9.90e-17</td><td>In 95% MCS (0.489)</td><td class="mono">296/40</td><td class="mono">0.952</td><td class="mono">0.905</td><td class="mono">0</td><td class="mono">0.26</td></tr>
               <tr class="row-mcs"><td>4</td><td><strong>ConformalAutoETS</strong></td><td class="mono">0.6550</td><td class="mono">[0.5920, 0.7179]</td><td class="mono">-8.52</td><td class="mono">2.66e-15</td><td>In 95% MCS (0.481)</td><td class="mono">300/36</td><td class="mono">0.938</td><td class="mono">0.893</td><td class="mono">0</td><td class="mono">0.19</td></tr>
@@ -424,7 +424,7 @@
           </table>
         </div>
         <p class="muted small">
-          <strong>Track B (H &gt; 1 · 242 views / 2,534 windows) Top 5 Summary:</strong> #1 CEP_C9_bc789e4 (0.5973 rel CRPS, 0.5852 rel MSIS, 0.041s), #2 ConformalAutoETS (0.6483 rel CRPS, 0.7086 rel MSIS), #3 ConformalAutoARIMA (0.6617 rel CRPS, 0.6475 rel MSIS), #4 ConformalAutoForecast (0.6693 rel CRPS, 0.6266 rel MSIS), #5 ConformalAutoTBATS (0.6719 rel CRPS, 0.6272 rel MSIS). Use the Track B toggle above for full interactive metrics, or read the <a href="/methodology" style="color:var(--sky)">Methodology</a> and <a href="/metrics-guide" style="color:var(--sky)">Metrics Guide</a>.
+          <strong>Track B (H &gt; 1 · 242 views / 2,534 windows) Top 5 Summary:</strong> #1 CEP_C14_73f372b (0.5969 rel CRPS, 0.5845 rel MSIS, 0.034s), #2 ConformalAutoETS (0.6483 rel CRPS, 0.7086 rel MSIS), #3 ConformalAutoARIMA (0.6617 rel CRPS, 0.6475 rel MSIS), #4 ConformalAutoForecast (0.6693 rel CRPS, 0.6266 rel MSIS), #5 ConformalAutoTBATS (0.6719 rel CRPS, 0.6272 rel MSIS). Use the Track B toggle above for full interactive metrics, or read the <a href="/methodology" style="color:var(--sky)">Methodology</a> and <a href="/metrics-guide" style="color:var(--sky)">Metrics Guide</a>.
         </p>
         <div class="share-bar share-bar-compact" id="leaderboard-share-bar" data-share-key="leaderboard"></div>
 
@@ -592,13 +592,13 @@ pip install pyconformal</code></pre>
           <div class="panel">
             <h3>BibTeX Citations</h3>
             <pre class="code-block" id="bibtex-block"><code>@article{manokhin2026ucfb,
-  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.3):
+  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.5):
              A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of
              Conformal and Statistical Probabilistic Forecasters},
   author  = {Manokhin, Valery},
   year    = {2026},
   url     = {https://conformalbenchmark.org},
-  note    = {UCFB v1.3 Release (Track A: 336 active units / 19 active methods; Track B: 242 views / 168 canonical bases / 2,534 windows / 11 active methods)}
+  note    = {UCFB v1.5 Release (Track A: 336 active units / 19 active methods; Track B: 242 views / 168 canonical bases / 2,534 windows / 11 active methods)}
 }
 
 @article{manokhin2026intermittentbench,
@@ -688,7 +688,7 @@ pip install pyconformal</code></pre>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <div><strong>ConformalBenchmark.org</strong> — Unified Conformal Forecasting Benchmark (UCFB v1.3)</div>
+      <div><strong>ConformalBenchmark.org</strong> — Unified Conformal Forecasting Benchmark (UCFB v1.5)</div>
       <div class="footer-links">
         <a href="/methodology">Methodology</a>
         <a href="/metrics-guide">Metrics Guide</a>
@@ -707,7 +707,7 @@ pip install pyconformal</code></pre>
     </div>
   </footer>
 
-  <script src="/app.js?v=1.5" defer></script>
+  <script src="/app.js?v=1.6" defer></script>
   <script src="/js/analytics.js" defer></script>
   <script src="/js/submit-modal.js" defer></script>
 </body>
