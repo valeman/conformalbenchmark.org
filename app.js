@@ -538,7 +538,7 @@ function renderFMLeaderboard() {
   const spObj = FM_DATA.splits[spKey] || FM_DATA.splits.all;
   const meta = FM_DATA.model_meta || {};
   const mcsMap = spObj.mcs_95_rel_wis || {};
-  const fmOrder = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v5_ood', 'ctsfm_base_v4_ood', 'ctsfm_base_v3_ood', 'chronos_bolt_base'];
+  const fmOrder = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'ctsfm_base_v4_ood', 'ctsfm_base_v3_ood', 'chronos_bolt_base'];
   const ucfbLeaders = ['CEP_C14_73f372b', 'ConformalAutoForecast', 'CSP_Ultra', 'ConformalAutoARIMA', 'Laplace_skaters'];
 
   const wrapperTag = (w) => {
@@ -556,10 +556,14 @@ function renderFMLeaderboard() {
   };
 
   const rows = [];
-  if (state.fmOod === 'postcutoff_v2' && FM_DATA.postcutoff_v2) {
-    const pcModels = FM_DATA.postcutoff_v2.models || {};
+  if ((state.fmOod === 'unified_743' && FM_DATA.unified_743) || (state.fmOod === 'postcutoff_407' && FM_DATA.postcutoff_407) || (state.fmOod === 'postcutoff_v2' && FM_DATA.postcutoff_v2)) {
+    const isAll743 = state.fmOod === 'unified_743';
+    const isPc407 = state.fmOod === 'postcutoff_407';
+    const packObj = isAll743 ? FM_DATA.unified_743 : (isPc407 ? FM_DATA.postcutoff_407 : FM_DATA.postcutoff_v2);
+    const pcModels = packObj.models || {};
     const wList = state.fmView === 'raw_only' ? ['Raw'] : (state.fmView === 'aci_only' ? ['ACI_CQR'] : ['Raw', 'ScaledCQR', 'ACI_CQR']);
-    for (const m of ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v5_ood', 'ctsfm_base_v4_ood', 'chronos_bolt_base']) {
+    const order8 = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'];
+    for (const m of order8) {
       const mObj = pcModels[m];
       if (!mObj) continue;
       for (const w of wList) {
@@ -577,16 +581,39 @@ function renderFMLeaderboard() {
           cov80: d.cov80,
           off80: d.pct_off5pp_80,
           isConformal: w !== 'Raw',
+          isUcfb: false,
+        });
+      }
+    }
+    if (packObj.conformal_baselines) {
+      for (const [bname, b] of Object.entries(packObj.conformal_baselines)) {
+        rows.push({
+          model: bname,
+          org: 'Training-Free',
+          oodNote: 'Zero GPU',
+          wrapper: 'UCFB v1',
+          rel_wis: b.rel_wis_7pil_gm,
+          mase: b.mase_7pil_gm,
+          cov95: b.cov95,
+          off95: b.pct_off5pp_95,
+          cov80: null,
+          off80: null,
+          isConformal: true,
+          isUcfb: true,
         });
       }
     }
     const k = state.sortKey || 'rel_wis';
     const dir = state.sortKey ? (state.sortDir === 'asc' ? 1 : -1) : 1;
     rows.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
-    callout.innerHTML = `<strong>FM-ConformalBench v1.1 · Fresh Post-Cutoff Expansion (185 Brand-New Deduplicated Datasets · All 7 Foundation Models · 521 Total Corpus):</strong> Confirms universal conformal calibration gains on 185 freshly ingested post-cutoff series across 6 pillars (zero overlap with UCFB 336; strict 100× fault penalty). Strictly causal <code>+ACI-CQR</code> slashes 95% miscalibration by <strong>73%–83%</strong> across all 7 models (<code>Chronos-3-Base</code> 69.7% → <strong>11.9%</strong>, 1 overflow fault; <code>TimesFM-3.0</code> 30.8% → <strong>8.1%</strong>), while our 83.2M zero-leak <code>CTSFM-Base v5</code> (0 faults, MASE <strong>0.7898</strong>, WIS <strong>0.7682</strong>) beats <code>CTSFM-Base v4</code>, <code>Chronos-2</code>, and 205M <code>Chronos-Bolt</code>.`;
+    if (isAll743) {
+      callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Full Unified Corpus (743 Unique Canonical Datasets · 7 Pillars · All 8 Strictly Causal Foundation Models · Uniform ConformalNaive Denominator):</strong> Combines all 336 UCFB v1 datasets + 407 fresh post-cutoff datasets (zero cross-split overlap; strict 100× fault penalty; <code>Chronos-3-Base</code> strictly <code>cross_learning=False</code>; <code>t0-gamma</code> 256M counterfactual delta = <code>0.0</code>). Strictly causal <code>+ACI-CQR</code> slashes 95% miscalibration by <strong>70%–86%</strong> across every single model (<code>Chronos-3-Base</code> 62.0% → <strong>8.7%</strong>, while <code>+ScaledCQR</code> improves its WIS to <strong>0.5751</strong> #1 overall; <code>TimesFM-3.0</code> 26.6% → <strong>3.9%</strong>; <code>t0-gamma</code> 13.3% → <strong>4.0%</strong>).`;
+    } else {
+      callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Fresh Post-Cutoff Expansion (407 Brand-New Deduplicated Datasets · All 8 Foundation Models + Training-Free Baselines):</strong> Zero overlap with UCFB 336 (185 v2 + 222 v3 delta; strict 100× fault penalty). Remarkably, training-free <code>CEP_C15_066f0fd</code> (0 faults, Zero GPU) achieves <strong>0.6080</strong> rel WIS and <strong>95.2%</strong> cov95 — <strong>outperforming every raw foundation model</strong> including Google <code>TimesFM-3.0</code> (0.6200), <code>t0-gamma</code> (0.6210), Amazon <code>Chronos-3-Base</code> (0.6225), and <code>TiRex-35M</code> (0.6422). Strictly causal <code>+ACI-CQR</code> cuts FM miscalibration by <strong>71%–87%</strong> across all 8 models.`;
+    }
     thead.innerHTML = `<tr>
-      <th>#</th><th>Foundation Model</th><th>Wrapper</th>
-      ${thSort('rel WIS (6P)', 'rel_wis')}
+      <th>#</th><th>Model</th><th>Wrapper</th>
+      ${thSort('rel WIS (7P)', 'rel_wis')}
       ${thSort('MASE', 'mase')}
       ${thSort('Cov95', 'cov95')}
       ${thSort('Off >5pp (95%)', 'off95')}
@@ -594,19 +621,19 @@ function renderFMLeaderboard() {
       ${thSort('Off >5pp (80%)', 'off80')}
     </tr>`;
     tbody.innerHTML = rows.map((r, idx) => {
-      const barCol = r.isConformal ? 'linear-gradient(90deg,#10b981,#38bdf8)' : '#f87171';
+      const barCol = r.isUcfb ? 'linear-gradient(90deg,#06b6d4,#38bdf8)' : (r.isConformal ? 'linear-gradient(90deg,#10b981,#38bdf8)' : '#f87171');
       const off95Cls = r.off95 <= 10 ? 'cov-ok' : (r.off95 >= 20 ? 'cov-bad' : '');
-      const off80Cls = r.off80 <= 22 ? 'cov-ok' : (r.off80 >= 40 ? 'cov-bad' : '');
-      return `<tr class="${r.wrapper === 'ACI_CQR' ? 'row-mcs' : ''}">
+      const off80Cls = r.off80 !== null ? (r.off80 <= 22 ? 'cov-ok' : (r.off80 >= 40 ? 'cov-bad' : '')) : '';
+      return `<tr class="${r.wrapper === 'ACI_CQR' || r.isUcfb ? 'row-mcs' : ''}">
         <td>${rankBadge(idx)}</td>
-        <td><span class="method-cell"><strong>${r.model}</strong><span class="fam-tag ${r.oodNote ? 'fam-cspv' : 'fam-sf'}">${r.oodNote || r.org}</span></span></td>
+        <td><span class="method-cell"><strong>${r.model}</strong><span class="fam-tag ${r.isUcfb ? 'fam-cep' : (r.oodNote ? 'fam-cspv' : 'fam-sf')}">${r.oodNote || r.org}</span></span></td>
         <td>${wrapperTag(r.wrapper)}</td>
         <td class="mono"><div class="score-cell"><strong>${r.rel_wis.toFixed(4)}</strong>${sparkBar(r.rel_wis, 0.95, barCol)}</div></td>
         <td class="mono">${r.mase.toFixed(4)}</td>
         <td class="mono ${Math.abs(r.cov95 - 0.95) <= 0.015 ? 'cov-ok' : (Math.abs(r.cov95 - 0.95) >= 0.03 ? 'cov-bad' : '')}">${(r.cov95 * 100).toFixed(1)}%</td>
         <td class="mono ${off95Cls}"><strong>${r.off95.toFixed(1)}%</strong></td>
-        <td class="mono">${(r.cov80 * 100).toFixed(1)}%</td>
-        <td class="mono ${off80Cls}"><strong>${r.off80.toFixed(1)}%</strong></td>
+        <td class="mono">${r.cov80 !== null ? (r.cov80 * 100).toFixed(1) + '%' : '—'}</td>
+        <td class="mono ${off80Cls}">${r.off80 !== null ? '<strong>' + r.off80.toFixed(1) + '%</strong>' : '—'}</td>
       </tr>`;
     }).join('');
   } else if (state.fmOod !== 'all') {
@@ -720,7 +747,7 @@ function renderFMLeaderboard() {
       baseSorted.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
     }
 
-    callout.innerHTML = `<strong>FM-ConformalBench v1.1 · Does Conformal Prediction Make Foundation Models Better? · split = <code>${spKey}</code> (${spObj.n_units} UCFB datasets, 7 equal-weight pillars, exact 11-alpha WIS vs <code>SplitConformal</code>):</strong> Strictly causal <code>+ACI-CQR</code> slashes per-dataset 95% miscalibration by <strong>69%–88%</strong> across all evaluated TSFMs (<code>TimesFM-3.0</code> 27.7% → <strong>3.3%</strong>; <code>Chronos-3-Base</code> 59.8% → <strong>9.5%</strong> &amp; <strong>−23.3% IS95</strong> under CQR), while training-free <code>CEP_C14_73f372b</code> leads overall MASE (<strong>0.3863</strong>) and hits <strong>0.5834</strong> rel WIS inside the same 95% MCS. Our zero-leak <code>CTSFM-Base v5</code> (83M, ctx 1,024) reaches <strong>0.6003</strong> lockbox WIS (+CQR), beating <code>Chronos-2</code> and <code>TiRex-35M</code>. <em>Causality note:</em> <code>Chronos-3-Base</code> is run strictly with <code>cross_learning=False</code>. <a href="paper/FM_ConformalBench_v1_Preprint.pdf?v=1.1" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read FM-ConformalBench v1.1 Paper (PDF) ↗</a>`;
+    callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Does Conformal Prediction Make Foundation Models Better? · split = <code>${spKey}</code> (${spObj.n_units} UCFB datasets, 7 equal-weight pillars, exact 11-alpha WIS vs <code>SplitConformal</code>):</strong> Strictly causal <code>+ACI-CQR</code> slashes per-dataset 95% miscalibration by <strong>69%–88%</strong> across all 8 frontier TSFMs (including Google <code>TimesFM-3.0</code>, Amazon <code>Chronos-3-Base</code>, The Forecasting Company <code>t0-gamma 256M</code>, NX-AI <code>TiRex-35M</code>, and zero-leak <code>CTSFM-Large v6 / Base v5</code>), while training-free <code>CEP_C14_73f372b</code> leads overall MASE (<strong>0.3863</strong>) and hits <strong>0.5834</strong> rel WIS inside the same 95% MCS. Use <strong>Full Corpus (743 DS)</strong> or <strong>Fresh Post-Cutoff (407 DS)</strong> above to inspect the full 743-dataset expansion. <em>Causality note:</em> <code>Chronos-3-Base</code> is run strictly with <code>cross_learning=False</code>; <code>t0-gamma</code> verified <code>0.0</code> counterfactual delta. <a href="paper/FM_ConformalBench_v1_Preprint.pdf?v=1.1" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read FM-ConformalBench Paper (PDF) ↗</a>`;
 
     thead.innerHTML = `<tr>
       <th>#</th><th>Model</th><th>Wrapper</th>
@@ -860,22 +887,26 @@ function renderCalibBenchLeaderboard() {
     }).join('');
   } else {
     const p3 = p.pillar3_tsfm_summary;
-    callout.innerHTML = `<strong>${p3.title}:</strong> ${p3.headline} Switch to the <strong>Foundation Models + CP · 521 DS</strong> tab for full 336 UCFB + 185 Post-Cutoff wrapper filters and interactive Plotly diagnostics.`;
+    const srcMap = p3.all_743 || p3.postcutoff_v2;
+    const is743 = Boolean(p3.all_743);
+    callout.innerHTML = `<strong>${p3.title}:</strong> ${p3.headline} Switch to the <strong>Foundation Models + CP · 743 DS</strong> tab for full 743-dataset, 407 post-cutoff, and 336 UCFB wrapper filters plus interactive Plotly diagnostics.`;
     thead.innerHTML = `<tr>
-      <th>#</th><th>TSFM Architecture</th><th>Raw rel WIS (185 PC2)</th><th>MASE</th>
+      <th>#</th><th>TSFM Architecture</th><th>${is743 ? 'Raw rel WIS (743 DS)' : 'Raw rel WIS (185 PC2)'}</th><th>MASE</th>
       <th>Raw Off &gt;5pp (95%)</th><th>+ScaledCQR Off95</th><th>+ACI-CQR Off95</th>
       <th>Raw Off &gt;5pp (80%)</th><th>+ACI-CQR Off80</th>
     </tr>`;
     const names = {
       timesfm_3_0: 'TimesFM-3.0 (Google, 200M)',
       chronos_3_base: 'Chronos-3-Base (Causal, 1 flt)',
+      t0_gamma: 't0-gamma (Forecasting Co., 256M)',
       tirex_35m: 'TiRex-35M (NX-AI)',
       chronos_2: 'Chronos-2 (Amazon, 120M)',
+      ctsfm_large_v6_ood: 'CTSFM-Large v6 (185M, 100% OOD)',
       ctsfm_base_v5_ood: 'CTSFM-Base v5 (83M, 100% OOD)',
       ctsfm_base_v4_ood: 'CTSFM-Base v4 (42M, 100% OOD)',
       chronos_bolt_base: 'Chronos-Bolt-Base (205M)',
     };
-    tbody.innerHTML = Object.entries(p3.postcutoff_v2).map(([m, obj], idx) => {
+    tbody.innerHTML = Object.entries(srcMap).map(([m, obj], idx) => {
       const r = obj.wrappers.Raw, sc = obj.wrappers.ScaledCQR, ac = obj.wrappers.ACI_CQR;
       return `<tr class="${idx < 3 ? 'row-mcs' : ''}">
         <td>${rankBadge(idx)}</td>
@@ -1534,7 +1565,7 @@ function renderFMDumbbell() {
   if (!el || !FM_DATA || !window.Plotly) return;
   const fms = FM_DATA.splits.all.fm_models;
   const meta = FM_DATA.model_meta || {};
-  const order = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v5_ood', 'ctsfm_base_v4_ood', 'ctsfm_base_v3_ood', 'chronos_bolt_base'].filter(m => fms[m]);
+  const order = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'].filter(m => fms[m]);
   const labels = order.map(m => `${meta[m]?.label || m} (${meta[m]?.org || ''})`);
 
   const metric = state.fmChartMetric || 'off95';
@@ -1649,7 +1680,7 @@ function renderFMPillarHeatmap() {
   if (!el || !FM_DATA || !window.Plotly) return;
   const fms = FM_DATA.splits.all.fm_models;
   const meta = FM_DATA.model_meta || {};
-  const order = ['timesfm_3_0', 'chronos_3_base', 'tirex_35m', 'chronos_2', 'ctsfm_base_v5_ood', 'ctsfm_base_v4_ood', 'ctsfm_base_v3_ood', 'chronos_bolt_base'].filter(m => fms[m]);
+  const order = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'].filter(m => fms[m]);
   const pillars = Object.keys(PILLAR_LABELS);
   const xLabels = pillars.map(p => PILLAR_LABELS[p].replace(' & ', '/'));
   const yLabels = order.map(m => `${meta[m]?.label || m} (+ScaledCQR)`);
@@ -1754,16 +1785,16 @@ function getSharePayload(key) {
     return {
       label: 'Export & Share Chart',
       url: 'https://conformalbenchmark.org/?track=fm#fm-conformal-charts',
-      title: 'FM-ConformalBench v1.0: Conformal Prediction Slashes Foundation Model Miscalibration by 69%–88% Across 336 Datasets',
-      text: 'Do Time-Series Foundation Models need conformal prediction? Across 336 UCFB datasets & 6 frontier TSFMs (TimesFM-3.0, Chronos-3, TiRex, Chronos-2, Chronos-Bolt, CTSFM-v3), raw 95% miscalibration hits 17.3%–59.8%. Strictly causal ACI-CQR slashes it by 69%–88% across every architecture.',
+      title: 'FM-ConformalBench v1.2: Conformal Prediction Slashes Foundation Model Miscalibration by 70%–86% Across 743 Datasets',
+      text: 'Do Time-Series Foundation Models need conformal prediction? Across 743 datasets & 8 frontier TSFMs (TimesFM-3.0, Chronos-3, t0-gamma 256M, TiRex, Chronos-2, Chronos-Bolt, CTSFM-Large v6 / Base v5), raw 95% miscalibration hits 13.3%–62.0%. Strictly causal ACI-CQR slashes it by 70%–86% across every architecture.',
     };
   }
   if (key === 'fm_heatmap') {
     return {
       label: 'Export & Share Chart',
       url: 'https://conformalbenchmark.org/?track=fm#fm-pillar-section',
-      title: 'FM-ConformalBench v1.0: 7-Pillar Relative WIS Across 6 Frontier Time-Series Foundation Models (N = 336)',
-      text: '7-Pillar Relative WIS across 336 UCFB datasets for TimesFM-3.0, Chronos-3-Base (causal), TiRex-35M, Chronos-2, CTSFM-Base v3 (100% OOD), and Chronos-Bolt-Base — live interactive diagnostics on ConformalBenchmark.org.',
+      title: 'FM-ConformalBench v1.2: 7-Pillar Relative WIS Across 8 Frontier Time-Series Foundation Models (N = 336 UCFB / 743 Total)',
+      text: '7-Pillar Relative WIS across TimesFM-3.0, Chronos-3-Base (causal), t0-gamma (256M), TiRex-35M, Chronos-2, CTSFM-Large v6 / Base v5 (100% OOD), and Chronos-Bolt-Base — live interactive diagnostics on ConformalBenchmark.org.',
     };
   }
   if (key === 'leaderboard') {
@@ -1771,8 +1802,8 @@ function getSharePayload(key) {
       return {
         label: 'Share Foundation Model Results',
         url: 'https://conformalbenchmark.org/?track=fm#leaderboards',
-        title: 'FM-ConformalBench v1.0 (336 UCFB Datasets): Conformal Prediction Slashes TSFM Miscalibration by 69%–88%',
-        text: 'FM-ConformalBench v1.0 across all 336 UCFB datasets: Raw TSFMs fail 95% calibration on 17.3%–59.8% of datasets; strictly causal ACI-CQR cuts miscalibration by 69%–88%, CQR cuts Chronos-3 IS95 by -23.3%, and training-free CEP_C9 leads overall MASE (0.4055).',
+        title: 'FM-ConformalBench v1.2 (743 Datasets · 8 FMs): Conformal Prediction Slashes TSFM Miscalibration by 70%–86%',
+        text: 'FM-ConformalBench v1.2 across 743 datasets (336 UCFB + 407 post-cutoff) & 8 strictly causal TSFMs: Raw FMs fail 95% calibration on 13.3%–62.0% of datasets; ACI-CQR cuts miscalibration by 70%–86%, and training-free CEP_C15 beats every raw FM on the 407 post-cutoff datasets (0.6080 WIS).',
       };
     }
     if (state.track === 'track_i') {
@@ -1874,8 +1905,8 @@ function renderShareBars() {
 async function init() {
   const [resp, fmResp, calResp, intResp, amResp, prResp, tbResp] = await Promise.all([
     fetch('data/ucfb_v1_data.json?v=1.5'),
-    fetch('data/fm_conformal_v1_data.json?v=1.2').catch(() => null),
-    fetch('data/calib_bench_v1_data.json?v=1.1').catch(() => null),
+    fetch('data/fm_conformal_v1_data.json?v=1.3').catch(() => null),
+    fetch('data/calib_bench_v1_data.json?v=1.2').catch(() => null),
     fetch('data/intermittent_v1_data.json').catch(() => null),
     fetch('data/automl_v1_data.json').catch(() => null),
     fetch('data/prophet_v1_data.json').catch(() => null),
