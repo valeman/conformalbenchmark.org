@@ -1667,7 +1667,7 @@ function renderFMDumbbell() {
       tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
     },
     yaxis: {
-      range: [order.length - 0.35, -0.78],
+      range: [order.length - 0.35, -1.05],
       gridcolor: 'rgba(148, 163, 184, 0.08)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
       mirror: true,
@@ -1748,8 +1748,8 @@ function renderFMPillarHeatmap() {
     plot_bgcolor: '#0d1425',
     font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
     margin: { l: 195, r: 85, t: 28, b: 100 },
-    xaxis: { tickangle: -20, tickfont: { size: 11.5, color: '#e2e8f0' }, automargin: true },
-    yaxis: { autorange: 'reversed', tickfont: { size: 11.5, color: '#f8fafc' }, automargin: true },
+    xaxis: { range: [-0.5, xLabels.length - 0.5], tickangle: -20, tickfont: { size: 11.5, color: '#e2e8f0' }, automargin: true },
+    yaxis: { range: [yLabels.length - 0.5, -0.5], tickfont: { size: 11.5, color: '#f8fafc' }, automargin: true },
   };
 
   Plotly.newPlot(el, [trace], layout, {
