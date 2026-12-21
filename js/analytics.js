@@ -31,6 +31,7 @@
 
   var SISTER_DOMAINS = [
     'valeriy.ai',
+    'conformalprediction.com',
     'moderntimeseriesforecastingbook.com',
     'russianmathbooks.com',
     'dailymath.academy',
@@ -208,7 +209,7 @@
     window.gtag('set', 'linker', {
       domains: [
         'conformalbenchmark.org', 'conformalbench.org', 'conformalforecasting.org', 'openconformal.org',
-        'valeriy.ai', 'moderntimeseriesforecastingbook.com', 'hiddensovietai.com', 'russianmathbooks.com', 'dailymath.academy',
+        'conformalprediction.com', 'valeriy.ai', 'moderntimeseriesforecastingbook.com', 'hiddensovietai.com', 'russianmathbooks.com', 'dailymath.academy',
       ],
     });
     window.gtag('config', GA4_ID, { site_tag: SITE_TAG, anonymize_ip: true, send_page_view: true });
