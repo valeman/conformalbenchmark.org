@@ -562,7 +562,7 @@ function renderFMLeaderboard() {
     const packObj = isAll743 ? FM_DATA.unified_743 : (isPc407 ? FM_DATA.postcutoff_407 : FM_DATA.postcutoff_v2);
     const pcModels = packObj.models || {};
     const wList = state.fmView === 'raw_only' ? ['Raw'] : (state.fmView === 'aci_only' ? ['ACI_CQR'] : ['Raw', 'ScaledCQR', 'ACI_CQR']);
-    const order8 = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'];
+    const order8 = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v7_ood', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'];
     for (const m of order8) {
       const mObj = pcModels[m];
       if (!mObj) continue;
@@ -901,6 +901,7 @@ function renderCalibBenchLeaderboard() {
       t0_gamma: 't0-gamma (Forecasting Co., 256M)',
       tirex_35m: 'TiRex-35M (NX-AI)',
       chronos_2: 'Chronos-2 (Amazon, 120M)',
+      ctsfm_large_v7_ood: 'CTSFM-Large v7 (185M, 100% OOD)',
       ctsfm_large_v6_ood: 'CTSFM-Large v6 (185M, 100% OOD)',
       ctsfm_base_v5_ood: 'CTSFM-Base v5 (83M, 100% OOD)',
       ctsfm_base_v4_ood: 'CTSFM-Base v4 (42M, 100% OOD)',
