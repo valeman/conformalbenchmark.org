@@ -39,6 +39,15 @@ body {
 
 .container { max-width: 1260px; margin: 0 auto; padding: 0 24px; }
 code { font-family: var(--font-mono); font-size: 0.86em; color: #c7dcff; }
+a {
+  color: #7dd3fc;
+  text-decoration: underline;
+  text-decoration-color: rgba(125, 211, 252, 0.48);
+  text-underline-offset: 2px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+a:visited { color: #7dd3fc; }
+a:hover { color: #e0f2fe; text-decoration-color: #e0f2fe; }
 
 /* Sticky frosted navigation */
 .topbar {
@@ -515,6 +524,18 @@ h3 { font-size: 1.04rem; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.
 }
 .author-banner h3 { margin: 4px 0 6px; font-size: 1.08rem; color: #fff; }
 .author-banner p { margin: 0; color: var(--text-soft); font-size: 0.88rem; max-width: 720px; }
+.author-banner p a,
+.author-banner p a:visited {
+  color: #fde68a;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(253, 230, 138, 0.55);
+  text-underline-offset: 3px;
+}
+.author-banner p a:hover {
+  color: #ffffff;
+  text-decoration-color: #ffffff;
+}
 
 /* Accessible Model Submission Modal */
 .modal-backdrop {
