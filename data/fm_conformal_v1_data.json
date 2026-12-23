@@ -21507,6 +21507,16 @@
           }
         }
       }
+    },
+    "conformal_baselines": {
+      "CEP_C17_70e7c37": {
+        "n": 743,
+        "faults": 0,
+        "rel_wis_7pil_gm": 0.5842,
+        "mase_7pil_gm": 0.5276,
+        "cov95": 0.951,
+        "pct_off5pp_95": 7.8
+      }
     }
   },
   "postcutoff_407": {
@@ -22272,6 +22282,14 @@
       }
     },
     "conformal_baselines": {
+      "CEP_C17_70e7c37": {
+        "n": 407,
+        "faults": 0,
+        "rel_wis_7pil_gm": 0.6024,
+        "mase_7pil_gm": 0.5897,
+        "cov95": 0.9499,
+        "pct_off5pp_95": 8.4
+      },
       "CEP_C15_066f0fd": {
         "n": 407,
         "faults": 0,
@@ -23051,6 +23069,14 @@
       }
     },
     "conformal_baselines": {
+      "CEP_C17_70e7c37": {
+        "n": 222,
+        "faults": 0,
+        "rel_wis_7pil_gm": 0.5568,
+        "mase_7pil_gm": 0.5606,
+        "cov95": 0.9507,
+        "pct_off5pp_95": 5.9
+      },
       "CEP_C15_066f0fd": {
         "n": 222,
         "faults": 0,
@@ -23771,6 +23797,14 @@
       }
     },
     "conformal_baselines": {
+      "CEP_C17_70e7c37": {
+        "n": 185,
+        "faults": 0,
+        "rel_wis_7pil_gm": 0.654,
+        "mase_7pil_gm": 0.6559,
+        "cov95": 0.949,
+        "pct_off5pp_95": 11.4
+      },
       "CEP_C15_066f0fd": {
         "n": 185,
         "faults": 0,
@@ -23838,5 +23872,13 @@
     "raw_rel_crps": 0.6147,
     "win_rate_vs_laplace": 0.695,
     "notes": "Monotonic Track B progression: v3 0.8137 -> v4 0.7225 -> v5 0.6491 -> v6 0.6379 -> v7 0.6147 (-3.64% vs v6, -24.5% cumulative, 0 faults)"
+  },
+  "cep_c17_non_boom_588": {
+    "n": 588,
+    "faults": 0,
+    "rel_wis_7pil_gm": 0.6123,
+    "mase_7pil_gm": 0.5496,
+    "cov95": 0.9516,
+    "pct_off5pp_95": 7.5
   }
 }
