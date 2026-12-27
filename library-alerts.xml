@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>ConformalBenchmark.org — Conformal &amp; Forecasting Library Mathematical Alerts</title>
+    <link>https://conformalbenchmark.org/library-alerts</link>
+    <description>Commit-pinned mathematical advisories tracking empirical coverage collapses, in-sample residual defaults, missing Vovk (n+1) corrections, and calibration defects across open-source conformal prediction, forecasting, and reasoning-LLM libraries.</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 27 Dec 2026 21:35:00 GMT</lastBuildDate>
+    <atom:link href="https://conformalbenchmark.org/library-alerts.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>CMA-2026-005 (HIGH): Looped Transformers Raw Softmax Miscalibration (13.3%-16.8% Errors at &gt;=90% Conf) &amp; Overthinking Past L=5</title>
+      <link>https://conformalbenchmark.org/looped-conformal</link>
+      <guid isPermaLink="false">CMA-2026-005</guid>
+      <pubDate>Sun, 27 Dec 2026 21:30:00 GMT</pubDate>
+      <description>226,260 outputs from thinkingmachines/TML-d24-varloop-research audited under strict 50/50 split: Inductive Venn-Abers slashes ECE 70%-84% and CRC_VennAbers_p0 matches L=5 oracle accuracy (57.73%) at -17.3% loops.</description>
+    </item>
+    <item>
+      <title>CMA-2026-004 (HIGH): Conformal CV Default n_windows=2 Imposes 66.67% Mathematical Coverage Ceiling</title>
+      <link>https://conformalbenchmark.org/library-alerts</link>
+      <guid isPermaLink="false">CMA-2026-004</guid>
+      <pubDate>Sun, 27 Dec 2026 21:25:00 GMT</pubDate>
+      <description>Split conformal calibration with n_windows=2 caps finite-sample guarantees at n/(n+1)=66.67%, below user-requested 80%-95% intervals.</description>
+    </item>
+    <item>
+      <title>CMA-2026-003 (HIGH): darts@3654e67 Default Asymmetric MAPE &amp; Zero has_time=True in 655-Line CatBoost Wrapper</title>
+      <link>https://conformalbenchmark.org/library-alerts</link>
+      <guid isPermaLink="false">CMA-2026-003</guid>
+      <pubDate>Sun, 27 Dec 2026 21:20:00 GMT</pubDate>
+      <description>gridsearch() and ConformalModel.backtest() default to asymmetric MAPE; catboost_model.py (655 lines) passes has_time=True zero times.</description>
+    </item>
+    <item>
+      <title>CMA-2026-002 (CRITICAL): skforecast@2c13cb1 418 Pipeline Flags — In-Sample Residual Defaults, Missing (n+1) Quantiles, Frozen Widths</title>
+      <link>https://conformalbenchmark.org/library-alerts</link>
+      <guid isPermaLink="false">CMA-2026-002</guid>
+      <pubDate>Sun, 27 Dec 2026 21:15:00 GMT</pubDate>
+      <description>use_in_sample_residuals=True defaulted across 35 API entry points, bare np.quantile omitting Vovk (n+1), constant scalar width across horizons, and silent bound-swapping across 432 core files.</description>
+    </item>
+    <item>
+      <title>CMA-2026-001 (CRITICAL): sktime@a1bf0ac Inverted Residual Quantile Sign Collapses 99% Intervals to 0.53% Empirical Coverage</title>
+      <link>https://conformalbenchmark.org/library-alerts</link>
+      <guid isPermaLink="false">CMA-2026-001</guid>
+      <pubDate>Sun, 27 Dec 2026 21:10:00 GMT</pubDate>
+      <description>conformal.py:326-328 computes 0.5 - 0.5*coverage on absolute residuals, collapsing 99% nominal intervals to 0.53% empirical coverage (90% to 5.01%); BaseForecaster.score() hard-codes MAPE.</description>
+    </item>
+  </channel>
+</rss>
