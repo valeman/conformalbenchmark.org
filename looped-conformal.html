@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Looped Transformers: Venn-Abers &amp; Conformal Early-Exit — UCFB</title>
+  <meta name="description" content="Interactive Plotly benchmark on 226,260 looped-transformer outputs: Venn-Abers slashes ECE 70-84%, conformal set size exposes overthinking, and CRC saves 17.3% loops at zero accuracy loss." />
+  <meta name="theme-color" content="#070c18" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://conformalbenchmark.org/looped-conformal" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://conformalbenchmark.org/looped-conformal" />
+  <meta property="og:title" content="Inside the Loop, Calibrated: Venn-Abers &amp; Conformal Early-Exit — ConformalBenchmark.org" />
+  <meta property="og:description" content="226,260 outputs from thinkingmachines/TML-d24-varloop-research audited under strict 50/50 split: -70% to -84% ECE via Venn-Abers, conformal overthinking U-curve, and zero-loss CRC early-exit." />
+  <meta property="og:image" content="https://conformalbenchmark.org/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@predict_addict" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=1.2" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <meta name="ahrefs-site-verification" content="7eb9af75ea503a4db1e8cb433bdc1a4f3760916dea0523bc4fc92935d3dbe135" />
+  <script src="https://analytics.ahrefs.com/analytics.js" data-key="RLlsmONsYtM85WxbvZ0bbg" async></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" style="text-decoration:none;color:inherit">
+        <span class="brand-mark">UCFB</span>
+        <div>
+          <div class="brand-title">ConformalBenchmark.org</div>
+          <div class="brand-sub">Dual-Horizon · 7 Pillars · Canonical-Split</div>
+        </div>
+      </a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="/#leaderboards">Leaderboards</a>
+        <a href="/looped-conformal" style="color:#fff">Looped LLMs</a>
+        <a href="/library-alerts">Library Alerts</a>
+        <a href="/methodology">Methodology</a>
+        <a href="/metrics-guide">Metrics Guide</a>
+        <a href="https://conformalprediction.com/guides/looped-transformers-conformal-early-exit/?utm_source=conformalbenchmark&utm_medium=nav&utm_campaign=looped_conformal" target="_blank" rel="noopener" class="nav-author">CP Guide ↗</a>
+        <a href="https://valeman.gumroad.com/l/ml_forecasting_conformal_agent_skills_suite?utm_source=conformalbenchmark&utm_medium=nav&utm_campaign=looped_conformal" target="_blank" rel="noopener" class="nav-cta">Math Antivirus ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="badge-row">
+        <span class="pill pill-accent">Interactive Plotly Benchmark · 226,260 Outputs</span>
+        <span class="pill">thinkingmachines/TML-d24-varloop-research (26.4B MoE)</span>
+        <span class="pill">Strict 50/50 Question-Disjoint Split</span>
+      </div>
+      <h1>Inside the Loop, Calibrated: Venn-Abers &amp; Conformal Risk Control Early-Exit for Looped Transformers</h1>
+      <p class="hero-lead">
+        Looped transformers scale test-time intelligence by cycling middle layers <code>L = 1..16</code> times per token —
+        but raw softmax probabilities remain severely overconfident (<strong>13.3%–16.8% error rate</strong> at <code>&ge;90%</code>
+        stated confidence on MMLU-Pro &amp; BBH), and looping past the optimum causes <em>overthinking</em>.
+        Auditing all <strong>226,260</strong> MIT-licensed outputs (<code>28,088</code> questions) shows that
+        <strong>Inductive Venn-Abers</strong> cuts ECE by <strong>70%–84%</strong> (including zero-shot transfer from <code>L=3</code> to <code>L=10/16</code>),
+        <strong>90% Conformal Prediction Set Size</strong> exposes the exact overthinking U-curve, and
+        <strong>Conformal Risk Control (CRC) on Venn-Abers <code>p0</code></strong> matches peak <code>L=5</code> oracle accuracy (<code>57.73%</code>) while cutting loop passes by <strong>17.3%</strong>.
+      </p>
+
+      <div class="cta-row">
+        <a href="https://conformalprediction.com/guides/looped-transformers-conformal-early-exit/?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=looped_conformal" target="_blank" rel="noopener" class="btn-primary">Read Full Technical Guide &amp; Python Code ↗</a>
+        <a href="/data/looped_conformal_v1_data.json" target="_blank" rel="noopener" class="btn-secondary">Download Raw Verified JSON</a>
+        <a href="/library-alerts" class="btn-secondary">View Library Defect Alerts →</a>
+        <a href="https://valeman.gumroad.com/l/applied_conformal_prediction_pro?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=looped_conformal" target="_blank" rel="noopener" class="btn-secondary">Applied Conformal Prediction Pro ↗</a>
+      </div>
+
+      <div class="kpi-grid" style="margin-top:24px;">
+        <div class="kpi-card kpi-accent">
+          <div class="kpi-label">ECE Reduction (MMLU-Pro + BBH)</div>
+          <div class="kpi-value">-70% to -84%</div>
+          <div class="kpi-foot">Raw <code>0.1423 &rarr; 0.0266</code> (L=1), <code>0.0990 &rarr; 0.0158</code> (L=2), <code>0.0895 &rarr; 0.0207</code> (L=10)</div>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <div class="kpi-label">Zero-Loss CRC Early-Exit (&alpha;=0.5%)</div>
+          <div class="kpi-value">57.73% · -17.3%</div>
+          <div class="kpi-foot"><strong>+0.00 pp</strong> vs fixed L=5 oracle · <code>0.21%</code> excess err (&le;0.5%) · <code>-12.4%</code> H100 latency</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Zero-Shot Cross-Depth Transfer</div>
+          <div class="kpi-value">L=3 &rarr; L=16</div>
+          <div class="kpi-foot">Fit Venn-Abers once at <code>L=3</code> &rarr; <code>ECE=0.0226</code> at L=10 (Bench), <code>0.0117</code> at L=16 (Main)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Conformal Overthinking U-Curve</div>
+          <div class="kpi-value">5.39 &rarr; 3.62 &rarr; 3.76</div>
+          <div class="kpi-foot">90% LAC set size hits exact minimum at <code>L=5</code> then widens monotonically through <code>L=16</code></div>
+        </div>
+      </div>
+
+      <div class="prose-card" style="margin-top:28px;">
+        <h2>Chart 1 · Calibration Collapse &amp; Venn-Abers Repair Across Loop Depths (MMLU-Pro + BBH)</h2>
+        <p>Raw softmax Expected Calibration Error (15-bin ECE) vs. out-of-sample Inductive Venn-Abers ECE on <code>3,317</code> sealed test questions (strictly disjoint from the <code>3,316</code> calibration questions). Notice raw ECE rebounds upward at OOD depth <code>L=10</code> while Venn-Abers stays flat near <code>0.02</code> — even when fitted only at <code>L=3</code>.</p>
+        <div id="chart-ece" style="width:100%;height:400px;"></div>
+      </div>
+
+      <div class="prose-card" style="margin-top:24px;">
+        <h2>Chart 2 · Conformal Set Size (LAC 90%) Exposes the Exact Overthinking U-Curve</h2>
+        <p>Finite-sample split conformal prediction sets (verified <code>89.5%–90.3%</code> empirical coverage across every depth) measure true distributional sharpness. On both real benchmarks and the <code>21,455</code>-question synthetic suite, set size hits its exact global minimum at <strong><code>L = 5</code></strong> and widens monotonically from <code>L = 6</code> through <code>L = 16</code>.</p>
+        <div id="chart-setsize" style="width:100%;height:400px;"></div>
+      </div>
+
+      <div class="prose-card" style="margin-top:24px;">
+        <h2>Chart 3 · Conformal Risk Control Early-Exit Pareto Frontier (MMLU-Pro + BBH vs. Oracle L=5)</h2>
+        <p>Sealed test accuracy vs. average loop passes used per question. <strong><code>CRC_VennAbers_p0</code></strong> satisfies all 4 finite-sample risk budgets (<code>0.5%, 1%, 2%, 5%</code>) and strictly dominates both ad-hoc raw softmax thresholds and uncalibrated CRC.</p>
+        <div id="chart-pareto" style="width:100%;height:430px;"></div>
+      </div>
+
+      <div class="prose-card" style="margin-top:24px;">
+        <h2>Verified Benchmark Summary Table (MMLU-Pro + BBH · Sealed Test N = 3,317)</h2>
+        <div style="overflow-x:auto;">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Early-Exit Method</th>
+                <th>Sealed Acc</th>
+                <th>vs. L=5 Oracle</th>
+                <th>Excess Error</th>
+                <th>Target &alpha;</th>
+                <th>Avg Loops</th>
+                <th>Loops Saved</th>
+                <th>H100 Latency Saved</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Fixed L = 5 (Oracle)</td><td>57.73%</td><td>+0.00 pp</td><td>0.00%</td><td>—</td><td>5.00</td><td>0.0%</td><td>0.0%</td></tr>
+              <tr><td>Fixed L = 3 (RL depth)</td><td>57.46%</td><td>-0.27 pp</td><td>3.74%</td><td>—</td><td>3.00</td><td>40.0%</td><td>29.1%</td></tr>
+              <tr><td>Ad-Hoc Raw Softmax (&tau; = 0.90)</td><td>57.61%</td><td>-0.12 pp</td><td>0.24%</td><td>ad-hoc</td><td>4.37</td><td>12.7%</td><td>8.9%</td></tr>
+              <tr style="background:rgba(16,185,129,0.12);"><td><strong>CRC_VennAbers_p0 (&alpha; = 0.5%)</strong></td><td><strong>57.73%</strong></td><td><strong>+0.00 pp</strong></td><td><strong>0.21%</strong></td><td><strong>0.5% OK</strong></td><td><strong>4.14</strong></td><td><strong>17.3%</strong></td><td><strong>12.4%</strong></td></tr>
+              <tr><td>CRC_RawSoftmax (&alpha; = 0.5%)</td><td>57.43%</td><td>-0.30 pp</td><td>0.51%</td><td>0.5% miss</td><td>4.25</td><td>15.1%</td><td>10.6%</td></tr>
+              <tr><td><strong>CRC_VennAbers_p0 (&alpha; = 1.0%)</strong></td><td>57.31%</td><td>-0.42 pp</td><td><strong>0.84%</strong></td><td><strong>1.0% OK</strong></td><td>3.88</td><td>22.4%</td><td>15.9%</td></tr>
+              <tr><td><strong>CRC_VennAbers_p0 (&alpha; = 5.0%)</strong></td><td>56.01%</td><td>-1.72 pp</td><td><strong>3.50%</strong></td><td><strong>5.0% OK</strong></td><td>3.09</td><td>38.1%</td><td>27.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px;font-size:0.85rem;opacity:0.85;">
+          <strong>Attribution &amp; Provenance:</strong> Raw model outputs sourced under MIT license from <code>harris-nyc/inside-the-loop</code> (evaluating <code>thinkingmachines/TML-d24-varloop-research</code>). Conformal calibration, Venn-Abers evaluation, prediction-set analysis, and CRC early-exit verification executed under strict question-disjoint splits by Valery Manokhin, PhD, MBA, CQF. Research &amp; educational benchmark only; no warranty.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Copyright &copy; 2026 Valery Manokhin. All rights reserved. · <a href="/">ConformalBenchmark.org</a> · <a href="/library-alerts">Library Alerts</a> · <a href="https://conformalprediction.com/" target="_blank" rel="noopener">ConformalPrediction.com</a> · <a href="https://conformalquant.com/" target="_blank" rel="noopener">ConformalQuant.com</a> · <a href="https://valeriy.ai/" target="_blank" rel="noopener">valeriy.ai</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (async function () {
+      const resp = await fetch('/data/looped_conformal_v1_data.json');
+      const data = await resp.json();
+      const b = data.benchmarks;
+      const m = data.main;
+
+      const darkLayout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(15,23,42,0.55)',
+        font: { color: '#e2e8f0', family: 'Inter, system-ui, sans-serif', size: 12 },
+        margin: { l: 58, r: 24, t: 32, b: 48 },
+        xaxis: { gridcolor: 'rgba(148,163,184,0.16)', zerolinecolor: 'rgba(148,163,184,0.25)' },
+        yaxis: { gridcolor: 'rgba(148,163,184,0.16)', zerolinecolor: 'rgba(148,163,184,0.25)' },
+        legend: { orientation: 'h', y: -0.22 }
+      };
+
+      // Chart 1: ECE Raw vs Venn-Abers (Benchmarks)
+      const bLoops = b.loops;
+      const rawEce = bLoops.map(L => b.exp1_calibration_and_sets[String(L)].raw_softmax.ece);
+      const vaEce = bLoops.map(L => b.exp1_calibration_and_sets[String(L)].venn_abers.ece);
+      const oodVal = b.exp1_ood_transfer.L3_to_L10.ece;
+
+      Plotly.newPlot('chart-ece', [
+        { x: bLoops, y: rawEce, name: 'Raw Softmax ECE (MMLU-Pro + BBH)', type: 'scatter', mode: 'lines+markers', line: { color: '#f97316', width: 3 }, marker: { size: 8 } },
+        { x: bLoops, y: vaEce, name: 'Inductive Venn-Abers ECE (-70% to -84%)', type: 'scatter', mode: 'lines+markers', line: { color: '#10b981', width: 3 }, marker: { size: 8 } },
+        { x: [10], y: [oodVal], name: 'Zero-Shot L=3 → L=10 Transfer (0.0226)', type: 'scatter', mode: 'markers', marker: { color: '#38bdf8', size: 13, symbol: 'diamond' } }
+      ], Object.assign({}, darkLayout, {
+        xaxis: Object.assign({}, darkLayout.xaxis, { title: 'Recurrent Loop Depth (L)', tickvals: bLoops }),
+        yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Expected Calibration Error (15-bin ECE, lower = better)', rangemode: 'tozero' })
+      }), { responsive: true, displayModeBar: false });
+
+      // Chart 2: Conformal Set Size U-Curve (Main + Benchmarks)
+      const mLoops = m.loops;
+      const mSizes = mLoops.map(L => m.exp1_calibration_and_sets[String(L)].conformal_sets.cov_90.avg_set_size);
+      const bSizes = bLoops.map(L => b.exp1_calibration_and_sets[String(L)].conformal_sets.cov_90.avg_set_size);
+
+      Plotly.newPlot('chart-setsize', [
+        { x: mLoops, y: mSizes, name: 'Synthetic Puzzles (N=21,455) · min 3.624 @ L=5', type: 'scatter', mode: 'lines+markers', line: { color: '#a855f7', width: 3 }, marker: { size: 8 } },
+        { x: bLoops, y: bSizes, name: 'MMLU-Pro + BBH (N=6,633) · min 3.056 @ L=5', type: 'scatter', mode: 'lines+markers', line: { color: '#38bdf8', width: 3 }, marker: { size: 8 } }
+      ], Object.assign({}, darkLayout, {
+        xaxis: Object.assign({}, darkLayout.xaxis, { title: 'Recurrent Loop Depth (L)', tickvals: mLoops }),
+        yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Avg 90% Split Conformal Set Size (LAC, lower = sharper)' }),
+        shapes: [{ type: 'line', x0: 5, x1: 5, y0: 2.9, y1: 5.5, line: { color: '#10b981', width: 1.5, dash: 'dot' } }],
+        annotations: [{ x: 5, y: 5.42, text: 'Optimal Sharpness (L=5) · Overthinking Past L=5 →', showarrow: false, font: { color: '#10b981', size: 11 }, xanchor: 'left' }]
+      }), { responsive: true, displayModeBar: false });
+
+      // Chart 3: CRC Early-Exit Pareto Frontier (Benchmarks vs L=5 Oracle)
+      const fixedKeys = ['fixed_L1', 'fixed_L2', 'fixed_L3', 'fixed_L5'];
+      const adhocKeys = ['raw_tau_0.70', 'raw_tau_0.80', 'raw_tau_0.90', 'raw_tau_0.95'];
+      const crcAlphas = ['alpha_0.050', 'alpha_0.020', 'alpha_0.010', 'alpha_0.005'];
+
+      const pt = (obj) => ({ x: obj.avg_loops, y: +(100 * obj.acc).toFixed(2) });
+      const fPts = fixedKeys.map(k => pt(b.exp2_fixed_baselines[k]));
+      const aPts = adhocKeys.map(k => pt(b.exp2_adhoc_raw_softmax[k]));
+      const vaPts = crcAlphas.map(k => pt(b.exp2_crc_early_exit.CRC_VennAbers_p0[k]));
+      const rsPts = crcAlphas.map(k => pt(b.exp2_crc_early_exit.CRC_RawSoftmax[k]));
+
+      Plotly.newPlot('chart-pareto', [
+        { x: fPts.map(p => p.x), y: fPts.map(p => p.y), text: ['L=1', 'L=2', 'L=3', 'L=5 (Oracle)'], name: 'Fixed Depth Baselines', type: 'scatter', mode: 'lines+markers+text', textposition: 'bottom right', line: { color: '#94a3b8', dash: 'dot', width: 2 }, marker: { size: 8 } },
+        { x: aPts.map(p => p.x), y: aPts.map(p => p.y), text: ['τ=0.70', 'τ=0.80', 'τ=0.90', 'τ=0.95'], name: 'Ad-Hoc Raw Softmax', type: 'scatter', mode: 'lines+markers', line: { color: '#f97316', width: 2 }, marker: { size: 8, symbol: 'square' } },
+        { x: rsPts.map(p => p.x), y: rsPts.map(p => p.y), name: 'CRC Raw Softmax', type: 'scatter', mode: 'lines+markers', line: { color: '#eab308', width: 2 }, marker: { size: 8, symbol: 'triangle-up' } },
+        { x: vaPts.map(p => p.x), y: vaPts.map(p => p.y), text: ['α=5%', 'α=2%', 'α=1%', 'α=0.5% (57.73%!)'], name: 'CRC + Venn-Abers p0 (Ours — 4/4 OK)', type: 'scatter', mode: 'lines+markers+text', textposition: 'top left', line: { color: '#10b981', width: 3.5 }, marker: { size: 11, symbol: 'diamond' } }
+      ], Object.assign({}, darkLayout, {
+        xaxis: Object.assign({}, darkLayout.xaxis, { title: 'Average Recurrent Loops Used Per Question (lower = faster & greener)' }),
+        yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Sealed Test Accuracy on MMLU-Pro + BBH (%)' })
+      }), { responsive: true, displayModeBar: false });
+    })();
+  </script>
+  <script src="/js/analytics.js" defer></script>
+</body>
+</html>
