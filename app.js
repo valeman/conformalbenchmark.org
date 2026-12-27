@@ -5,6 +5,7 @@ let INT_DATA = null;
 let AUTOML_DATA = null;
 let PROPHET_DATA = null;
 let TABULAR_DATA = null;
+let FM_TABULAR_DATA = null;
 let state = {
   track: 'track_a',
   split: 'all',
@@ -13,6 +14,11 @@ let state = {
   fmView: 'raw_aci',
   fmOod: 'all',
   fmChartMetric: 'off95',
+  tfmScope: 'all',
+  tfmX: 'amce',
+  tfmY: 'crps',
+  tfmStress: 'stress_bimodal_r_dep_x',
+  tfmSelected: null,
   calibPil: 'p1',
   intSub: 'prob',
   intSbc: 'all',
@@ -607,9 +613,9 @@ function renderFMLeaderboard() {
     const dir = state.sortKey ? (state.sortDir === 'asc' ? 1 : -1) : 1;
     rows.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
     if (isAll743) {
-      callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Full Unified Corpus (743 Unique Canonical Datasets · 7 Pillars · All 8 Strictly Causal Foundation Models · Uniform ConformalNaive Denominator):</strong> Combines all 336 UCFB v1 datasets + 407 fresh post-cutoff datasets (zero cross-split overlap; strict 100× fault penalty; <code>Chronos-3-Base</code> strictly <code>cross_learning=False</code>; <code>t0-gamma</code> 256M counterfactual delta = <code>0.0</code>). Strictly causal <code>+ACI-CQR</code> slashes 95% miscalibration by <strong>70%–86%</strong> across every single model (<code>Chronos-3-Base</code> 62.0% → <strong>8.7%</strong>, while <code>+ScaledCQR</code> improves its WIS to <strong>0.5751</strong> #1 overall; <code>TimesFM-3.0</code> 26.6% → <strong>3.9%</strong>; <code>t0-gamma</code> 13.3% → <strong>4.0%</strong>).`;
+      callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Full Unified Corpus (743 Unique Canonical Datasets · 7 Pillars · All 8 Strictly Causal Foundation Models · Uniform ConformalNaive Denominator):</strong> Combines all 336 UCFB v1 datasets + 407 fresh post-cutoff datasets (zero cross-split overlap; strict 100× fault penalty; <code>Chronos-3-Base</code> strictly <code>cross_learning=False</code>; <code>t0-gamma</code> 256M counterfactual delta = <code>0.0</code>). Training-free <code>CEP_C20_7P_fb95b17</code> (0 faults, Zero GPU) achieves <strong>0.5791</strong> 7P rel WIS and <strong>95.1%</strong> cov95 (<strong>7.7%</strong> off &gt;5pp — more than 2× fewer miscalibrated datasets than <code>Chronos-3-Base +ScaledCQR</code> at 0.5751 / 16.0%, while outperforming <code>Chronos-3-Base Raw</code> at 0.5943, <code>TimesFM-3.0 +ScaledCQR</code> at 0.5928, and <code>t0-gamma +ScaledCQR</code> at 0.5990). Strictly causal <code>+ACI-CQR</code> slashes 95% miscalibration by <strong>70%–86%</strong> across every single foundation model.`;
     } else {
-      callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Fresh Post-Cutoff Expansion (407 Brand-New Deduplicated Datasets · All 8 Foundation Models + Training-Free Baselines):</strong> Zero overlap with UCFB 336 (185 v2 + 222 v3 delta; strict 100× fault penalty). Remarkably, training-free <code>CEP_C15_066f0fd</code> (0 faults, Zero GPU) achieves <strong>0.6080</strong> rel WIS and <strong>95.2%</strong> cov95 — <strong>outperforming every raw foundation model</strong> including Google <code>TimesFM-3.0</code> (0.6200), <code>t0-gamma</code> (0.6210), Amazon <code>Chronos-3-Base</code> (0.6225), and <code>TiRex-35M</code> (0.6422). Strictly causal <code>+ACI-CQR</code> cuts FM miscalibration by <strong>71%–87%</strong> across all 8 models.`;
+      callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Fresh Post-Cutoff Expansion (407 Brand-New Deduplicated Datasets · All 8 Foundation Models + Training-Free Baselines):</strong> Zero overlap with UCFB 336 (185 v2 + 222 v3 delta; strict 100× fault penalty). Training-free <code>CEP_C20_7P_fb95b17</code> (0 faults, Zero GPU) ranks <strong>#1 overall</strong> at <strong>0.5964</strong> 7P rel WIS and <strong>95.0%</strong> cov95 (8.6% off &gt;5pp), outperforming every raw and conformalized foundation model including Amazon <code>Chronos-3-Base +ScaledCQR</code> (0.6072, 16.2% off), <code>Chronos-3-Base Raw</code> (0.6225, 63.9% off), <code>t0-gamma +ScaledCQR</code> (0.6362), Google <code>TimesFM-3.0 +ScaledCQR</code> (0.6433), and <code>TiRex-35M +ScaledCQR</code> (0.6638), winning <strong>5/7 pillars</strong> vs <code>Chronos-3-Base</code> and <strong>6/7 pillars</strong> vs <code>TimesFM-3.0</code>.`;
     }
     thead.innerHTML = `<tr>
       <th>#</th><th>Model</th><th>Wrapper</th>
@@ -926,6 +932,7 @@ function renderCalibBenchLeaderboard() {
 
 function renderLeaderboard() {
   const fmBar = document.getElementById('fm-toolbar');
+  const tfmBar = document.getElementById('tfm-toolbar');
   const calibBar = document.getElementById('calib-toolbar');
   const intBar = document.getElementById('intermittent-toolbar');
   const amBar = document.getElementById('automl-toolbar');
@@ -933,20 +940,26 @@ function renderLeaderboard() {
   const tbBar = document.getElementById('tabular-toolbar');
   const stdBar = document.getElementById('std-filter-toolbar');
   const isFm = state.track === 'track_f';
+  const isTfm = state.track === 'track_tfm';
   const isCal = state.track === 'track_c';
   const isInt = state.track === 'track_i';
   const isAm = state.track === 'track_m';
   const isPr = state.track === 'track_p';
   const isTb = state.track === 'track_t';
   if (fmBar) fmBar.style.display = isFm ? 'flex' : 'none';
+  if (tfmBar) tfmBar.style.display = isTfm ? 'flex' : 'none';
   if (calibBar) calibBar.style.display = isCal ? 'flex' : 'none';
   if (intBar) intBar.style.display = isInt ? 'flex' : 'none';
   if (amBar) amBar.style.display = isAm ? 'flex' : 'none';
   if (prBar) prBar.style.display = isPr ? 'flex' : 'none';
   if (tbBar) tbBar.style.display = isTb ? 'flex' : 'none';
-  if (stdBar) stdBar.style.display = (!isFm && !isCal && !isInt && !isAm && !isPr && !isTb) ? 'flex' : 'none';
+  if (stdBar) stdBar.style.display = (!isFm && !isTfm && !isCal && !isInt && !isAm && !isPr && !isTb) ? 'flex' : 'none';
   if (isFm) {
     renderFMLeaderboard();
+    return;
+  }
+  if (isTfm) {
+    renderFMTabularLeaderboard();
     return;
   }
   if (isCal) {
@@ -1918,7 +1931,7 @@ function renderShareBars() {
 }
 
 async function init() {
-  const [resp, fmResp, calResp, intResp, amResp, prResp, tbResp] = await Promise.all([
+  const [resp, fmResp, calResp, intResp, amResp, prResp, tbResp, tfmResp] = await Promise.all([
     fetch('data/ucfb_v1_data.json?v=1.5'),
     fetch('data/fm_conformal_v1_data.json?v=1.3').catch(() => null),
     fetch('data/calib_bench_v1_data.json?v=1.2').catch(() => null),
@@ -1926,10 +1939,14 @@ async function init() {
     fetch('data/automl_v1_data.json').catch(() => null),
     fetch('data/prophet_v1_data.json').catch(() => null),
     fetch('data/tabular_v1_data.json').catch(() => null),
+    fetch('data/fm_tabular_v1_data.json?v=1.0').catch(() => null),
   ]);
   DATA = await resp.json();
   if (fmResp && fmResp.ok) {
     FM_DATA = await fmResp.json();
+  }
+  if (tfmResp && tfmResp.ok) {
+    FM_TABULAR_DATA = await tfmResp.json();
   }
   if (calResp && calResp.ok) {
     CALIB_DATA = await calResp.json();
@@ -1952,6 +1969,8 @@ async function init() {
   const qTrack = (params.get('track') || '').toLowerCase();
   if (qTrack === 'fm' || qTrack === 'foundation' || qTrack === 'fm_conformal' || qTrack === 'track_f') {
     state.track = 'track_f';
+  } else if (qTrack === 'tfm' || qTrack === 'fm_tabular' || qTrack === 'tabular_fm' || qTrack === 'track_tfm') {
+    state.track = 'track_tfm';
   } else if (qTrack === 'calib' || qTrack === 'calibbench' || qTrack === 'calibration' || qTrack === 'track_c') {
     state.track = 'track_c';
   } else if (qTrack === 'intermittent' || qTrack === 'track_i' || qTrack === 'c') {
@@ -2018,6 +2037,39 @@ async function init() {
       btn.classList.add('active');
       state.fmChartMetric = btn.dataset.fmChart;
       renderFMDumbbell();
+    });
+  });
+  document.querySelectorAll('[data-tfm-scope]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tfm-scope]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.tfmScope = btn.dataset.tfmScope;
+      state.sortKey = null;
+      renderLeaderboard();
+    });
+  });
+  document.querySelectorAll('[data-tfm-y]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tfm-y]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.tfmY = btn.dataset.tfmY;
+      renderTFMPareto();
+    });
+  });
+  document.querySelectorAll('[data-tfm-x]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tfm-x]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.tfmX = btn.dataset.tfmX;
+      renderTFMPareto();
+    });
+  });
+  document.querySelectorAll('[data-tfm-stress]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tfm-stress]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.tfmStress = btn.dataset.tfmStress;
+      renderTFMStress();
     });
   });
   document.querySelectorAll('[data-int-sub]').forEach(btn => {
@@ -2269,7 +2321,346 @@ async function init() {
   renderParetoB();
   renderFMDumbbell();
   renderFMPillarHeatmap();
+  renderTFMPareto();
+  renderTFMMcbDsc();
+  renderTFMStress();
   renderShareBars();
+}
+
+const TFM_FAM_STYLE = {
+  tfm_cp: { color: '#10b981', symbol: 'star', cls: 'fam-cf', tag: 'TFM + CP' },
+  tfm_ft: { color: '#38bdf8', symbol: 'diamond', cls: 'fam-csp', tag: 'TFM Proper-FT' },
+  tfm_raw: { color: '#f43f5e', symbol: 'circle', cls: 'fam-lap', tag: 'TFM Raw' },
+  gbdt_cp: { color: '#22d3ee', symbol: 'square', cls: 'fam-cf', tag: 'GBDT + CP' },
+  gbdt_raw: { color: '#fb7185', symbol: 'x', cls: 'fam-lap', tag: 'GBDT Raw' },
+  rf_cp: { color: '#a78bfa', symbol: 'triangle-up', cls: 'fam-cp', tag: 'RF + CP' },
+  rf_raw: { color: '#f59e0b', symbol: 'triangle-down', cls: 'fam-amzn', tag: 'RF Raw' },
+  crepes: { color: '#fbbf24', symbol: 'hexagon', cls: 'fam-sf', tag: 'crepes CPS' },
+};
+
+function renderFMTabularLeaderboard() {
+  const thead = document.getElementById('lb-thead');
+  const tbody = document.getElementById('lb-tbody');
+  const callout = document.getElementById('track-callout');
+  if (!FM_TABULAR_DATA) {
+    callout.innerHTML = 'Loading Tabular FM + Conformal 2D Pareto dataset…';
+    return;
+  }
+  const mf = FM_TABULAR_DATA.manifest;
+  const prov = mf.provenance || {};
+  const isStress = state.tfmScope.startsWith('stress_');
+  const thSort = (label, key) => {
+    const active = state.sortKey === key;
+    const arrow = active ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+    return `<th class="sortable ${active ? 'sort-active' : ''}" data-sort="${key}">${label}${arrow}</th>`;
+  };
+
+  let rows;
+  if (isStress) {
+    const st = (FM_TABULAR_DATA.stress_regimes || {})[state.tfmScope];
+    rows = (st ? st.rows : []).map((r, i) => ({ ...r, _origRank: i }));
+    callout.innerHTML = `<strong>Tabular FM + Conformal Stress Regime · ${st ? st.name : state.tfmScope} (n = ${st ? st.n_rows : 1500}, 5-fold × 3 seeds):</strong> Tests distributional calibration where residual-exchangeability assumptions break. Compare <code>CRPS</code>, <code>Energy β=0.5</code>, <code>Fold AMCE</code>, <code>WSC90</code>, and <code>Width90</code>.`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Method</th>
+      ${thSort('CRPS ↓', 'crps')}
+      ${thSort('Energy β=0.5 ↓', 'energy_05')}
+      ${thSort('WIS ↓', 'wis')}
+      ${thSort('Log Score ↓', 'log_score')}
+      ${thSort('Fold AMCE ↓', 'amce')}
+      ${thSort('WSC90 ↑', 'wsc90')}
+      ${thSort('Cov90', 'cov90')}
+      ${thSort('Width90 ↓', 'width90')}
+      ${thSort('MCB ↓', 'mcb')}
+      ${thSort('DSC ↑', 'dsc')}
+    </tr>`;
+  } else {
+    rows = (FM_TABULAR_DATA.leaderboard || []).map((r, i) => {
+      const crpsUse = state.tfmScope === 'small' ? r.small_crps : (state.tfmScope === 'medium' ? r.medium_crps : r.crps);
+      const amceUse = state.tfmScope === 'small' ? r.small_amce : (state.tfmScope === 'medium' ? r.medium_amce : r.amce);
+      return { ...r, _crps: crpsUse, _amce: amceUse, _origRank: i };
+    });
+    const scopeTxt = state.tfmScope === 'small'
+      ? `Small subset (n ≤ 1,000 · ${mf.n_small_datasets} OpenML datasets)`
+      : (state.tfmScope === 'medium'
+        ? `Medium subset (n &gt; 1,000 · ${mf.n_medium_datasets} OpenML datasets)`
+        : `All ${mf.n_real_datasets} verified full-size OpenML regression datasets`);
+    const fmStatus = prov.colab_included
+      ? `Includes GPU Tabular Foundation Models (<code>${prov.tabpfn_version || 'TabPFN'}</code> &amp; <code>TabICLv2</code>) + tuned GBDTs/RF + <code>crepes</code> CPS.`
+      : `Classical GBDT/RF + <code>pyconformal</code> CQR + <code>crepes</code> Diff/Mondrian CPS live (${mf.n_real_datasets} OpenML + ${mf.n_stress_regimes} stress); GPU Tabular FM run queued for merge.`;
+    callout.innerHTML = `<strong>Tabular FM + Conformal 2D Pareto Track · ${scopeTxt} · OpenML 44963 Excluded · SHA-256 <code>${mf.manifest_sha256}</code>:</strong> ${fmStatus} Dataset-level paired Wilcoxon + Holm p-values vs. <code>CatBoost_MQ_Raw</code> (zero fold pseudoreplication). Click any row to highlight in the <strong>MCB vs. DSC</strong> chart below.`;
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Method</th>
+      ${thSort('CRPS ↓', '_crps')}
+      ${thSort('Energy β=0.5 ↓', 'energy_05')}
+      ${thSort('WIS ↓', 'wis')}
+      ${thSort('Log Score ↓', 'log_score')}
+      ${thSort('Fold AMCE ↓', '_amce')}
+      ${thSort('WSC90 ↑', 'wsc90')}
+      ${thSort('MCB ↓', 'mcb')}
+      ${thSort('DSC ↑', 'dsc')}
+      <th>2D Pareto</th>
+      ${thSort('Time (s)', 'wall_sec')}
+    </tr>`;
+  }
+
+  if (state.sortKey) {
+    const k = state.sortKey;
+    const dir = state.sortDir === 'asc' ? 1 : -1;
+    rows.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
+  } else if (!isStress) {
+    rows.sort((a, b) => a._crps - b._crps);
+  }
+
+  const maxCrps = Math.max(...rows.map(r => (isStress ? r.crps : r._crps)), 0.01) * 1.05;
+  tbody.innerHTML = rows.map((r, idx) => {
+    const st = TFM_FAM_STYLE[r.family] || { color: '#94a3b8', cls: 'fam-cp', tag: r.paradigm || 'Model' };
+    const isPareto = !isStress && r.pareto && r.pareto[`${state.tfmX}__${state.tfmY}`];
+    const crpsVal = isStress ? r.crps : r._crps;
+    const amceVal = isStress ? r.amce : r._amce;
+    const selectedCls = state.tfmSelected === r.method ? 'row-mcs' : (isPareto ? 'row-mcs' : '');
+    if (isStress) {
+      return `<tr class="${selectedCls}" data-tfm-row="${r.method}" style="cursor:pointer">
+        <td>${rankBadge(idx)}</td>
+        <td><span class="method-cell"><strong>${r.label || r.method}</strong><span class="fam-tag ${st.cls}">${st.tag}</span></span></td>
+        <td class="mono"><div class="score-cell"><strong>${crpsVal.toFixed(4)}</strong>${sparkBar(crpsVal, maxCrps, st.color)}</div></td>
+        <td class="mono">${Number(r.energy_05).toFixed(4)}</td>
+        <td class="mono">${Number(r.wis).toFixed(4)}</td>
+        <td class="mono">${Number(r.log_score).toFixed(4)}</td>
+        <td class="mono ${amceVal > 0.05 ? 'cov-bad' : 'cov-ok'}">${amceVal.toFixed(4)}</td>
+        <td class="mono ${r.wsc90 < 0.72 ? 'cov-bad' : 'cov-ok'}">${(r.wsc90 * 100).toFixed(1)}%</td>
+        <td class="mono">${(r.cov90 * 100).toFixed(1)}%</td>
+        <td class="mono">${Number(r.width90).toFixed(3)}</td>
+        <td class="mono">${Number(r.mcb).toFixed(4)}</td>
+        <td class="mono">${Number(r.dsc).toFixed(4)}</td>
+      </tr>`;
+    }
+    const paretoHtml = isPareto
+      ? `<span class="mcs-badge mcs-star">★ Pareto</span>`
+      : `<span class="mcs-badge mcs-out">p=${Number(r.p_amce_holm_vs_cbraw ?? 1).toFixed(3)}</span>`;
+    return `<tr class="${selectedCls}" data-tfm-row="${r.method}" style="cursor:pointer">
+      <td>${rankBadge(idx)}</td>
+      <td><span class="method-cell"><strong>${r.label || r.method}</strong><span class="fam-tag ${st.cls}">${st.tag}</span></span></td>
+      <td class="mono"><div class="score-cell"><strong>${crpsVal.toFixed(4)}</strong>${sparkBar(crpsVal, maxCrps, st.color)}</div></td>
+      <td class="mono">${Number(r.energy_05).toFixed(4)}</td>
+      <td class="mono">${Number(r.wis).toFixed(4)}</td>
+      <td class="mono">${Number(r.log_score).toFixed(4)}</td>
+      <td class="mono ${amceVal > 0.05 ? 'cov-bad' : 'cov-ok'}">${amceVal.toFixed(4)}</td>
+      <td class="mono ${r.wsc90 < 0.72 ? 'cov-bad' : 'cov-ok'}">${(r.wsc90 * 100).toFixed(1)}%</td>
+      <td class="mono">${Number(r.mcb).toFixed(4)}</td>
+      <td class="mono">${Number(r.dsc).toFixed(4)}</td>
+      <td>${paretoHtml}</td>
+      <td class="mono">${Number(r.wall_sec).toFixed(1)}s</td>
+    </tr>`;
+  }).join('');
+
+  thead.querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.sortKey === k) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = k;
+        state.sortDir = (k === 'wsc90' || k === 'dsc' || k === 'cov90') ? 'desc' : 'asc';
+      }
+      renderFMTabularLeaderboard();
+    });
+  });
+  tbody.querySelectorAll('tr[data-tfm-row]').forEach(tr => {
+    tr.addEventListener('click', () => {
+      state.tfmSelected = tr.dataset.tfmRow;
+      renderFMTabularLeaderboard();
+      renderTFMMcbDsc();
+      renderTFMPareto();
+    });
+  });
+}
+
+function renderTFMPareto() {
+  const el = document.getElementById('tfm-pareto-chart');
+  if (!el || !FM_TABULAR_DATA || typeof Plotly === 'undefined') return;
+  const rows = FM_TABULAR_DATA.leaderboard || [];
+  const yLabels = {
+    crps: 'Mean CRPS ↓ (20 OpenML Datasets)',
+    energy_05: 'Mean Energy Score β=0.5 ↓ (Heavy-Tail Sensitive)',
+    wis: 'Mean Weighted Interval Score (WIS) ↓',
+    log_score: 'Mean Negative Log Score (NLL) ↓',
+    cde: 'Mean Conditional Density Error (CDE) ↓',
+  };
+  const xLabel = state.tfmX === 'wsc90'
+    ? 'Worst-Slab Undercoverage Gap (max(0, 0.90 − WSC90)) ↓'
+    : 'Mean Fold-Level AMCE ↓ (Lower = Better Calibrated)';
+  const getX = r => (state.tfmX === 'wsc90' ? Math.max(0, 0.90 - r.wsc90) : r.amce);
+  const getY = r => r[state.tfmY];
+  const pKey = `${state.tfmX}__${state.tfmY}`;
+
+  // Group traces by paradigm for clean legend
+  const byFam = {};
+  rows.forEach(r => {
+    const f = r.family || 'other';
+    if (!byFam[f]) byFam[f] = [];
+    byFam[f].push(r);
+  });
+
+  const traces = [];
+  // Pareto frontier dashed connector
+  const pPts = rows.filter(r => r.pareto && r.pareto[pKey]).sort((a, b) => getX(a) - getX(b));
+  if (pPts.length >= 2) {
+    traces.push({
+      x: pPts.map(getX),
+      y: pPts.map(getY),
+      mode: 'lines',
+      name: '2D Pareto Frontier',
+      line: { color: '#10b981', width: 2.2, dash: 'dash' },
+      hoverinfo: 'skip',
+    });
+  }
+
+  Object.entries(byFam).forEach(([fam, fRows]) => {
+    const st = TFM_FAM_STYLE[fam] || { color: '#94a3b8', symbol: 'circle', tag: fam };
+    traces.push({
+      x: fRows.map(getX),
+      y: fRows.map(getY),
+      text: fRows.map(r => r.label || r.method),
+      customdata: fRows.map(r => [r.method, r.crps, r.energy_05, r.wis, r.log_score, r.amce, (r.wsc90 * 100).toFixed(1), r.mcb, r.dsc, r.wall_sec, r.pareto && r.pareto[pKey] ? '★ PARETO' : 'Dominated']),
+      mode: 'markers+text',
+      textposition: 'top center',
+      textfont: { size: 10, color: '#cbd5e1', family: 'Inter, sans-serif' },
+      name: st.tag,
+      marker: {
+        size: fRows.map(r => (r.method === state.tfmSelected ? 18 : (r.pareto && r.pareto[pKey] ? 14 : 11))),
+        color: st.color,
+        symbol: st.symbol,
+        line: {
+          color: fRows.map(r => (r.method === state.tfmSelected ? '#ffffff' : '#0f172a')),
+          width: fRows.map(r => (r.method === state.tfmSelected ? 2.5 : 1.5)),
+        },
+      },
+      hovertemplate:
+        '<b>%{text}</b> (%{customdata[10]})<br>' +
+        'CRPS: %{customdata[1]:.4f} · Energy β=0.5: %{customdata[2]:.4f}<br>' +
+        'WIS: %{customdata[3]:.4f} · Log Score: %{customdata[4]:.4f}<br>' +
+        'Fold AMCE: %{customdata[5]:.4f} · WSC90: %{customdata[6]}%<br>' +
+        'MCB: %{customdata[7]:.4f} · DSC: %{customdata[8]:.4f} · Time: %{customdata[9]:.1f}s' +
+        '<extra></extra>',
+    });
+  });
+
+  const layout = {
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(15,23,42,0.55)',
+    font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: 12 },
+    margin: { t: 24, r: 24, b: 56, l: 68 },
+    xaxis: { title: xLabel, gridcolor: 'rgba(148,163,184,0.14)', zeroline: false },
+    yaxis: { title: yLabels[state.tfmY] || state.tfmY, gridcolor: 'rgba(148,163,184,0.14)', zeroline: false },
+    legend: { orientation: 'h', y: -0.22, x: 0, font: { size: 11 } },
+    hovermode: 'closest',
+    annotations: [{
+      x: 0.02, y: 0.04, xref: 'paper', yref: 'paper',
+      text: '↙ Ideal corner: Lower AMCE + Lower Proper Score',
+      showarrow: false, font: { size: 11, color: '#10b981' },
+      bgcolor: 'rgba(16,185,129,0.10)', bordercolor: 'rgba(16,185,129,0.35)', borderpad: 5,
+    }],
+  };
+  Plotly.newPlot(el, traces, layout, { responsive: true, displaylogo: false });
+  if (el.on) {
+    el.on('plotly_click', ev => {
+      if (ev && ev.points && ev.points[0] && ev.points[0].customdata) {
+        state.tfmSelected = ev.points[0].customdata[0];
+        renderTFMPareto();
+        renderTFMMcbDsc();
+        if (state.track === 'track_tfm') renderFMTabularLeaderboard();
+      }
+    });
+  }
+}
+
+function renderTFMMcbDsc() {
+  const el = document.getElementById('tfm-mcb-dsc-chart');
+  if (!el || !FM_TABULAR_DATA || typeof Plotly === 'undefined') return;
+  const rows = [...(FM_TABULAR_DATA.leaderboard || [])].sort((a, b) => a.crps - b.crps);
+  const labels = rows.map(r => (r.method === state.tfmSelected ? `★ ${r.label || r.method}` : (r.label || r.method)));
+  const traces = [
+    {
+      y: labels,
+      x: rows.map(r => r.mcb),
+      name: 'MCB (Miscalibration Penalty ↓)',
+      type: 'bar',
+      orientation: 'h',
+      marker: { color: rows.map(r => (r.method === state.tfmSelected ? '#fb7185' : 'rgba(244,63,94,0.78)')) },
+      hovertemplate: '<b>%{y}</b><br>MCB: %{x:.5f}<extra></extra>',
+    },
+    {
+      y: labels,
+      x: rows.map(r => r.dsc),
+      name: 'DSC (Discrimination Skill ↑)',
+      type: 'bar',
+      orientation: 'h',
+      xaxis: 'x2',
+      marker: { color: rows.map(r => (r.method === state.tfmSelected ? '#34d399' : 'rgba(16,185,129,0.72)')) },
+      hovertemplate: '<b>%{y}</b><br>DSC: %{x:.5f}<extra></extra>',
+    },
+  ];
+  const layout = {
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(15,23,42,0.55)',
+    font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: 11 },
+    barmode: 'group',
+    margin: { t: 32, r: 16, b: 44, l: 195 },
+    yaxis: { autorange: 'reversed', gridcolor: 'rgba(148,163,184,0.10)' },
+    xaxis: { title: 'MCB ↓ (Coral)', side: 'bottom', gridcolor: 'rgba(148,163,184,0.12)', domain: [0, 0.45] },
+    xaxis2: { title: 'DSC ↑ (Emerald)', side: 'bottom', gridcolor: 'rgba(148,163,184,0.12)', domain: [0.52, 1.0], anchor: 'y' },
+    legend: { orientation: 'h', y: 1.13, x: 0, font: { size: 10 } },
+  };
+  Plotly.newPlot(el, traces, layout, { responsive: true, displaylogo: false });
+}
+
+function renderTFMStress() {
+  const el = document.getElementById('tfm-stress-chart');
+  const note = document.getElementById('tfm-stress-note');
+  if (!el || !FM_TABULAR_DATA || typeof Plotly === 'undefined') return;
+  const st = (FM_TABULAR_DATA.stress_regimes || {})[state.tfmStress];
+  if (!st || !st.rows) return;
+  const rows = [...st.rows].sort((a, b) => a.crps - b.crps);
+  const noteMap = {
+    stress_bimodal_r_dep_x: '<strong>Bimodal R ⊥̸ X Stress Test:</strong> Residual-assumption <code>crepes</code> Diff-CPS inflates 90% width to <code>3.599</code> and collapses worst-slab coverage (<code>WSC90 = 59.1%</code>, <code>CRPS = 0.4919</code>), whereas <code>TabPFN v2 + pyconformal DCP</code> achieves <code>CRPS = 0.4287</code>, <code>AMCE = 0.0218</code>, <code>WSC90 = 80.9%</code>, and HPD-split multimodal sets with <strong>99.3% central-gap exclusion</strong> (length <code>1.225</code>, 2.94× sharper).',
+    stress_heteroscedastic_t3: '<strong>Heavy-Tail Heteroscedastic t₃ Stress Test:</strong> Tests tail calibration under heavy-kurtosis student-t₃ shocks with logistic variance shift across all 17 models.',
+    stress_localized_skew_var: '<strong>Localized Skew &amp; Variance Shift:</strong> Tests covariate-dependent sign-flipping exponential skew; residual CPS suffers large CRPS degradation compared to conformalized Tabular FMs and quantile conformalizers.',
+  };
+  if (note) note.innerHTML = noteMap[state.tfmStress] || st.name;
+
+  const labels = rows.map(r => r.label || r.method);
+  const traces = [
+    {
+      x: labels,
+      y: rows.map(r => r.crps),
+      name: 'CRPS ↓',
+      type: 'bar',
+      marker: { color: rows.map(r => (TFM_FAM_STYLE[r.family] || { color: '#38bdf8' }).color) },
+      hovertemplate: '<b>%{x}</b><br>CRPS: %{y:.4f}<extra></extra>',
+    },
+    {
+      x: labels,
+      y: rows.map(r => r.wsc90),
+      name: 'WSC90 ↑ (Target 0.90)',
+      type: 'scatter',
+      mode: 'lines+markers',
+      yaxis: 'y2',
+      line: { color: '#f8fafc', width: 2 },
+      marker: { size: 7, color: '#f8fafc' },
+      hovertemplate: '<b>%{x}</b><br>WSC90: %{y:.3f}<extra></extra>',
+    },
+  ];
+  const layout = {
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(15,23,42,0.55)',
+    font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: 11 },
+    margin: { t: 28, r: 48, b: 96, l: 50 },
+    xaxis: { tickangle: -28, gridcolor: 'rgba(148,163,184,0.10)' },
+    yaxis: { title: 'CRPS ↓', gridcolor: 'rgba(148,163,184,0.12)' },
+    yaxis2: { title: 'WSC90 ↑', overlaying: 'y', side: 'right', range: [0.45, 1.0], showgrid: false },
+    legend: { orientation: 'h', y: 1.12, x: 0, font: { size: 10 } },
+  };
+  Plotly.newPlot(el, traces, layout, { responsive: true, displaylogo: false });
 }
 
 init();
