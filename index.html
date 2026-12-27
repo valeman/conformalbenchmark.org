@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.5)</title>
-  <meta name="description" content="The open dual-horizon benchmark for conformal prediction and statistical probabilistic time-series forecasting: Track A (H=1, 336 canonical units across 7 equal-weight pillars) and Track B (H>1, 242 views / 2,534 windows) with 10,000-draw bootstrap CIs and 95% Model Confidence Sets." />
+  <title>ConformalBenchmark.org — Conformal Forecasting Benchmark</title>
+  <meta name="description" content="Dual-horizon benchmark for conformal prediction &amp; probabilistic time-series forecasting: Track A (H=1, 336 bases) &amp; Track B (H&gt;1, 242 views) with 95% MCS." />
   <meta name="theme-color" content="#070c18" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="canonical" href="https://conformalbenchmark.org/" />
+  <meta name="msvalidate.01" content="0C247324ED697431BAB346122DF7EA84" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://conformalbenchmark.org/" />
   <meta property="og:title" content="ConformalBenchmark.org — Unified Conformal Forecasting Benchmark (UCFB v1.5)" />
@@ -80,6 +81,11 @@
             "@type": "DataDownload",
             "encodingFormat": "application/json",
             "contentUrl": "https://conformalbenchmark.org/data/fm_conformal_v1_data.json"
+          },
+          {
+            "@type": "DataDownload",
+            "encodingFormat": "application/json",
+            "contentUrl": "https://conformalbenchmark.org/data/fm_tabular_v1_data.json"
           },
           {
             "@type": "DataDownload",
@@ -184,6 +190,8 @@
           <a href="#cite" class="btn-secondary">Cite This Benchmark (BibTeX)</a>
           <button type="button" class="btn-secondary" data-open-submit>+ Submit a Model</button>
           <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=about_author" target="_blank" rel="noopener" class="btn-author">About the Author (valeriy.ai) ↗</a>
+          <a href="https://valeman.gumroad.com/l/ml_forecasting_conformal_agent_skills_suite?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=cro_w3" target="_blank" rel="noopener" class="btn-primary">Mathematical Antivirus Skill Suite ↗</a>
+          <a href="https://valeman.gumroad.com/l/probabilistic_forecasting_with_conformal_prediction_pro?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=cro_w3" target="_blank" rel="noopener" class="btn-secondary">PFCP Pro Book ↗</a>
           <a href="https://github.com/valeman/ucfb" target="_blank" rel="noopener" class="pill">GitHub: valeman/ucfb</a>
           <a href="https://github.com/valeman/conformalforecasting" target="_blank" rel="noopener" class="pill">conformalforecasting v0.4.1</a>
           <a href="https://github.com/valeman/conformalnbeats" target="_blank" rel="noopener" class="pill">conformalnbeats v0.3.0</a>
@@ -262,7 +270,8 @@
             <div class="segmented" role="tablist" aria-label="Track selector">
               <button class="seg-btn active" data-track="track_a">Track A · H = 1 (WIS)</button>
               <button class="seg-btn" data-track="track_b">Track B · H &gt; 1 (CRPS / MSIS)</button>
-              <button class="seg-btn" data-track="track_f">Foundation Models + CP · 743 DS</button>
+              <button class="seg-btn" data-track="track_f">TS Foundation Models + CP · 743 DS</button>
+              <button class="seg-btn" data-track="track_tfm">Tabular FM + CP · 2D Pareto</button>
               <button class="seg-btn" data-track="track_c">CalibBench · 3 Pillars</button>
               <button class="seg-btn" data-track="track_i">Intermittent · 23 DS (FVA)</button>
               <button class="seg-btn" data-track="track_m">AutoML vs. AutoGluon · 24 DS</button>
@@ -310,6 +319,20 @@
           </div>
           <a href="#fm-conformal-charts" class="pill" style="text-decoration:none;white-space:nowrap">Jump to FM Charts ↓</a>
           <a href="paper/FM_ConformalBench_v1_Preprint.pdf?v=1.1" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">FM-ConformalBench Paper (PDF) ↗</a>
+          <a href="#cite" class="pill" data-jump-cite="fm" style="text-decoration:none;white-space:nowrap">Cite (.bib)</a>
+        </div>
+
+        <div class="int-toolbar" id="tfm-toolbar" style="display:none">
+          <div class="filter-pills" id="tfm-scope-filters" role="group" aria-label="Filter Tabular FM benchmark scope">
+            <button class="filter-btn active" data-tfm-scope="all">All 20 OpenML (Full-Size)</button>
+            <button class="filter-btn" data-tfm-scope="small">Small (n ≤ 1,000 · 8 DS)</button>
+            <button class="filter-btn" data-tfm-scope="medium">Medium (n &gt; 1,000 · 12 DS)</button>
+            <button class="filter-btn" data-tfm-scope="stress_bimodal_r_dep_x">Stress: Bimodal R ⊥̸ X</button>
+            <button class="filter-btn" data-tfm-scope="stress_heteroscedastic_t3">Stress: Heteroscedastic t₃</button>
+            <button class="filter-btn" data-tfm-scope="stress_localized_skew_var">Stress: Localized Skew/Var</button>
+          </div>
+          <a href="#tfm-pareto-section" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">2D Pareto &amp; MCB/DSC ↓</a>
+          <a href="data/fm_tabular_v1_data.json" target="_blank" rel="noopener" class="pill" style="text-decoration:none;white-space:nowrap">JSON Manifest (OpenML 44963 Excluded) ↗</a>
           <a href="#cite" class="pill" data-jump-cite="fm" style="text-decoration:none;white-space:nowrap">Cite (.bib)</a>
         </div>
 
@@ -568,6 +591,44 @@
             </div>
             <div id="fm-pillar-heatmap" class="plotly-box" style="min-height:420px" role="img" aria-label="Foundation Models 7-Pillar Relative WIS Interactive Heatmap"></div>
             <div class="share-bar" data-share-key="fm_heatmap" data-export-chart="fm-pillar-heatmap" data-export-name="fm_conformal_bench_v1_7pillar_heatmap"></div>
+          </div>
+
+          <div class="panel panel-chart" id="tfm-pareto-section">
+            <div class="chart-head">
+              <div>
+                <h3>Cross-Modality FM Track · Tabular Distributional &amp; Conformal 2D Pareto Frontier (20 Verified OpenML + 3 Stress Regimes)</h3>
+                <p class="muted small-inline" id="tfm-pareto-subtitle">Jointly evaluates <strong>Fold-Level AMCE / Worst-Slab Coverage (WSC90)</strong> against strictly proper distributional scores (<code>CRPS</code>, <code>Energy β=0.5</code>, <code>WIS</code>, <code>Log Score</code>, <code>CDE</code>) computed via <code>pyconformal.scoring</code> on 20 SHA-256 pinned full-size OpenML datasets (OpenML 44963 explicitly excluded). Click any point to inspect its <strong>MCB vs. DSC</strong> decomposition below.</p>
+              </div>
+              <div class="zoom-bar" role="group" aria-label="Tabular FM Pareto metric controls" style="flex-wrap:wrap;gap:6px">
+                <button class="zoom-btn active" data-tfm-y="crps">Y: CRPS</button>
+                <button class="zoom-btn" data-tfm-y="energy_05">Y: Energy β=0.5</button>
+                <button class="zoom-btn" data-tfm-y="wis">Y: WIS</button>
+                <button class="zoom-btn" data-tfm-y="log_score">Y: Log Score</button>
+                <button class="zoom-btn" data-tfm-y="cde">Y: CDE</button>
+                <button class="zoom-btn active" data-tfm-x="amce">X: Fold AMCE</button>
+                <button class="zoom-btn" data-tfm-x="wsc90">X: 0.90 − WSC90</button>
+              </div>
+            </div>
+            <div id="tfm-pareto-chart" class="plotly-box" style="min-height:430px" role="img" aria-label="Tabular Foundation Models and Conformal 2D Pareto Frontier"></div>
+            <div class="two-col-grid" style="margin-top:18px;gap:18px">
+              <div class="panel" style="margin:0;padding:16px">
+                <h4 style="margin:0 0 6px;font-size:15px">Proper-Score Decomposition: Miscalibration (MCB ↓) vs. Discrimination (DSC ↑)</h4>
+                <p class="muted small-inline" style="margin:0 0 10px">Exact CRPS identity <code>Total = Uncertainty + MCB − DSC</code> via isotonic reliability curves. Conformalization slashes <code>MCB</code> while preserving discrimination skill <code>DSC</code>.</p>
+                <div id="tfm-mcb-dsc-chart" class="plotly-box" style="min-height:340px" role="img" aria-label="MCB versus DSC Decomposition Bars"></div>
+              </div>
+              <div class="panel" style="margin:0;padding:16px">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                  <h4 style="margin:0;font-size:15px">Distributional Stress Regimes (Where Residual CPS Breaks)</h4>
+                  <div class="zoom-bar" role="group" aria-label="Stress regime switcher">
+                    <button class="zoom-btn active" data-tfm-stress="stress_bimodal_r_dep_x">Bimodal R ⊥̸ X</button>
+                    <button class="zoom-btn" data-tfm-stress="stress_heteroscedastic_t3">Heavy-Tail t₃</button>
+                    <button class="zoom-btn" data-tfm-stress="stress_localized_skew_var">Localized Skew</button>
+                  </div>
+                </div>
+                <p class="muted small-inline" id="tfm-stress-note" style="margin:0 0 10px">On bimodal R ⊥̸ X, residual-assumption CPS inflates 90% width and drops worst-slab coverage, whereas distribution-free conformal methods preserve sharp calibrated coverage.</p>
+                <div id="tfm-stress-chart" class="plotly-box" style="min-height:340px" role="img" aria-label="Distributional Stress Regime Comparison"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
