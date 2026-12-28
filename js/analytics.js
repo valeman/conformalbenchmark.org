@@ -37,6 +37,7 @@
     'dailymath.academy',
     'hiddensovietai.com',
     'sovietaihistory.com',
+    'zeroerrata.com',
   ];
 
   // 1. Capture inbound cross-domain token (?dv= / ?rv= / ?cbv=) + UTM, then clean address bar
@@ -209,7 +210,7 @@
     window.gtag('set', 'linker', {
       domains: [
         'conformalbenchmark.org', 'conformalbench.org', 'conformalforecasting.org', 'openconformal.org',
-        'conformalprediction.com', 'valeriy.ai', 'moderntimeseriesforecastingbook.com', 'hiddensovietai.com', 'russianmathbooks.com', 'dailymath.academy',
+        'conformalprediction.com', 'valeriy.ai', 'moderntimeseriesforecastingbook.com', 'hiddensovietai.com', 'russianmathbooks.com', 'dailymath.academy', 'zeroerrata.com',
       ],
     });
     window.gtag('config', GA4_ID, { site_tag: SITE_TAG, anonymize_ip: true, send_page_view: true });
