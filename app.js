@@ -1805,7 +1805,7 @@ function getSharePayload(key) {
   if (key === 'book') {
     return {
       label: 'Share Book',
-      url: 'https://valeman.gumroad.com/l/probabilistic_forecasting_with_conformal_prediction',
+      url: 'https://valeriy.ai/books/probabilistic-forecasting-with-conformal-prediction/',
       title: 'Probabilistic Forecasting with Conformal Prediction in Python by Valery Manokhin',
       text: 'Probabilistic Forecasting with Conformal Prediction in Python by Valery Manokhin — the companion book covering split/inductive conformal forecasting, Conformal ETS & ARIMA, EnbPI, ACI, CQR, and Conformal Seasonal Pools.',
     };
