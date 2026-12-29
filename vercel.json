@@ -1,5 +1,49 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.conformalbenchmark.org" }],
+      "destination": "https://conformalbenchmark.org/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "conformalbench.org" }],
+      "destination": "https://conformalbenchmark.org/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.conformalbench.org" }],
+      "destination": "https://conformalbenchmark.org/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "conformalforecasting.org" }],
+      "destination": "https://conformalbenchmark.org/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.conformalforecasting.org" }],
+      "destination": "https://conformalbenchmark.org/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "openconformal.org" }],
+      "destination": "https://conformalbenchmark.org/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.openconformal.org" }],
+      "destination": "https://conformalbenchmark.org/$1",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -11,6 +55,8 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+        { "key": "TDM-Reservation", "value": "1" },
+        { "key": "TDM-Policy", "value": "https://conformalbenchmark.org/.well-known/tdmrep.json" },
         { "key": "Link", "value": "<https://conformalbenchmark.org/llms.txt>; rel=\"alternate\"; type=\"text/plain\"" }
       ]
     },

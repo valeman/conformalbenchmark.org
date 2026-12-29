@@ -59,8 +59,8 @@ a:hover { color: #e0f2fe; text-decoration-color: #e0f2fe; }
 }
 .topbar-inner {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 11px 20px; gap: 12px; flex-wrap: nowrap;
-  max-width: 1380px;
+  padding: 11px 20px; gap: 10px 14px; flex-wrap: wrap;
+  max-width: min(1380px, 100%);
 }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0; }
 .brand-mark {
@@ -72,7 +72,9 @@ a:hover { color: #e0f2fe; text-decoration-color: #e0f2fe; }
 }
 .brand-title { font-weight: 700; font-size: 0.95rem; letter-spacing: -0.01em; white-space: nowrap; }
 .brand-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
-.nav { display: flex; gap: 12px; flex-wrap: nowrap; align-items: center; }
+.nav { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; max-width: 100%; }
+pre, code { max-width: 100%; overflow-wrap: anywhere; }
+pre { overflow-x: auto; }
 .nav a {
   color: var(--muted); text-decoration: none; font-size: 0.80rem; font-weight: 500;
   white-space: nowrap; transition: color 0.15s ease;
