@@ -1137,6 +1137,7 @@ const PLOTLY_CONFIG = {
 
 function renderParetoA() {
   const el = document.getElementById('pareto-a');
+  if (!el || !DATA || !window.Plotly) return;
   const rows = DATA.track_a.all.table;
 
   // Compute non-dominated Pareto frontier
@@ -1412,6 +1413,7 @@ function renderParetoA() {
 
 function renderParetoB() {
   const el = document.getElementById('pareto-b');
+  if (!el || !DATA || !window.Plotly) return;
   const rows = DATA.track_b.all.table;
 
   const groups = [
@@ -1463,9 +1465,9 @@ function renderParetoB() {
     ConformalAutoETS: 'middle right',
     ConformalAutoForecast: 'bottom right',
     ConformalAutoARIMA: 'bottom left',
-    ConformalAutoTBATS: 'middle left',
+    ConformalAutoTBATS: 'top left',
     CSP_Ultra: 'top right',
-    CSP_Plus: 'bottom left',
+    CSP_Plus: 'bottom right',
     ConformalAutoTheta: 'top right',
     CSP: 'bottom left',
     ConformalAutoMFLES: 'top left',
@@ -1820,8 +1822,8 @@ function renderFMPillarHeatmap() {
     paper_bgcolor: '#0b1224',
     plot_bgcolor: '#0d1425',
     font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: isMobH ? 10 : 12 },
-    margin: { l: isMobH ? 92 : 195, r: isMobH ? 46 : 85, t: 22, b: isMobH ? 42 : 96 },
-    xaxis: { range: [-0.5, xLabels.length - 0.5], tickangle: isMobH ? 0 : -20, tickfont: { size: isMobH ? 10 : 11.5, color: '#e2e8f0' }, automargin: true },
+    margin: { l: isMobH ? 92 : (isTabH ? 155 : 195), r: isMobH ? 46 : 85, t: 22, b: isMobH ? 42 : (isTabH ? 105 : 96) },
+    xaxis: { range: [-0.5, xLabels.length - 0.5], tickangle: isMobH ? 0 : (isTabH ? -38 : -20), tickfont: { size: isMobH ? 10 : (isTabH ? 10 : 11.5), color: '#e2e8f0' }, automargin: true },
     yaxis: { range: [yLabels.length - 0.5, -0.5], tickfont: { size: isMobH ? 9.5 : 11.5, color: '#f8fafc' }, automargin: true },
   };
 
@@ -1952,9 +1954,11 @@ function renderShareBars() {
 
     const dlBtn = bar.querySelector('[data-dl-chart]');
     if (dlBtn) {
-      dlBtn.addEventListener('click', () => {
+      dlBtn.addEventListener('click', async () => {
         const target = document.getElementById(dlBtn.dataset.dlChart);
-        if (target && window.Plotly) {
+        if (!target) return;
+        await ensureChartRendered(dlBtn.dataset.dlChart);
+        if (window.Plotly) {
           Plotly.downloadImage(target, {
             format: 'png',
             width: 1360,
@@ -1986,6 +1990,72 @@ function renderShareBars() {
         if (typeof window.ucfbTrack === 'function') window.ucfbTrack('share_click', `${key}:${a.dataset.shNet}`);
       });
     });
+  });
+}
+
+let _plotlyLoadPromise = null;
+const _renderedCharts = new Set();
+
+function ensurePlotly() {
+  if (window.Plotly) return Promise.resolve(window.Plotly);
+  if (_plotlyLoadPromise) return _plotlyLoadPromise;
+  _plotlyLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
+    s.charset = 'utf-8';
+    s.async = true;
+    s.onload = () => resolve(window.Plotly);
+    s.onerror = () => {
+      _plotlyLoadPromise = null;
+      reject(new Error('Failed to load Plotly'));
+    };
+    document.head.appendChild(s);
+  });
+  return _plotlyLoadPromise;
+}
+
+const CHART_RENDERERS = {
+  'pareto-a': () => renderParetoA(),
+  'pareto-b': () => renderParetoB(),
+  'fm-dumbbell-chart': () => renderFMDumbbell(),
+  'fm-pillar-heatmap': () => renderFMPillarHeatmap(),
+  'tfm-pareto-chart': () => renderTFMPareto(),
+  'tfm-mcb-dsc-chart': () => renderTFMMcbDsc(),
+  'tfm-stress-chart': () => renderTFMStress(),
+};
+
+async function ensureChartRendered(id, force) {
+  const fn = CHART_RENDERERS[id];
+  const el = document.getElementById(id);
+  if (!fn || !el) return;
+  if (!force && _renderedCharts.has(id)) return;
+  try {
+    await ensurePlotly();
+    fn();
+    _renderedCharts.add(id);
+  } catch (err) {
+    el.classList.add('chart-error');
+  }
+}
+
+function scheduleLazyCharts() {
+  const ids = Object.keys(CHART_RENDERERS);
+  if (typeof IntersectionObserver !== 'function') {
+    ids.forEach(id => ensureChartRendered(id));
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        io.unobserve(entry.target);
+        ensureChartRendered(id);
+      }
+    });
+  }, { rootMargin: '400px 0px' });
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
   });
 }
 
@@ -2101,7 +2171,7 @@ async function init() {
       document.querySelectorAll('[data-fm-chart]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.fmChartMetric = btn.dataset.fmChart;
-      renderFMDumbbell();
+      ensureChartRendered('fm-dumbbell-chart', true);
     });
   });
   document.querySelectorAll('[data-tfm-scope]').forEach(btn => {
@@ -2118,7 +2188,7 @@ async function init() {
       document.querySelectorAll('[data-tfm-y]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.tfmY = btn.dataset.tfmY;
-      renderTFMPareto();
+      ensureChartRendered('tfm-pareto-chart', true);
     });
   });
   document.querySelectorAll('[data-tfm-x]').forEach(btn => {
@@ -2126,7 +2196,7 @@ async function init() {
       document.querySelectorAll('[data-tfm-x]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.tfmX = btn.dataset.tfmX;
-      renderTFMPareto();
+      ensureChartRendered('tfm-pareto-chart', true);
     });
   });
   document.querySelectorAll('[data-tfm-stress]').forEach(btn => {
@@ -2134,7 +2204,7 @@ async function init() {
       document.querySelectorAll('[data-tfm-stress]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.tfmStress = btn.dataset.tfmStress;
-      renderTFMStress();
+      ensureChartRendered('tfm-stress-chart', true);
     });
   });
   document.querySelectorAll('[data-int-sub]').forEach(btn => {
@@ -2298,10 +2368,10 @@ async function init() {
       filename: 'conformalbenchmark.bib',
       code: `@article{manokhin2026ucfb,
   author  = {Manokhin, Valery},
-  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.4): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
+  title   = {Unified Conformal Forecasting Benchmark (UCFB v1.5): A Dual-Horizon, Seven-Pillar, Canonical-Split Evaluation of Conformal and Statistical Probabilistic Forecasters},
   year    = {2026},
   url     = {https://conformalbenchmark.org/paper/UCFB_v1_Preprint.pdf},
-  note    = {ConformalBenchmark.org (UCFB v1.4: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods; Section 5 controlled ablations & 2,795-unit 5-collection confirmation)}
+  note    = {ConformalBenchmark.org (UCFB v1.5: Track A 336 canonical bases / 19 methods; Track B 242 views / 2,534 windows / 11 methods; Section 5 controlled ablations & 2,795-unit 5-collection confirmation)}
 }
 
 @article{manokhin2026intermittentbench,
@@ -2382,14 +2452,16 @@ async function init() {
 
   renderLeaderboard();
   renderPillars();
-  renderParetoA();
-  renderParetoB();
-  renderFMDumbbell();
-  renderFMPillarHeatmap();
-  renderTFMPareto();
-  renderTFMMcbDsc();
-  renderTFMStress();
   renderShareBars();
+  scheduleLazyCharts();
+  // Wire chart-jump links so jumping straight to a chart loads Plotly immediately
+  document.querySelectorAll('a[href="#pareto"], a[href="#fm-conformal-charts"], a[href="#fm-pillar-section"], a[href="#tfm-pareto-section"]').forEach(a => {
+    a.addEventListener('click', () => {
+      ensurePlotly().then(() => {
+        Object.keys(CHART_RENDERERS).forEach(id => ensureChartRendered(id));
+      }).catch(() => {});
+    });
+  });
 }
 
 const TFM_FAM_STYLE = {
@@ -2580,25 +2652,15 @@ function renderTFMPareto() {
     });
   }
 
-  // Only label the Pareto frontier + selected point (hover shows every model cleanly — ZERO overlaps!)
+  // Label Pareto frontier + selected point using non-overlapping leader-line annotations (ZERO text collisions!)
   const paretoIds = new Set(pPts.map(r => r.method));
   Object.entries(byFam).forEach(([fam, fRows]) => {
     const st = TFM_FAM_STYLE[fam] || { color: '#94a3b8', symbol: 'circle', tag: fam };
     traces.push({
       x: fRows.map(getX),
       y: fRows.map(getY),
-      text: fRows.map((r, idx) => {
-        if (isMobT && r.method !== state.tfmSelected && idx > 0) return '';
-        if (r.method === state.tfmSelected || paretoIds.has(r.method)) {
-          return (r.label || r.method).replace('pyconformal ', '').replace(' (Zero-Shot)', '');
-        }
-        return '';
-      }),
       customdata: fRows.map(r => [r.method, r.crps, r.energy_05, r.wis, r.log_score, r.amce, (r.wsc90 * 100).toFixed(1), r.mcb, r.dsc, r.wall_sec, r.pareto && r.pareto[pKey] ? '★ PARETO' : 'Dominated', r.label || r.method]),
-      mode: isMobT ? 'markers' : 'markers+text',
-      textposition: fRows.map((_, i) => (i % 2 === 0 ? 'top right' : 'bottom right')),
-      cliponaxis: true,
-      textfont: { size: 10, color: '#cbd5e1', family: 'Inter, sans-serif' },
+      mode: 'markers',
       name: st.tag,
       marker: {
         size: fRows.map(r => (r.method === state.tfmSelected ? 17 : (r.pareto && r.pareto[pKey] ? 13 : 10))),
@@ -2624,7 +2686,29 @@ function renderTFMPareto() {
   const xMax = Math.max(...allX, 0.05);
   const yMin = Math.min(...allY, 0);
   const yMax = Math.max(...allY, 1);
-  const yPad = (yMax - yMin) * 0.14 || 0.05;
+  const yPad = (yMax - yMin) * 0.16 || 0.05;
+
+  const tfmAnns = [{
+    x: 0.02, y: 0.04, xref: 'paper', yref: 'paper',
+    text: isMobT ? '↙ Ideal corner' : '↙ Ideal corner: Lower AMCE + Lower Proper Score',
+    showarrow: false, font: { size: isMobT ? 9.5 : 11, color: '#10b981' },
+    bgcolor: 'rgba(16,185,129,0.10)', bordercolor: 'rgba(16,185,129,0.35)', borderpad: 4,
+  }];
+  if (!isMobT) {
+    // Stagger top 3 Pareto points with explicit non-overlapping offsets
+    const offsets = [[68, -28], [88, 0], [68, 28], [-72, -26]];
+    pPts.slice(0, 4).forEach((r, idx) => {
+      const [ax, ay] = offsets[idx % offsets.length];
+      tfmAnns.push({
+        x: getX(r), y: getY(r), xref: 'x', yref: 'y',
+        text: (r.label || r.method).replace('pyconformal ', '').replace(' (Zero-Shot)', ''),
+        showarrow: true, arrowhead: 0, arrowwidth: 1, arrowcolor: 'rgba(148,163,184,0.65)',
+        ax, ay,
+        font: { size: 10, color: '#e2e8f0', family: 'Inter, sans-serif' },
+        bgcolor: 'rgba(15,23,42,0.78)', borderpad: 2,
+      });
+    });
+  }
 
   const layout = {
     paper_bgcolor: 'rgba(0,0,0,0)',
@@ -2635,12 +2719,7 @@ function renderTFMPareto() {
     yaxis: { title: yLabels[state.tfmY] || state.tfmY, range: [yMin - yPad, yMax + yPad], gridcolor: 'rgba(148,163,184,0.14)', zeroline: false },
     legend: { orientation: 'h', y: 1.03, yanchor: 'bottom', x: 0, xanchor: 'left', font: { size: isMobT ? 9.5 : 10.5 } },
     hovermode: 'closest',
-    annotations: [{
-      x: 0.02, y: 0.04, xref: 'paper', yref: 'paper',
-      text: isMobT ? '↙ Ideal corner' : '↙ Ideal corner: Lower AMCE + Lower Proper Score',
-      showarrow: false, font: { size: isMobT ? 9.5 : 11, color: '#10b981' },
-      bgcolor: 'rgba(16,185,129,0.10)', bordercolor: 'rgba(16,185,129,0.35)', borderpad: 4,
-    }],
+    annotations: tfmAnns,
   };
   Plotly.newPlot(el, traces, layout, { responsive: true, displaylogo: false });
   if (el.on) {
@@ -2688,6 +2767,7 @@ function renderTFMMcbDsc() {
       hovertemplate: '<b>%{y}</b><br>DSC (higher = better): %{x:.5f}<extra></extra>',
     },
   ];
+  const minMcbDsc = Math.min(0, ...rows.map(r => Math.min(r.mcb || 0, r.dsc || 0)));
   const maxVal = Math.max(...rows.map(r => Math.max(r.mcb || 0, r.dsc || 0)), 0.01);
   const layout = {
     paper_bgcolor: 'rgba(0,0,0,0)',
@@ -2695,8 +2775,8 @@ function renderTFMMcbDsc() {
     font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: isMobM ? 10 : 11 },
     barmode: 'group',
     margin: { t: isMobM ? 54 : 44, r: 16, b: 44, l: isMobM ? 118 : 195 },
-    yaxis: { autorange: 'reversed', gridcolor: 'rgba(148,163,184,0.10)', tickfont: { size: isMobM ? 9.5 : 10.5 } },
-    xaxis: { title: isMobM ? 'MCB ↓ / DSC ↑' : 'MCB ↓ (Coral) vs. DSC ↑ (Emerald)', range: [0, maxVal * 1.12], gridcolor: 'rgba(148,163,184,0.12)' },
+    yaxis: { range: [labels.length - 0.35, -0.65], gridcolor: 'rgba(148,163,184,0.10)', tickfont: { size: isMobM ? 9.5 : 10.5 } },
+    xaxis: { title: isMobM ? 'MCB ↓ / DSC ↑' : 'MCB ↓ (Coral) vs. DSC ↑ (Emerald)', range: [minMcbDsc < 0 ? minMcbDsc * 1.15 : 0, maxVal * 1.12], gridcolor: 'rgba(148,163,184,0.12)' },
     legend: { orientation: 'h', y: 1.03, yanchor: 'bottom', x: 0, xanchor: 'left', font: { size: isMobM ? 9.5 : 10.5 } },
   };
   Plotly.newPlot(el, traces, layout, { responsive: true, displaylogo: false });
@@ -2750,9 +2830,9 @@ function renderTFMStress() {
     plot_bgcolor: 'rgba(15,23,42,0.55)',
     font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: isMobS ? 10 : 11 },
     margin: { t: isMobS ? 72 : 64, r: 18, b: 44, l: isMobS ? 118 : 195 },
-    yaxis: { autorange: 'reversed', gridcolor: 'rgba(148,163,184,0.10)', tickfont: { size: isMobS ? 9.5 : 10.5 } },
+    yaxis: { range: [labels.length - 0.35, -0.65], gridcolor: 'rgba(148,163,184,0.10)', tickfont: { size: isMobS ? 9.5 : 10.5 } },
     xaxis: { title: 'CRPS ↓ (Bars)', range: [0, maxCrps * 1.12], gridcolor: 'rgba(148,163,184,0.12)' },
-    xaxis2: { title: 'WSC90 ↑ (Diamonds)', overlaying: 'x', side: 'top', range: [0.45, 1.02], showgrid: false, tickfont: { size: 9.5, color: '#cbd5e1' }, titlefont: { size: 10, color: '#cbd5e1' } },
+    xaxis2: { title: 'WSC90 ↑ (Diamonds)', overlaying: 'x', side: 'top', range: [0.42, 1.04], showgrid: false, tickfont: { size: 9.5, color: '#cbd5e1' }, titlefont: { size: 10, color: '#cbd5e1' } },
     legend: { orientation: 'h', y: isMobS ? 1.18 : 1.16, yanchor: 'bottom', x: 0, xanchor: 'left', font: { size: isMobS ? 9.5 : 10.5 } },
   };
   Plotly.newPlot(el, traces, layout, { responsive: true, displaylogo: false });
