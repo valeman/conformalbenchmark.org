@@ -272,7 +272,13 @@
         var c3Width = c.c3_hi95.map(function (hi, i) { return Math.max(0, hi - c.c3_lo95[i]); });
         var cepWidth = c.cep_hi95.map(function (hi, i) { return Math.max(0, hi - c.cep_lo95[i]); });
         var maxW = Math.max.apply(null, c3Width.concat(cepWidth)) || 1;
-        var shortYTitle = c.title.replace(/\s*\([^)]*\)/g, '').slice(0, isMob ? 18 : 28);
+        var titleKey = c.title || '';
+        var shortYTitle = titleKey.indexOf('DGS3MO') >= 0 ? '3M Treasury (%)'
+          : titleKey.indexOf('NFCI') >= 0 ? 'Chicago Fed NFCI'
+          : titleKey.indexOf('T10Y2Y') >= 0 ? '10Y–2Y Spread (%)'
+          : titleKey.indexOf('CPIAUCSL') >= 0 ? 'US CPI Index'
+          : titleKey.indexOf('CSUSHPINSA') >= 0 ? 'Case-Shiller Index'
+          : titleKey.replace(/\s*\([^)]*\)/g, '').slice(0, 20);
 
         var traces = [
           // Top panel: 95% bands + medians + actual

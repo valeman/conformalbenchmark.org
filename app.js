@@ -1471,7 +1471,7 @@ function renderParetoB() {
     ConformalAutoTheta: 'top right',
     CSP: 'bottom left',
     ConformalAutoMFLES: 'top left',
-    'Laplace_0.17.0': 'bottom left',
+    'Laplace_0.17.0': 'top left',
   };
 
   const traces = groups.map(g => ({
@@ -1809,6 +1809,7 @@ function renderFMPillarHeatmap() {
     ],
     zmin: 0.35,
     zmax: 1.00,
+    showscale: !isMobH,
     colorbar: {
       x: 1.02,
       thickness: isMobH ? 10 : 16,
@@ -1822,9 +1823,9 @@ function renderFMPillarHeatmap() {
     paper_bgcolor: '#0b1224',
     plot_bgcolor: '#0d1425',
     font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: isMobH ? 10 : 12 },
-    margin: { l: isMobH ? 92 : (isTabH ? 155 : 195), r: isMobH ? 46 : 85, t: 22, b: isMobH ? 42 : (isTabH ? 105 : 96) },
-    xaxis: { range: [-0.5, xLabels.length - 0.5], tickangle: isMobH ? 0 : (isTabH ? -38 : -20), tickfont: { size: isMobH ? 10 : (isTabH ? 10 : 11.5), color: '#e2e8f0' }, automargin: true },
-    yaxis: { range: [yLabels.length - 0.5, -0.5], tickfont: { size: isMobH ? 9.5 : 11.5, color: '#f8fafc' }, automargin: true },
+    margin: { l: isMobH ? 74 : (isTabH ? 155 : 195), r: isMobH ? 10 : 85, t: 32, b: isMobH ? 38 : (isTabH ? 105 : 96) },
+    xaxis: { range: [-0.5, xLabels.length - 0.5], tickangle: isMobH ? 0 : (isTabH ? -38 : -20), tickfont: { size: isMobH ? 9.5 : (isTabH ? 10 : 11.5), color: '#e2e8f0' }, automargin: true },
+    yaxis: { range: [yLabels.length - 0.42, -0.58], tickfont: { size: isMobH ? 9 : 11.5, color: '#f8fafc' }, automargin: true },
   };
 
   Plotly.newPlot(el, [trace], layout, {
@@ -2971,3 +2972,19 @@ function renderMultimodalLeaderboard() {
 }
 
 init();
+if (!window.__ucfbResizeBound) {
+  window.__ucfbResizeBound = true;
+  let _ucfbRt = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(_ucfbRt);
+    _ucfbRt = setTimeout(() => {
+      if (typeof renderParetoA === 'function' && document.getElementById('pareto-a')?.data) renderParetoA();
+      if (typeof renderParetoB === 'function' && document.getElementById('pareto-b')?.data) renderParetoB();
+      if (typeof renderFMDumbbell === 'function' && document.getElementById('fm-dumbbell-chart')?.data) renderFMDumbbell();
+      if (typeof renderFMPillarHeatmap === 'function' && document.getElementById('fm-pillar-heatmap')?.data) renderFMPillarHeatmap();
+      if (typeof renderTFMPareto === 'function' && document.getElementById('tfm-pareto-chart')?.data) renderTFMPareto();
+      if (typeof renderTFMMcbDsc === 'function' && document.getElementById('tfm-mcb-dsc-chart')?.data) renderTFMMcbDsc();
+      if (typeof renderTFMStress === 'function' && document.getElementById('tfm-stress-chart')?.data) renderTFMStress();
+    }, 220);
+  });
+}
