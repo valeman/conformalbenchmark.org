@@ -1458,7 +1458,7 @@ function renderParetoB() {
   const MOB_LABELS_B = new Set(['CEP_C14_73f372b', 'ConformalAutoETS', 'CSP_Ultra', 'Laplace_0.17.0']);
   // All 11 active methods cleanly separated across [0.855, 0.975]
   const TEXT_POS_B = {
-    CEP_C14_73f372b: 'top right',
+    CEP_C14_73f372b: 'top left',
     CEP_C9_bc789e4: 'middle right',
     CEP_C6_dfece1f: 'middle right',
     CEP_C4_d92c2fa: 'top left',
@@ -1468,7 +1468,7 @@ function renderParetoB() {
     ConformalAutoTBATS: 'middle left',
     CSP_Ultra: 'bottom right',
     CSP_Plus: 'top right',
-    ConformalAutoTheta: 'bottom left',
+    ConformalAutoTheta: 'top left',
     CSP: 'top right',
     ConformalAutoMFLES: 'top left',
     'Laplace_0.17.0': 'bottom left',
