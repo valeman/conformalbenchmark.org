@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Training-Free Conformal Model Surpasses Amazon Chronos-3 (407 Post-Cutoff) — UCFB</title>
-  <meta name="description" content="A training-free conformal forecasting model (0 pretraining, 0 GPU, 0 faults) ranks #1 across 407 post-cutoff datasets (0.5953 vs Chronos-3 0.6072), winning 5/7 domains." />
+  <meta name="description" content="A training-free conformal forecasting model (0 pretraining, 0 GPU, 0 faults) ranks #1 across 407 post-cutoff datasets (0.5947 vs Chronos-3 0.6072), winning 5/7 domains." />
   <meta name="author" content="Valery Manokhin, PhD, MBA, CQF" />
   <meta name="theme-color" content="#070c18" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -12,7 +12,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://conformalbenchmark.org/conformal-vs-chronos3" />
   <meta property="og:title" content="Training-Free Conformal Model Surpasses Amazon Chronos-3 Across 407 Post-Cutoff Datasets — ConformalBenchmark.org" />
-  <meta property="og:description" content="Interactive Plotly evidence: 0.5953 #1 rel WIS vs Chronos-3 +ScaledCQR (0.6072) and TimesFM-3.0 (0.6433), 95.0% exact coverage, and step-by-step financial &amp; macro forecast traces." />
+  <meta property="og:description" content="Interactive Plotly evidence: 0.5947 #1 rel WIS vs Chronos-3 +ScaledCQR (0.6072) and TimesFM-3.0 (0.6433), 95.0% exact coverage, and step-by-step financial &amp; macro forecast traces." />
   <meta property="og:image" content="https://conformalbenchmark.org/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:creator" content="@predict_addict" />
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://cdn.plot.ly" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="/styles.css?v=1.2" />
+  <link rel="stylesheet" href="/styles.css?v=1.3" />
   <script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" charset="utf-8" defer></script>
   <script src="/js/conformal-vs-chronos3-charts.js?v=2" defer></script>
   <meta name="ahrefs-site-verification" content="7eb9af75ea503a4db1e8cb433bdc1a4f3760916dea0523bc4fc92935d3dbe135" />
@@ -30,20 +30,20 @@
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="/" class="brand" style="text-decoration:none;color:inherit">
+      <a href="/" class="brand">
         <span class="brand-mark">UCFB</span>
-        <div>
-          <div class="brand-title">ConformalBenchmark.org</div>
-          <div class="brand-sub">Dual-Horizon · 7 Pillars · Canonical-Split</div>
-        </div>
+        <span class="brand-title">ConformalBenchmark.org</span>
       </a>
-      <nav class="nav" aria-label="Primary navigation">
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <nav class="nav" id="primary-nav" aria-label="Primary navigation">
         <a href="/#leaderboards">Leaderboards</a>
-        <a href="/conformal-vs-chronos3" style="color:#fff">Conformal vs Chronos-3</a>
+        <a href="/conformal-vs-chronos3" class="nav-active" aria-current="page">vs Chronos-3</a>
         <a href="/looped-conformal">Looped LLMs</a>
         <a href="/library-alerts">Library Alerts</a>
         <a href="/methodology">Methodology</a>
-        <a href="https://conformalquant.com/chronos3-finance-audit?utm_source=conformalbenchmark&amp;utm_medium=nav&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="nav-author">Finance Audit ↗</a>
+        <a href="/faq">FAQ</a>
         <a href="https://conformalprediction.com/guides/training-free-conformal-vs-chronos-3/?utm_source=conformalbenchmark&amp;utm_medium=nav&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="nav-cta">Technical Guide ↗</a>
       </nav>
     </div>
@@ -59,7 +59,7 @@
       <h1>A Training-Free Conformal Model Just Surpassed Amazon Chronos-3 Across 407 Post-Cutoff Datasets</h1>
       <p class="hero-lead">
         Amazon has employed over 600 forecasting scientists and engineers for more than two decades — spending tens of millions on R&amp;D from DeepAR and DeepNPTS to Chronos-Bolt, Chronos-2, and Chronos-3.
-        On <strong>407 strictly post-cutoff real-world datasets</strong> spanning seven equal-weight domains (zero overlap with legacy benchmarks, strict 100&times; fault penalties, strictly causal <code>cross_learning=False</code>), our <strong>training-free conformal model</strong> ranks <strong>#1 overall at <code>0.5953</code></strong> — beating both Raw Chronos-3 (<code>0.6225</code>, <code>-4.4%</code>) and conformalized Chronos-3 <code>+ScaledCQR</code> (<code>0.6072</code>, <code>-2.0%</code>), winning <strong>5/7 domains</strong> vs. Chronos-3 and <strong>6/7 domains</strong> vs. Google TimesFM-3.0 (<code>0.6433</code>, <code>-7.5%</code>), with exact <strong>95.0%</strong> coverage and <strong>0 faults</strong>.
+        On <strong>407 strictly post-cutoff real-world datasets</strong> spanning seven equal-weight domains (zero overlap with legacy benchmarks, strict 100&times; fault penalties, strictly causal <code>cross_learning=False</code>), our <strong>training-free conformal model</strong> ranks <strong>#1 overall at <code>0.5947</code></strong> — beating both Raw Chronos-3 (<code>0.6225</code>, <code>-4.5%</code>) and conformalized Chronos-3 <code>+ScaledCQR</code> (<code>0.6072</code>, <code>-2.1%</code>), winning <strong>5/7 domains</strong> vs. Chronos-3 and <strong>6/7 domains</strong> vs. Google TimesFM-3.0 (<code>0.6433</code>, <code>-7.6%</code>), with exact <strong>95.0%</strong> coverage and <strong>0 faults</strong>.
       </p>
 
       <div class="cta-row">
@@ -78,18 +78,18 @@
         </div>
         <div class="kpi-card kpi-teal">
           <div class="kpi-label">95% Calibration Reliability</div>
-          <div class="kpi-value">95.0% · 7.9% off</div>
-          <div class="kpi-foot">Raw Chronos-3 miscalibrated on <strong>63.9%</strong> of datasets · Conformalized Chronos-3 still <strong>16.2%</strong></div>
+          <div class="kpi-value">95.0%</div>
+          <div class="kpi-foot"><strong>0 faults · 7.9% off &gt;5pp</strong> · Raw Chronos-3: <code>63.9%</code> · +ScaledCQR: <code>16.2%</code></div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Domain Dominance (Post-Cutoff)</div>
-          <div class="kpi-value">5/7 vs C3 · 6/7 vs TFM3</div>
-          <div class="kpi-foot">Wins Finance (<code>-3.1%</code>), Macro (<code>-4.5%</code>), Retail (<code>-6.0%</code>), Energy (<code>-3.0%</code>), High-Freq (<code>-13.8%</code>)</div>
+          <div class="kpi-value">5/7 vs C3</div>
+          <div class="kpi-foot"><strong>6/7 vs TimesFM-3.0</strong> · Wins Finance (<code>-3.1%</code>), Macro (<code>-4.5%</code>), Retail (<code>-6.0%</code>), Energy (<code>-3.0%</code>), High-Freq (<code>-13.8%</code>)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Unified 743-Dataset Corpus</div>
-          <div class="kpi-value">0.5083 MASE · 0 Faults</div>
-          <div class="kpi-foot"><strong>#1 overall point accuracy</strong> across 743 DS (<code>0.5788</code> WIS, <strong>7.4%</strong> off &gt;5pp — <strong>2.1&times; cleaner</strong> than C3)</div>
+          <div class="kpi-value">0.5083</div>
+          <div class="kpi-foot"><strong>MASE #1 overall · 0 faults</strong> · <code>0.5788</code> WIS · <strong>7.4%</strong> off &gt;5pp (<strong>2.1&times; cleaner</strong> than C3)</div>
         </div>
       </div>
 
@@ -145,6 +145,7 @@
     </div>
   </main>
 
+  <script src="/js/nav.js?v=1" defer></script>
   <script src="/js/analytics.js" defer></script>
 </body>
 </html>

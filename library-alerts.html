@@ -20,27 +20,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="/styles.css?v=1.2" />
+  <link rel="stylesheet" href="/styles.css?v=1.3" />
   <meta name="ahrefs-site-verification" content="7eb9af75ea503a4db1e8cb433bdc1a4f3760916dea0523bc4fc92935d3dbe135" />
   <script src="https://analytics.ahrefs.com/analytics.js" data-key="RLlsmONsYtM85WxbvZ0bbg" async></script>
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="/" class="brand" style="text-decoration:none;color:inherit">
+      <a href="/" class="brand">
         <span class="brand-mark">UCFB</span>
-        <div>
-          <div class="brand-title">ConformalBenchmark.org</div>
-          <div class="brand-sub">Dual-Horizon · 7 Pillars · Canonical-Split</div>
-        </div>
+        <span class="brand-title">ConformalBenchmark.org</span>
       </a>
-      <nav class="nav" aria-label="Primary navigation">
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <nav class="nav" id="primary-nav" aria-label="Primary navigation">
         <a href="/#leaderboards">Leaderboards</a>
+        <a href="/conformal-vs-chronos3">vs Chronos-3</a>
         <a href="/looped-conformal">Looped LLMs</a>
-        <a href="/library-alerts" style="color:#fff">Library Alerts</a>
+        <a href="/library-alerts" class="nav-active" aria-current="page">Library Alerts</a>
         <a href="/methodology">Methodology</a>
-        <a href="https://conformalprediction.com/?utm_source=conformalbenchmark&utm_medium=nav&utm_campaign=library_alerts" target="_blank" rel="noopener" class="nav-author">Conformal Hub ↗</a>
-        <a href="https://valeman.gumroad.com/l/ml_forecasting_conformal_agent_skills_suite?utm_source=conformalbenchmark&utm_medium=nav&utm_campaign=library_alerts" target="_blank" rel="noopener" class="nav-cta">Math Antivirus ↗</a>
+        <a href="/faq">FAQ</a>
+        <a href="https://conformalprediction.com/?utm_source=conformalbenchmark&amp;utm_medium=nav&amp;utm_campaign=conformal_hub" target="_blank" rel="noopener" class="nav-cta">Conformal Hub ↗</a>
       </nav>
     </div>
   </header>
@@ -61,7 +62,7 @@
       </p>
 
       <div class="cta-row">
-        <a href="https://valeman.gumroad.com/l/ml_forecasting_conformal_agent_skills_suite?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=library_alerts" target="_blank" rel="noopener" class="btn-primary">Run the 23-Rule Mathematical Antivirus in Your CI ↗</a>
+        <a href="https://valeriy.ai/mathematical-antivirus/?utm_source=conformalbenchmark&amp;utm_medium=hero&amp;utm_campaign=library_alerts" target="_blank" rel="noopener" class="btn-primary">Run the 23-Rule Mathematical Antivirus in Your CI ↗</a>
         <a href="https://valeriy.ai/mathematical-antivirus/?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=library_alerts" target="_blank" rel="noopener" class="btn-secondary">Read Full Audit Methodology ↗</a>
         <a href="https://conformalquant.com/mathematical-antivirus?utm_source=conformalbenchmark&utm_medium=hero&utm_campaign=library_alerts" target="_blank" rel="noopener" class="btn-secondary">Institutional Quant Edition ↗</a>
         <a href="/library-alerts.xml" class="btn-secondary">RSS Alert Feed (.xml)</a>
@@ -76,8 +77,8 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Repositories Audited</div>
-          <div class="kpi-value">9 + Looped MoE</div>
-          <div class="kpi-foot"><code>2,730</code> core Python files · <code>38,269</code> GitHub stars</div>
+          <div class="kpi-value">9 Repos</div>
+          <div class="kpi-foot">+ Looped MoE · <code>2,730</code> core Python files · <code>38,269</code> GitHub stars</div>
         </div>
         <div class="kpi-card kpi-teal">
           <div class="kpi-label">Total Static Flags Logged</div>
@@ -188,6 +189,7 @@
       });
     })();
   </script>
+  <script src="/js/nav.js?v=1" defer></script>
   <script src="/js/analytics.js" defer></script>
 </body>
 </html>
