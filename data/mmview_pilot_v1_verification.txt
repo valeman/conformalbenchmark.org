@@ -1,0 +1,11 @@
+MMView Phase-0 6-Dataset Multimodal Conformal Pilot — Verification Receipt
+Generated UTC: 2026-12-29T16:36:47Z
+Runtime (sec): 3666.19
+Datasets (6): core-img-cls-petfinder, core-img-reg-letterboxd-movies, core-text-cls-data-scientist-salary, core-text-cls-fake-job-posting, core-text-reg-babies-prices, core-text-reg-book-price
+Folds per dataset: 6 (official MulTaBench RepeatedKFold/Stratified 3x2, seed=42, 10k cap)
+Total rows: 1224 (reg=504, cls=720)
+Max embedding lookup missing rate: 0.028218
+NaN count (task metrics): reg=0, cls=0
+Shift AUC vs Coverage Shortfall: Spearman rho=0.0522 (p=2.79e-01), Pearson r=0.0321 (p=5.06e-01)
+SHA256 mmview_pilot_v1_runs.csv:     b7097ae83f33af004ec2400bcc026f01cddc40e3e370c020fe7981aeff6113b9
+SHA256 mmview_pilot_v1_summary.json: f59ab675879c40924f98d205f7f1e30f3db0637ba3db04bbf2d124fb5a4bce9d

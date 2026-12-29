@@ -1,0 +1,71 @@
+MMVIEW PHASE 0 VERIFICATION (phase0_hetzner)
+Completed: 2026-12-27 17:32:11 UTC
+Total wall sec: 10656.0s
+Datasets: ['core-img-cls-glaucoma-smdg', 'core-img-cls-hateful-meme', 'core-img-reg-amazon-bestseller', 'core-text-cls-product-sentiment', 'core-text-reg-babies-prices', 'core-text-reg-book-price']
+Folds: [0, 1, 2, 3, 4, 5]
+Models: ['CatBoost', 'LightGBM']
+Total result rows: 828 | Shift diagnostic rows: 108
+
+=== SHIFT DIAGNOSTIC SUMMARY (mean AUC & % shift_detected by K) ===
+                         shift_auc  shift_p_value  shift_detected
+modality K repr_label                                            
+image    0 frozen_view0   0.500201       0.503040             0.0
+         4 mmview4_mean   0.501655       0.480099             0.0
+         8 tuned_view0    0.501682       0.496960             0.0
+text     0 frozen_view0   0.502635       0.472360             0.0
+         4 mmview4_mean   0.504926       0.428690             0.0
+         8 tuned_view0    0.508322       0.375069             0.0
+
+=== REGRESSION SUMMARY (mean across datasets & folds) ===
+                                         coverage_90  coverage_95  norm_width_90  norm_crps  norm_wis    amce  wsc_90
+model    regime         wrapper                                                                                      
+CatBoost CrossFit_2Half SplitCP               0.9071       0.9525         2.0614     0.3485    0.2432  0.0143  0.7408
+         MMView0        Multiview_Std         0.9021       0.9531         2.2435     0.3438    0.2411  0.0147  0.7400
+                        SplitCP               0.9025       0.9507         1.9960     0.3422    0.2387  0.0146  0.6873
+         MMView4        Multiview_Std         0.8763       0.9371         1.8305     0.3131    0.2186  0.0296  0.7146
+                        Multiview_TFGap       0.8742       0.9350         2.2285     0.3237    0.2339  0.0330  0.6780
+                        SplitCP               0.8830       0.9432         1.7002     0.3156    0.2209  0.0232  0.6528
+         MMView8        Multiview_Std         0.8724       0.9340         1.7201     0.3036    0.2112  0.0332  0.7357
+                        SplitCP               0.8664       0.9294         1.5778     0.3091    0.2178  0.0402  0.6421
+LightGBM CrossFit_2Half SplitCP               0.9105       0.9551         2.0588     0.3425    0.2396  0.0159  0.7514
+         MMView0        Multiview_Std         0.8976       0.9479         2.1107     0.3303    0.2317  0.0173  0.7414
+                        SplitCP               0.9020       0.9509         1.9298     0.3308    0.2319  0.0149  0.6883
+         MMView4        Multiview_Std         0.8805       0.9397         1.7635     0.3008    0.2096  0.0277  0.7263
+                        Multiview_TFGap       0.8795       0.9406         2.1187     0.3098    0.2230  0.0294  0.7029
+                        SplitCP               0.8846       0.9425         1.6645     0.3061    0.2154  0.0223  0.6549
+         MMView8        Multiview_Std         0.8767       0.9340         1.6603     0.2928    0.2036  0.0316  0.7492
+                        SplitCP               0.8666       0.9293         1.5435     0.3008    0.2130  0.0375  0.6385
+
+=== CLASSIFICATION SUMMARY (mean across datasets & folds) ===
+                                                 coverage_90  coverage_95  avg_set_size  accuracy  log_loss   brier
+model    regime         wrapper                                                                                    
+CatBoost CrossFit_2Half Multiview_APS                 0.9080       0.9542        1.3359    0.8204    0.4319  0.2565
+                        Multiview_APS_VennAbers       0.9080       0.9542        1.3359    0.8202    0.4311  0.2561
+         MMView0        Multiview_APS                 0.8985       0.9513        1.3009    0.8230    0.4249  0.2529
+                        Multiview_APS_JSD             0.8991       0.9503        1.3111    0.8230    0.4249  0.2529
+                        Multiview_APS_VennAbers       0.8985       0.9513        1.3009    0.8231    0.4262  0.2537
+                        Multiview_LAC                 0.8977       0.9493        1.1861    0.8230    0.4249  0.2529
+         MMView4        Multiview_APS                 0.8951       0.9472        1.2739    0.8318    0.4050  0.2414
+                        Multiview_APS_JSD             0.8952       0.9486        1.3042    0.8318    0.4050  0.2414
+                        Multiview_APS_TFJSD           0.8955       0.9488        1.3141    0.8318    0.4050  0.2414
+                        Multiview_APS_VennAbers       0.8951       0.9472        1.2739    0.8304    0.4081  0.2435
+                        Multiview_LAC                 0.8915       0.9448        1.1527    0.8318    0.4050  0.2414
+         MMView8        Multiview_APS                 0.8913       0.9443        1.2735    0.8295    0.4072  0.2433
+                        Multiview_APS_JSD             0.8915       0.9446        1.2918    0.8295    0.4072  0.2433
+                        Multiview_APS_VennAbers       0.8913       0.9443        1.2735    0.8281    0.4105  0.2453
+                        Multiview_LAC                 0.8844       0.9408        1.1357    0.8295    0.4072  0.2433
+LightGBM CrossFit_2Half Multiview_APS                 0.9133       0.9599        1.3058    0.8210    0.6081  0.2667
+                        Multiview_APS_VennAbers       0.9133       0.9599        1.3058    0.8199    0.4382  0.2591
+         MMView0        Multiview_APS                 0.8985       0.9500        1.2583    0.8219    0.5836  0.2645
+                        Multiview_APS_JSD             0.8985       0.9506        1.3520    0.8219    0.5836  0.2645
+                        Multiview_APS_VennAbers       0.8985       0.9500        1.2583    0.8226    0.4274  0.2543
+                        Multiview_LAC                 0.8979       0.9494        1.1886    0.8219    0.5836  0.2645
+         MMView4        Multiview_APS                 0.8939       0.9469        1.2224    0.8297    0.5659  0.2537
+                        Multiview_APS_JSD             0.8963       0.9460        1.3707    0.8297    0.5659  0.2537
+                        Multiview_APS_TFJSD           0.8953       0.9473        1.3349    0.8297    0.5659  0.2537
+                        Multiview_APS_VennAbers       0.8939       0.9469        1.2224    0.8300    0.4103  0.2443
+                        Multiview_LAC                 0.8894       0.9453        1.1503    0.8297    0.5659  0.2537
+         MMView8        Multiview_APS                 0.8898       0.9434        1.2087    0.8291    0.5827  0.2574
+                        Multiview_APS_JSD             0.8915       0.9423        1.3427    0.8291    0.5827  0.2574
+                        Multiview_APS_VennAbers       0.8898       0.9434        1.2087    0.8275    0.4122  0.2456
+                        Multiview_LAC                 0.8842       0.9391        1.1368    0.8291    0.5827  0.2574

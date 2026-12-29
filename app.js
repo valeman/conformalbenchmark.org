@@ -6,6 +6,7 @@ let AUTOML_DATA = null;
 let PROPHET_DATA = null;
 let TABULAR_DATA = null;
 let FM_TABULAR_DATA = null;
+let MM_DATA = null;
 let state = {
   track: 'track_a',
   split: 'all',
@@ -19,6 +20,7 @@ let state = {
   tfmY: 'crps',
   tfmStress: 'stress_bimodal_r_dep_x',
   tfmSelected: null,
+  mmView: 'reg4',
   calibPil: 'p1',
   intSub: 'prob',
   intSbc: 'all',
@@ -934,6 +936,7 @@ function renderCalibBenchLeaderboard() {
 function renderLeaderboard() {
   const fmBar = document.getElementById('fm-toolbar');
   const tfmBar = document.getElementById('tfm-toolbar');
+  const mmBar = document.getElementById('mm-toolbar');
   const calibBar = document.getElementById('calib-toolbar');
   const intBar = document.getElementById('intermittent-toolbar');
   const amBar = document.getElementById('automl-toolbar');
@@ -942,6 +945,7 @@ function renderLeaderboard() {
   const stdBar = document.getElementById('std-filter-toolbar');
   const isFm = state.track === 'track_f';
   const isTfm = state.track === 'track_tfm';
+  const isMm = state.track === 'track_mm';
   const isCal = state.track === 'track_c';
   const isInt = state.track === 'track_i';
   const isAm = state.track === 'track_m';
@@ -949,18 +953,23 @@ function renderLeaderboard() {
   const isTb = state.track === 'track_t';
   if (fmBar) fmBar.style.display = isFm ? 'flex' : 'none';
   if (tfmBar) tfmBar.style.display = isTfm ? 'flex' : 'none';
+  if (mmBar) mmBar.style.display = isMm ? 'flex' : 'none';
   if (calibBar) calibBar.style.display = isCal ? 'flex' : 'none';
   if (intBar) intBar.style.display = isInt ? 'flex' : 'none';
   if (amBar) amBar.style.display = isAm ? 'flex' : 'none';
   if (prBar) prBar.style.display = isPr ? 'flex' : 'none';
   if (tbBar) tbBar.style.display = isTb ? 'flex' : 'none';
-  if (stdBar) stdBar.style.display = (!isFm && !isTfm && !isCal && !isInt && !isAm && !isPr && !isTb) ? 'flex' : 'none';
+  if (stdBar) stdBar.style.display = (!isFm && !isTfm && !isMm && !isCal && !isInt && !isAm && !isPr && !isTb) ? 'flex' : 'none';
   if (isFm) {
     renderFMLeaderboard();
     return;
   }
   if (isTfm) {
     renderFMTabularLeaderboard();
+    return;
+  }
+  if (isMm) {
+    renderMultimodalLeaderboard();
     return;
   }
   if (isCal) {
@@ -1932,7 +1941,7 @@ function renderShareBars() {
 }
 
 async function init() {
-  const [resp, fmResp, calResp, intResp, amResp, prResp, tbResp, tfmResp] = await Promise.all([
+  const [resp, fmResp, calResp, intResp, amResp, prResp, tbResp, tfmResp, mmResp] = await Promise.all([
     fetch('data/ucfb_v1_data.json?v=1.5'),
     fetch('data/fm_conformal_v1_data.json?v=1.3').catch(() => null),
     fetch('data/calib_bench_v1_data.json?v=1.2').catch(() => null),
@@ -1941,6 +1950,7 @@ async function init() {
     fetch('data/prophet_v1_data.json').catch(() => null),
     fetch('data/tabular_v1_data.json').catch(() => null),
     fetch('data/fm_tabular_v1_data.json?v=1.0').catch(() => null),
+    fetch('data/mmview_conformal_v1_data.json?v=1.0').catch(() => null),
   ]);
   DATA = await resp.json();
   if (fmResp && fmResp.ok) {
@@ -1948,6 +1958,9 @@ async function init() {
   }
   if (tfmResp && tfmResp.ok) {
     FM_TABULAR_DATA = await tfmResp.json();
+  }
+  if (mmResp && mmResp.ok) {
+    MM_DATA = await mmResp.json();
   }
   if (calResp && calResp.ok) {
     CALIB_DATA = await calResp.json();
@@ -1972,6 +1985,8 @@ async function init() {
     state.track = 'track_f';
   } else if (qTrack === 'tfm' || qTrack === 'fm_tabular' || qTrack === 'tabular_fm' || qTrack === 'track_tfm') {
     state.track = 'track_tfm';
+  } else if (qTrack === 'mm' || qTrack === 'mmview' || qTrack === 'multimodal' || qTrack === 'track_mm') {
+    state.track = 'track_mm';
   } else if (qTrack === 'calib' || qTrack === 'calibbench' || qTrack === 'calibration' || qTrack === 'track_c') {
     state.track = 'track_c';
   } else if (qTrack === 'intermittent' || qTrack === 'track_i' || qTrack === 'c') {
@@ -2662,6 +2677,138 @@ function renderTFMStress() {
     legend: { orientation: 'h', y: 1.12, x: 0, font: { size: 10 } },
   };
   Plotly.newPlot(el, traces, layout, { responsive: true, displaylogo: false });
+}
+
+function renderMultimodalLeaderboard() {
+  const thead = document.getElementById('lb-thead');
+  const tbody = document.getElementById('lb-tbody');
+  const callout = document.getElementById('track-callout');
+  if (!MM_DATA || !thead || !tbody) {
+    if (callout) callout.innerHTML = '<strong>Multimodal Tabular Conformal Track:</strong> Loading verified MulTaBench results…';
+    return;
+  }
+
+  document.querySelectorAll('[data-mm-view]').forEach(btn => {
+    if (!btn.dataset.mmBound) {
+      btn.dataset.mmBound = '1';
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-mm-view]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mmView = btn.dataset.mmView;
+        renderMultimodalLeaderboard();
+      });
+    }
+  });
+
+  const v = state.mmView || 'reg4';
+  if (v === 'reg4') {
+    const rows = MM_DATA.core_4model_regression || [];
+    if (callout) {
+      callout.innerHTML =
+        `<strong>Multimodal Tabular Conformal — 4-Model Regression (${MM_DATA.n_unique_datasets} Unique MulTaBench Datasets · ${MM_DATA.total_verified_runs.toLocaleString()} Verified Runs · 6 Official Folds):</strong> ` +
+        `<code>pyconformal</code> <code>Multiview_Std</code> boosts worst-slab conditional coverage (<code>WSC90</code>) by <strong>+9.4 to +11.5 pp</strong> across all 4 model families (<code>TabICLv2</code>, <code>TabPFNv2</code>, <code>CatBoost</code>, <code>LightGBM</code>) while simultaneously cutting <code>NormCRPS</code>, <code>NormWIS</code>, and <code>AMCE</code>. ` +
+        `Marginal embedding shift audits average <code>AUC = ${MM_DATA.shift_summary.mean_marginal_emb_auc.toFixed(4)}</code> (<code>${MM_DATA.shift_summary.flagged_marginal_count}/${MM_DATA.shift_summary.total_audits}</code> flagged) even as <code>MMView8 + SplitCP</code> undercovers to 86.5–87.2% — motivating score-memorization auditing.`;
+    }
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Model</th><th>View Regime</th><th>Conformal Wrapper</th>
+      <th class="num">NormCRPS ↓</th><th class="num">NormWIS ↓</th><th class="num">Cov90 (90%)</th>
+      <th class="num">Cov95 (95%)</th><th class="num">WSC90 ↑</th><th class="num">AMCE ↓</th><th class="num">NormWidth90</th>
+    </tr>`;
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr class="${i < 3 ? 'row-mcs' : ''}">
+        <td class="num">${i + 1}</td>
+        <td><strong>${r.model}</strong></td>
+        <td><code>${r.regime}</code></td>
+        <td><code>${r.wrapper}</code></td>
+        <td class="num"><strong>${r.norm_crps.toFixed(4)}</strong></td>
+        <td class="num">${r.norm_wis.toFixed(4)}</td>
+        <td class="num">${(r.coverage_90 * 100).toFixed(2)}%</td>
+        <td class="num">${(r.coverage_95 * 100).toFixed(2)}%</td>
+        <td class="num"><strong>${(r.wsc_90 * 100).toFixed(2)}%</strong></td>
+        <td class="num">${r.amce.toFixed(4)}</td>
+        <td class="num">${r.norm_width_90.toFixed(3)}</td>
+      </tr>`).join('');
+  } else if (v === 'cls4') {
+    const rows = MM_DATA.core_4model_classification || [];
+    if (callout) {
+      callout.innerHTML =
+        `<strong>Multimodal Tabular Conformal — 4-Model Classification + Venn-Abers (3 Multimodal Datasets × 6 Official Folds):</strong> ` +
+        `<code>TabICLv2 + MMView4</code> achieves best accuracy (<code>83.92%</code>), LogLoss (<code>0.3868</code>), Brier (<code>0.2306</code>), and tightest 90% set size (<code>1.130</code> with LAC). ` +
+        `<code>pyconformal</code> Venn-Abers slashes overconfident <code>LightGBM MMView4</code> LogLoss by <strong>−27.5%</strong> (<code>0.5659 → 0.4103</code>).`;
+    }
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Model</th><th>View Regime</th><th>Conformal Wrapper</th>
+      <th class="num">LogLoss ↓</th><th class="num">Brier ↓</th><th class="num">Accuracy ↑</th>
+      <th class="num">Cov90 (90%)</th><th class="num">Cov95 (95%)</th><th class="num">Avg Set Size90 ↓</th>
+    </tr>`;
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr class="${i < 3 ? 'row-mcs' : ''}">
+        <td class="num">${i + 1}</td>
+        <td><strong>${r.model}</strong></td>
+        <td><code>${r.regime}</code></td>
+        <td><code>${r.wrapper}</code></td>
+        <td class="num"><strong>${r.log_loss.toFixed(4)}</strong></td>
+        <td class="num">${r.brier.toFixed(4)}</td>
+        <td class="num">${(r.accuracy * 100).toFixed(2)}%</td>
+        <td class="num">${(r.coverage_90 * 100).toFixed(2)}%</td>
+        <td class="num">${(r.coverage_95 * 100).toFixed(2)}%</td>
+        <td class="num">${r.avg_set_size.toFixed(3)}</td>
+      </tr>`).join('');
+  } else if (v === 'causal') {
+    const regRows = (MM_DATA.causal_regime_regression || []).map(r => ({ ...r, task: 'Regression' }));
+    const clsRows = (MM_DATA.causal_regime_classification || []).map(r => ({ ...r, task: 'Classification' }));
+    const rows = [...regRows, ...clsRows];
+    if (callout) {
+      callout.innerHTML =
+        `<strong>Causal Calibration-Split Proof (6 Core MulTaBench Datasets × 6 Folds):</strong> ` +
+        `Calibrating inside the LoRA-tuned training split (<code>cal_in_train</code>) causes monotonic coverage collapse as tuned views increase (<code>MMView0 ≈ 90.0% → MMView4 ≈ 89.1% → MMView8 ≈ 87.9%</code>), while marginal embedding shift stays near <code>0.50</code>. ` +
+        `Holding calibration strictly outside encoder fine-tuning (<code>cal_unseen</code>) immediately restores exact <code>≥ 90%</code> coverage across every single arm.`;
+    }
+    thead.innerHTML = `<tr>
+      <th>Task</th><th>Model</th><th>Arm</th><th>Calibration Split</th>
+      <th class="num">Cov90 (Target 90%)</th><th class="num">Cov95 (Target 95%)</th><th class="num">90% Shortfall ↓</th><th class="num">Marginal Emb Shift AUC</th>
+    </tr>`;
+    tbody.innerHTML = rows.map(r => `
+      <tr class="${r.cal_regime === 'cal_unseen' ? 'row-mcs' : ''}">
+        <td>${r.task}</td>
+        <td><strong>${r.model}</strong></td>
+        <td><code>${r.arm}</code></td>
+        <td><code>${r.cal_regime}</code></td>
+        <td class="num"><strong>${(r.cov90 * 100).toFixed(2)}%</strong></td>
+        <td class="num">${(r.cov95 * 100).toFixed(2)}%</td>
+        <td class="num">${(r.shortfall90 * 100).toFixed(2)} pp</td>
+        <td class="num">${r.shift_auc.toFixed(4)}</td>
+      </tr>`).join('');
+  } else {
+    const regRows = MM_DATA.unseen_gbdt_regression || [];
+    const clsRows = MM_DATA.unseen_gbdt_classification || [];
+    if (callout) {
+      callout.innerHTML =
+        `<strong>Unseen-Calibration GBDT Multiview Benchmark (6 Core MulTaBench Datasets × 6 Folds, <code>cal_unseen</code>):</strong> ` +
+        `<code>MMView4</code> beats both <code>MMView0</code> and <code>MMView8</code> on GBDTs: <code>LightGBM MMView4 + MVR_std</code> achieves top regression <code>nWIS = 0.2145</code> &amp; <code>WSC90 = 77.08%</code> (+8.5 pp vs unscaled); <code>CatBoost MMView4 + Venn-Abers</code> achieves top classification <code>LogLoss = 0.8800</code> &amp; <code>ROC AUC = 0.8715</code>.`;
+    }
+    thead.innerHTML = `<tr>
+      <th>Task</th><th>Model</th><th>Arm</th><th>Wrapper</th>
+      <th class="num">Primary Score ↓</th><th class="num">Secondary</th><th class="num">Cov90 (90%)</th><th class="num">WSC90 / SetSize90</th>
+    </tr>`;
+    const rHtml = regRows.map((r, i) => `
+      <tr class="${i < 2 ? 'row-mcs' : ''}">
+        <td>Reg</td><td><strong>${r.model}</strong></td><td><code>${r.arm}</code></td><td><code>${r.wrapper}</code></td>
+        <td class="num">nWIS <strong>${r.nwis.toFixed(4)}</strong></td>
+        <td class="num">nCRPS ${r.ncrps.toFixed(4)}</td>
+        <td class="num">${(r.cov90 * 100).toFixed(2)}%</td>
+        <td class="num">WSC ${(r.wsc90 * 100).toFixed(2)}%</td>
+      </tr>`).join('');
+    const cHtml = clsRows.map((r, i) => `
+      <tr class="${i < 2 ? 'row-mcs' : ''}">
+        <td>Cls</td><td><strong>${r.model}</strong></td><td><code>${r.arm}</code></td><td><code>${r.wrapper}</code></td>
+        <td class="num">LL <strong>${r.log_loss.toFixed(4)}</strong></td>
+        <td class="num">AUC ${r.roc_auc.toFixed(4)}</td>
+        <td class="num">${(r.cov90 * 100).toFixed(2)}%</td>
+        <td class="num">Size ${r.avg_set_size90.toFixed(2)}</td>
+      </tr>`).join('');
+    tbody.innerHTML = rHtml + cHtml;
+  }
 }
 
 init();
