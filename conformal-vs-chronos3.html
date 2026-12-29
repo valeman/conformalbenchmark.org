@@ -23,7 +23,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/styles.css?v=1.2" />
   <script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" charset="utf-8" defer></script>
-  <script src="/js/conformal-vs-chronos3-charts.js" defer></script>
+  <script src="/js/conformal-vs-chronos3-charts.js?v=2" defer></script>
   <meta name="ahrefs-site-verification" content="7eb9af75ea503a4db1e8cb433bdc1a4f3760916dea0523bc4fc92935d3dbe135" />
   <script src="https://analytics.ahrefs.com/analytics.js" data-key="RLlsmONsYtM85WxbvZ0bbg" async></script>
 </head>
@@ -73,23 +73,23 @@
       <div class="kpi-grid" style="margin-top:24px;">
         <div class="kpi-card kpi-accent">
           <div class="kpi-label">Post-Cutoff 407 · #1 Overall</div>
-          <div class="kpi-value">0.5953</div>
-          <div class="kpi-foot"><strong>-1.95%</strong> vs Chronos-3 <code>+ScaledCQR</code> (<code>0.6072</code>) · <strong>-7.46%</strong> vs TimesFM-3.0 (<code>0.6433</code>)</div>
+          <div class="kpi-value">0.5947</div>
+          <div class="kpi-foot"><strong>-2.06%</strong> vs Chronos-3 <code>+ScaledCQR</code> (<code>0.6072</code>) · <strong>-7.55%</strong> vs TimesFM-3.0 (<code>0.6433</code>)</div>
         </div>
         <div class="kpi-card kpi-teal">
           <div class="kpi-label">95% Calibration Reliability</div>
-          <div class="kpi-value">95.0% · 8.4% off</div>
+          <div class="kpi-value">95.0% · 7.9% off</div>
           <div class="kpi-foot">Raw Chronos-3 miscalibrated on <strong>63.9%</strong> of datasets · Conformalized Chronos-3 still <strong>16.2%</strong></div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Domain Dominance (Post-Cutoff)</div>
           <div class="kpi-value">5/7 vs C3 · 6/7 vs TFM3</div>
-          <div class="kpi-foot">Wins Finance (<code>-3.1%</code>), Macro (<code>-4.5%</code>), Retail (<code>-7.6%</code>), Energy (<code>-2.8%</code>), High-Freq (<code>-12.7%</code>)</div>
+          <div class="kpi-foot">Wins Finance (<code>-3.1%</code>), Macro (<code>-4.5%</code>), Retail (<code>-6.0%</code>), Energy (<code>-3.0%</code>), High-Freq (<code>-13.8%</code>)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Unified 743-Dataset Corpus</div>
-          <div class="kpi-value">0.5782 · 0 Faults</div>
-          <div class="kpi-foot"><strong>7.4%</strong> off &gt;5pp (<strong>2.1&times; cleaner</strong> than Chronos-3 <code>16.0%</code>); beats Raw C3, TimesFM-3.0 &amp; t0-gamma</div>
+          <div class="kpi-value">0.5083 MASE · 0 Faults</div>
+          <div class="kpi-foot"><strong>#1 overall point accuracy</strong> across 743 DS (<code>0.5788</code> WIS, <strong>7.4%</strong> off &gt;5pp — <strong>2.1&times; cleaner</strong> than C3)</div>
         </div>
       </div>
 
@@ -107,18 +107,18 @@
           <select id="trace-case-select" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 12px;font-size:0.9rem;max-width:100%;"></select>
         </div>
         <div id="trace-case-kpis" style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.86rem;padding:10px 14px;border-radius:8px;background:rgba(15,23,42,0.65);border:1px solid rgba(148,163,184,0.2);margin-bottom:12px;"></div>
-        <div id="chart-trace-explorer" style="width:100%;height:440px;"></div>
+        <div id="chart-trace-explorer" style="width:100%;height:540px;"></div>
       </div>
 
       <div class="prose-card" style="margin-top:24px;">
         <h2>Chart 3 · Seven-Pillar Post-Cutoff Breakdown (Training-Free Conformal vs. Chronos-3 &amp; TimesFM-3.0)</h2>
         <p>Equal-weight domain comparison across all seven real-world pillars on the 407 post-cutoff holdout. Training-free conformal wins 5 of 7 domains over conformalized Amazon Chronos-3 and 6 of 7 domains over Google TimesFM-3.0.</p>
-        <div id="chart-pc407-pillars" style="width:100%;height:420px;"></div>
+        <div id="chart-pc407-pillars" style="width:100%;height:460px;"></div>
       </div>
 
       <div class="prose-card" style="margin-top:24px;">
         <h2>Chart 4 · Live Financial Markets Head-to-Head (Commodities, G10 FX &amp; Crypto)</h2>
-        <p>Verified out-of-sample Scaled WIS across eight liquid global financial assets (Natural Gas, Silver, Gold, Bitcoin, and five G10 FX pairs). Every single asset shows a 14.0% to 25.4% probabilistic accuracy improvement over Amazon Chronos-3.</p>
+        <p>Verified out-of-sample probabilistic error (WIS) reduction across eight liquid global financial assets (Bitcoin, Natural Gas, Silver, Gold, and all five major G10 FX pairs). Every single asset shows a 14.0% to 25.4% probabilistic accuracy improvement over Amazon Chronos-3.</p>
         <div id="chart-finance-assets" style="width:100%;height:420px;"></div>
       </div>
 

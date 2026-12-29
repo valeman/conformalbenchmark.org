@@ -1229,6 +1229,8 @@ function renderParetoA() {
     },
   ];
 
+  const isMobA = (el.clientWidth || window.innerWidth) < 560;
+  const MOB_LABELS_A = new Set(['CEP_C14_73f372b', 'ConformalAutoForecast', 'SplitCP']);
   groups.forEach(g => {
     traces.push({
       name: g.name,
@@ -1236,7 +1238,10 @@ function renderParetoA() {
       mode: 'markers+text',
       x: g.rows.map(r => Math.max(r.med_wall_s, 0.05)),
       y: g.rows.map(r => r.rel_wis_7p),
-      text: g.rows.map(r => FULL_LABELS_A.has(r.method) ? r.method.replace('Conformal', '') : ''),
+      text: g.rows.map(r => {
+        const keep = isMobA ? MOB_LABELS_A.has(r.method) : FULL_LABELS_A.has(r.method);
+        return keep ? r.method.replace('Conformal', '').replace('CEP_C14_73f372b', 'CEP-C14') : '';
+      }),
       customdata: g.rows.map(r => [
         r.method,
         r.rel_wis_7p.toFixed(4),
@@ -1249,7 +1254,8 @@ function renderParetoA() {
         r.faults,
       ]),
       textposition: g.rows.map(r => TEXT_POS_A[r.method] || 'top right'),
-      textfont: { family: 'Inter, sans-serif', size: 11.5, color: '#e2e8f0' },
+      cliponaxis: true,
+      textfont: { family: 'Inter, sans-serif', size: isMobA ? 10 : 11.5, color: '#e2e8f0' },
       marker: {
         color: g.color,
         symbol: g.symbol,
@@ -1281,7 +1287,7 @@ function renderParetoA() {
     paper_bgcolor: '#0b1224',
     plot_bgcolor: '#070c18',
     font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
-    margin: { l: 74, r: 34, t: 54, b: 64 },
+    margin: { l: isMobA ? 52 : 74, r: isMobA ? 14 : 34, t: isMobA ? 76 : 54, b: 56 },
     hovermode: 'closest',
     hoverlabel: {
       bgcolor: '#0b1224',
@@ -1295,29 +1301,29 @@ function renderParetoA() {
       xanchor: 'left',
       x: 0,
       bgcolor: '#0b1224',
-      font: { size: 12, color: '#e2e8f0' },
+      font: { size: isMobA ? 10 : 12, color: '#e2e8f0' },
     },
     xaxis: {
       type: 'log',
       range: [Math.log10(0.045), Math.log10(360)],
-      title: { text: 'Median Wall Time per Dataset (seconds · log scale)', standoff: 10, font: { color: '#cbd5e1' } },
+      title: { text: isMobA ? 'Median Wall Time (s · log)' : 'Median Wall Time per Dataset (seconds · log scale)', standoff: 10, font: { color: '#cbd5e1', size: isMobA ? 10.5 : 12 } },
       gridcolor: 'rgba(148, 163, 184, 0.14)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
       mirror: true,
       zeroline: false,
-      tickvals: [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 100],
-      ticktext: ['0.05s', '0.1s', '0.2s', '0.5s', '1s', '2s', '5s', '10s', '30s', '100s'],
-      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
+      tickvals: isMobA ? [0.1, 1, 10, 100] : [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 100],
+      ticktext: isMobA ? ['0.1s', '1s', '10s', '100s'] : ['0.05s', '0.1s', '0.2s', '0.5s', '1s', '2s', '5s', '10s', '30s', '100s'],
+      tickfont: { family: 'JetBrains Mono, monospace', size: isMobA ? 10 : 11, color: '#cbd5e1' },
     },
     yaxis: {
       range: [0.515, 1.06],
-      title: { text: 'Equal-Weight 7-Pillar Relative WIS (Lower Is Better)', standoff: 10, font: { color: '#cbd5e1' } },
+      title: { text: isMobA ? '7-Pillar Rel WIS ↓' : 'Equal-Weight 7-Pillar Relative WIS (Lower Is Better)', standoff: 10, font: { color: '#cbd5e1', size: isMobA ? 10.5 : 12 } },
       gridcolor: 'rgba(148, 163, 184, 0.14)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
       mirror: true,
       zeroline: false,
       tickformat: '.2f',
-      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
+      tickfont: { family: 'JetBrains Mono, monospace', size: isMobA ? 10 : 11, color: '#cbd5e1' },
     },
     shapes: [
       {
@@ -1331,7 +1337,14 @@ function renderParetoA() {
         line: { color: 'rgba(52, 211, 153, 0.30)', width: 1, dash: 'dot' },
       },
     ],
-    annotations: [
+    annotations: isMobA ? [
+      {
+        xref: 'paper', yref: 'paper', x: 0.02, y: 0.02, yanchor: 'bottom',
+        text: '↙ PARETO-OPTIMAL',
+        showarrow: false,
+        font: { size: 10, color: '#34d399', family: 'Inter, sans-serif' },
+      },
+    ] : [
       {
         xref: 'paper', yref: 'paper', x: 0.015, y: 0.018, yanchor: 'bottom',
         text: '↙ PARETO-OPTIMAL QUADRANT (FASTER & SHARPER)',
@@ -1439,6 +1452,8 @@ function renderParetoB() {
     },
   ];
 
+  const isMobB = (el.clientWidth || window.innerWidth) < 560;
+  const MOB_LABELS_B = new Set(['CEP_C14_73f372b', 'ConformalAutoETS', 'CSP_Ultra', 'Laplace_0.17.0']);
   // All 11 active methods cleanly separated across [0.855, 0.975]
   const TEXT_POS_B = {
     CEP_C14_73f372b: 'middle right',
@@ -1446,13 +1461,13 @@ function renderParetoB() {
     CEP_C6_dfece1f: 'middle right',
     CEP_C4_d92c2fa: 'top left',
     ConformalAutoETS: 'middle right',
-    ConformalAutoForecast: 'middle right',
+    ConformalAutoForecast: 'bottom right',
     ConformalAutoARIMA: 'bottom left',
     ConformalAutoTBATS: 'middle left',
     CSP_Ultra: 'top right',
-    CSP_Plus: 'bottom right',
-    ConformalAutoTheta: 'top left',
-    CSP: 'bottom right',
+    CSP_Plus: 'bottom left',
+    ConformalAutoTheta: 'top right',
+    CSP: 'bottom left',
     ConformalAutoMFLES: 'top left',
     'Laplace_0.17.0': 'bottom left',
   };
@@ -1463,7 +1478,10 @@ function renderParetoB() {
     mode: 'markers+text',
     x: g.rows.map(r => r.cov95),
     y: g.rows.map(r => r.rel_crps),
-    text: g.rows.map(r => r.method.replace('Conformal', '')),
+    text: g.rows.map(r => {
+      if (isMobB && !MOB_LABELS_B.has(r.method)) return '';
+      return r.method.replace('Conformal', '').replace('CEP_C14_73f372b', 'CEP-C14');
+    }),
     customdata: g.rows.map(r => [
       r.method,
       r.rel_crps.toFixed(4),
@@ -1475,7 +1493,8 @@ function renderParetoB() {
       r.med_wall_s.toFixed(3),
     ]),
     textposition: g.rows.map(r => TEXT_POS_B[r.method] || 'top right'),
-    textfont: { family: 'Inter, sans-serif', size: 11.5, color: '#e2e8f0' },
+    cliponaxis: true,
+    textfont: { family: 'Inter, sans-serif', size: isMobB ? 10 : 11.5, color: '#e2e8f0' },
     marker: {
       color: g.color,
       symbol: g.symbol,
@@ -1491,7 +1510,14 @@ function renderParetoB() {
       'Window Win Rate: %{customdata[6]} · Wall: %{customdata[7]} s<extra></extra>',
   }));
 
-  const annotations = [
+  const annotations = isMobB ? [
+    {
+      xref: 'x', yref: 'paper', x: 0.948, xanchor: 'right', y: 0.97,
+      text: 'Target 0.95',
+      showarrow: false,
+      font: { size: 10, color: '#34d399' },
+    },
+  ] : [
     {
       xref: 'x', yref: 'paper', x: 0.952, xanchor: 'left', y: 0.97,
       text: 'Target 0.95',
@@ -1515,8 +1541,8 @@ function renderParetoB() {
   const layout = {
     paper_bgcolor: '#0b1224',
     plot_bgcolor: '#070c18',
-    font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
-    margin: { l: 74, r: 34, t: 54, b: 64 },
+    font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: isMobB ? 10.5 : 12 },
+    margin: { l: isMobB ? 52 : 74, r: isMobB ? 14 : 34, t: isMobB ? 76 : 54, b: 56 },
     hovermode: 'closest',
     hoverlabel: {
       bgcolor: '#0b1224',
@@ -1530,27 +1556,27 @@ function renderParetoB() {
       xanchor: 'left',
       x: 0,
       bgcolor: '#0b1224',
-      font: { size: 12, color: '#e2e8f0' },
+      font: { size: isMobB ? 10 : 12, color: '#e2e8f0' },
     },
     xaxis: {
       range: [0.852, 0.975],
-      title: { text: 'Empirical 95% Interval Coverage (Closer to 0.95 Target Is Better)', standoff: 10, font: { color: '#cbd5e1' } },
+      title: { text: isMobB ? 'Empirical 95% Coverage (Target 0.95)' : 'Empirical 95% Interval Coverage (Closer to 0.95 Target Is Better)', standoff: 10, font: { color: '#cbd5e1', size: isMobB ? 10.5 : 12 } },
       gridcolor: 'rgba(148, 163, 184, 0.14)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
       mirror: true,
       zeroline: false,
       tickformat: '.2f',
-      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
+      tickfont: { family: 'JetBrains Mono, monospace', size: isMobB ? 10 : 11, color: '#cbd5e1' },
     },
     yaxis: {
       range: [0.555, 1.045],
-      title: { text: 'Relative CRPS vs Laplace 0.17.0 (Lower Is Better)', standoff: 10, font: { color: '#cbd5e1' } },
+      title: { text: isMobB ? 'Rel CRPS vs Laplace ↓' : 'Relative CRPS vs Laplace 0.17.0 (Lower Is Better)', standoff: 10, font: { color: '#cbd5e1', size: isMobB ? 10.5 : 12 } },
       gridcolor: 'rgba(148, 163, 184, 0.14)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
       mirror: true,
       zeroline: false,
       tickformat: '.2f',
-      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
+      tickfont: { family: 'JetBrains Mono, monospace', size: isMobB ? 10 : 11, color: '#cbd5e1' },
     },
     shapes: [
       {
@@ -1589,8 +1615,19 @@ function renderFMDumbbell() {
   if (!el || !FM_DATA || !window.Plotly) return;
   const fms = FM_DATA.splits.all.fm_models;
   const meta = FM_DATA.model_meta || {};
+  const isMobD = (el.clientWidth || window.innerWidth) < 560;
+  const isTabD = (el.clientWidth || window.innerWidth) < 820;
   const order = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'].filter(m => fms[m]);
-  const shortOrg = {
+  const shortOrg = isMobD ? {
+    timesfm_3_0: 'TimesFM-3.0',
+    chronos_3_base: 'Chronos-3',
+    t0_gamma: 't0-gamma',
+    tirex_35m: 'TiRex-35M',
+    chronos_2: 'Chronos-2',
+    ctsfm_large_v6_ood: 'CTSFM-L v6',
+    ctsfm_base_v5_ood: 'CTSFM-B v5',
+    chronos_bolt_base: 'Chronos-Bolt',
+  } : {
     timesfm_3_0: 'TimesFM-3.0 (Google)',
     chronos_3_base: 'Chronos-3-Base (Amazon)',
     t0_gamma: 't0-gamma 256M (Forecasting Co.)',
@@ -1631,20 +1668,21 @@ function renderFMDumbbell() {
     name: 'Raw Native FM',
     x: rawV,
     y: labels,
-    mode: 'markers+text',
+    mode: isMobD ? 'markers' : 'markers+text',
     text: rawV.map(v => ` ${v.toFixed(1)}%`),
     textposition: isShift ? 'middle left' : 'middle right',
-    textfont: { family: 'JetBrains Mono, monospace', size: 11.5, color: '#fda4af' },
-    marker: { color: '#ef4444', size: 14, symbol: 'circle', line: { color: '#0b1224', width: 1.5 } },
+    cliponaxis: true,
+    textfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#fda4af' },
+    marker: { color: '#ef4444', size: isMobD ? 11 : 14, symbol: 'circle', line: { color: '#0b1224', width: 1.5 } },
     hovertemplate: '<b>%{y}</b><br>Raw Native FM: <b>%{x:.1f}%</b><extra></extra>',
   });
 
   traces.push({
-    name: '+ Scaled CQR (CQR-r)',
+    name: '+ Scaled CQR',
     x: scV,
     y: labels,
     mode: 'markers',
-    marker: { color: '#38bdf8', size: 13, symbol: 'diamond', line: { color: '#0b1224', width: 1.5 } },
+    marker: { color: '#38bdf8', size: isMobD ? 10 : 13, symbol: 'diamond', line: { color: '#0b1224', width: 1.5 } },
     hovertemplate: '<b>%{y}</b><br>+Scaled CQR: <b>%{x:.1f}%</b><extra></extra>',
   });
 
@@ -1652,7 +1690,7 @@ function renderFMDumbbell() {
     name: '+ Online ACI-CQR',
     x: aciV,
     y: labels,
-    mode: 'markers+text',
+    mode: isMobD ? 'markers' : 'markers+text',
     text: aciV.map((v, i) => {
       if (isShift) {
         const diff = v - rawV[i];
@@ -1662,40 +1700,42 @@ function renderFMDumbbell() {
       return ` ${v.toFixed(1)}% (−${red.toFixed(0)}%)`;
     }),
     textposition: isShift ? 'middle right' : 'top right',
-    textfont: { family: 'JetBrains Mono, monospace', size: 11.5, color: '#34d399' },
-    marker: { color: '#10b981', size: 14, symbol: 'square', line: { color: '#0b1224', width: 1.5 } },
+    cliponaxis: true,
+    textfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#34d399' },
+    marker: { color: '#10b981', size: isMobD ? 11 : 14, symbol: 'square', line: { color: '#0b1224', width: 1.5 } },
     hovertemplate: '<b>%{y}</b><br>+Online ACI-CQR: <b>%{x:.1f}%</b><extra></extra>',
   });
 
   const xTitle = metric === 'off95'
-    ? '% of 336 Datasets Miscalibrated (> 5 pp Off Nominal 95% Coverage · Lower Is Better)'
+    ? (isTabD ? '% Miscalibrated (>5pp Off 95% · ↓)' : '% of 336 Datasets Miscalibrated (> 5 pp Off Nominal 95% Coverage · Lower Is Better)')
     : (metric === 'off80'
-      ? '% of 336 Datasets Miscalibrated (> 5 pp Off Nominal 80% Coverage · Lower Is Better)'
-      : '95% Empirical Coverage Under Abrupt Level Shifts (% · Closer to 95% Target Is Better)');
+      ? (isTabD ? '% Miscalibrated (>5pp Off 80% · ↓)' : '% of 336 Datasets Miscalibrated (> 5 pp Off Nominal 80% Coverage · Lower Is Better)')
+      : (isTabD ? '95% Coverage Under Shift (%)' : '95% Empirical Coverage Under Abrupt Level Shifts (% · Closer to 95% Target Is Better)'));
 
   const layout = {
     paper_bgcolor: '#0b1224',
     plot_bgcolor: '#0d1425',
-    font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
-    margin: { l: 245, r: 90, t: 62, b: 64 },
+    font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: isMobD ? 10.5 : 12 },
+    margin: { l: isMobD ? 96 : (isTabD ? 185 : 245), r: isMobD ? 16 : 64, t: isMobD ? 72 : 62, b: 56 },
     hovermode: 'closest',
     hoverlabel: { bgcolor: '#0f172a', bordercolor: '#38bdf8', font: { family: 'JetBrains Mono, monospace', size: 12, color: '#f8fafc' } },
-    legend: { orientation: 'h', yanchor: 'bottom', y: 1.03, xanchor: 'left', x: 0, bgcolor: '#0b1224', font: { size: 12, color: '#e2e8f0' } },
+    legend: { orientation: 'h', yanchor: 'bottom', y: 1.03, xanchor: 'left', x: 0, bgcolor: '#0b1224', font: { size: isMobD ? 10 : 12, color: '#e2e8f0' } },
     xaxis: {
-      range: isShift ? [55, 102] : [-1.5, Math.max(...rawV) + 15],
-      title: { text: xTitle, standoff: 10, font: { color: '#cbd5e1' } },
+      range: isShift ? [55, 104] : [-2, Math.max(...rawV) + (isMobD ? 8 : 16)],
+      dtick: isMobD ? 20 : undefined,
+      title: { text: xTitle, standoff: 10, font: { color: '#cbd5e1', size: isMobD ? 10 : 12 } },
       gridcolor: 'rgba(148, 163, 184, 0.14)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
       mirror: true,
       zeroline: false,
-      tickfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#cbd5e1' },
+      tickfont: { family: 'JetBrains Mono, monospace', size: isMobD ? 10 : 11, color: '#cbd5e1' },
     },
     yaxis: {
       range: [order.length - 0.35, -1.05],
       gridcolor: 'rgba(148, 163, 184, 0.08)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
       mirror: true,
-      tickfont: { size: 11.5, color: '#f8fafc' },
+      tickfont: { size: isMobD ? 10 : 11.5, color: '#f8fafc' },
     },
     shapes: isShift ? [{
       type: 'line', xref: 'x', yref: 'paper', x0: 95, x1: 95, y0: 0, y1: 1,
@@ -1714,10 +1754,19 @@ function renderFMPillarHeatmap() {
   if (!el || !FM_DATA || !window.Plotly) return;
   const fms = FM_DATA.splits.all.fm_models;
   const meta = FM_DATA.model_meta || {};
+  const isMobH = (el.clientWidth || window.innerWidth) < 560;
+  const isTabH = (el.clientWidth || window.innerWidth) < 820;
   const order = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'].filter(m => fms[m]);
   const pillars = Object.keys(PILLAR_LABELS);
-  const xLabels = pillars.map(p => PILLAR_LABELS[p].replace(' & ', '/'));
-  const yLabels = order.map(m => `${meta[m]?.label || m}`);
+  const xLabels = isMobH
+    ? pillars.map((_, idx) => `P${idx + 1}`)
+    : (isTabH
+      ? pillars.map(p => PILLAR_LABELS[p].split(' ')[0] + ' ' + PILLAR_LABELS[p].split(' ')[1].split('/')[0])
+      : pillars.map(p => PILLAR_LABELS[p].replace(' & ', '/')));
+  const yLabels = order.map(m => {
+    const lbl = `${meta[m]?.label || m}`;
+    return isMobH ? lbl.replace(' (185M)', '').replace(' (83M)', '').replace('-Base', '') : lbl;
+  });
 
   const z = [];
   const text = [];
@@ -1730,8 +1779,8 @@ function renderFMPillarHeatmap() {
       const cell = fms[m].by_pillar[p]?.ScaledCQR;
       const v = cell ? cell.rel_wis_gm : null;
       zRow.push(v);
-      tRow.push(v !== null ? v.toFixed(3) : '—');
-      cRow.push(cell ? `n=${cell.n} · MASE=${cell.mase_gm.toFixed(3)} · Cov95=${(cell.cov95 * 100).toFixed(1)}%` : '');
+      tRow.push(v !== null ? (isMobH ? v.toFixed(2) : v.toFixed(3)) : '—');
+      cRow.push(cell ? `${PILLAR_LABELS[p]} · n=${cell.n} · MASE=${cell.mase_gm.toFixed(3)} · Cov95=${(cell.cov95 * 100).toFixed(1)}%` : '');
     }
     z.push(zRow);
     text.push(tRow);
@@ -1747,8 +1796,8 @@ function renderFMPillarHeatmap() {
     customdata,
     xgap: 2,
     ygap: 2,
-    texttemplate: '<b>%{text}</b>',
-    textfont: { family: 'JetBrains Mono, monospace', size: 11.5, color: '#f8fafc' },
+    texttemplate: isMobH ? '%{text}' : '<b>%{text}</b>',
+    textfont: { family: 'JetBrains Mono, monospace', size: isMobH ? 8.5 : 11.5, color: '#f8fafc' },
     colorscale: [
       [0.0, '#059669'],
       [0.35, '#0891b2'],
@@ -1759,21 +1808,21 @@ function renderFMPillarHeatmap() {
     zmin: 0.35,
     zmax: 1.00,
     colorbar: {
-      x: 1.03,
-      thickness: 16,
-      title: { text: 'rel WIS', font: { color: '#cbd5e1', size: 11 } },
-      tickfont: { family: 'JetBrains Mono, monospace', color: '#cbd5e1', size: 11 },
+      x: 1.02,
+      thickness: isMobH ? 10 : 16,
+      title: { text: 'rel WIS', font: { color: '#cbd5e1', size: isMobH ? 9.5 : 11 } },
+      tickfont: { family: 'JetBrains Mono, monospace', color: '#cbd5e1', size: isMobH ? 9.5 : 11 },
     },
-    hovertemplate: '<b>%{y} (+ScaledCQR)</b><br>%{x}<br>rel WIS: <b>%{z:.4f}</b><br>%{customdata}<extra></extra>',
+    hovertemplate: '<b>%{y} (+ScaledCQR)</b><br>%{customdata}<br>rel WIS: <b>%{z:.4f}</b><extra></extra>',
   };
 
   const layout = {
     paper_bgcolor: '#0b1224',
     plot_bgcolor: '#0d1425',
-    font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: 12 },
-    margin: { l: 195, r: 85, t: 28, b: 100 },
-    xaxis: { range: [-0.5, xLabels.length - 0.5], tickangle: -20, tickfont: { size: 11.5, color: '#e2e8f0' }, automargin: true },
-    yaxis: { range: [yLabels.length - 0.5, -0.5], tickfont: { size: 11.5, color: '#f8fafc' }, automargin: true },
+    font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: isMobH ? 10 : 12 },
+    margin: { l: isMobH ? 92 : 195, r: isMobH ? 46 : 85, t: 22, b: isMobH ? 42 : 96 },
+    xaxis: { range: [-0.5, xLabels.length - 0.5], tickangle: isMobH ? 0 : -20, tickfont: { size: isMobH ? 10 : 11.5, color: '#e2e8f0' }, automargin: true },
+    yaxis: { range: [yLabels.length - 0.5, -0.5], tickfont: { size: isMobH ? 9.5 : 11.5, color: '#f8fafc' }, automargin: true },
   };
 
   Plotly.newPlot(el, [trace], layout, {
@@ -2495,16 +2544,17 @@ function renderTFMPareto() {
   const el = document.getElementById('tfm-pareto-chart');
   if (!el || !FM_TABULAR_DATA || typeof Plotly === 'undefined') return;
   const rows = FM_TABULAR_DATA.leaderboard || [];
+  const isMobT = (el.clientWidth || window.innerWidth) < 560;
   const yLabels = {
-    crps: 'Mean CRPS ↓ (20 OpenML Datasets)',
-    energy_05: 'Mean Energy Score β=0.5 ↓ (Heavy-Tail Sensitive)',
-    wis: 'Mean Weighted Interval Score (WIS) ↓',
-    log_score: 'Mean Negative Log Score (NLL) ↓',
-    cde: 'Mean Conditional Density Error (CDE) ↓',
+    crps: isMobT ? 'Mean CRPS ↓' : 'Mean CRPS ↓ (20 OpenML Datasets)',
+    energy_05: isMobT ? 'Energy β=0.5 ↓' : 'Mean Energy Score β=0.5 ↓ (Heavy-Tail Sensitive)',
+    wis: isMobT ? 'Mean WIS ↓' : 'Mean Weighted Interval Score (WIS) ↓',
+    log_score: isMobT ? 'Neg Log Score ↓' : 'Mean Negative Log Score (NLL) ↓',
+    cde: isMobT ? 'Mean CDE ↓' : 'Mean Conditional Density Error (CDE) ↓',
   };
   const xLabel = state.tfmX === 'wsc90'
-    ? 'Worst-Slab Undercoverage Gap (max(0, 0.90 − WSC90)) ↓'
-    : 'Mean Fold-Level AMCE ↓ (Lower = Better Calibrated)';
+    ? (isMobT ? 'WSC90 Gap ↓' : 'Worst-Slab Undercoverage Gap (max(0, 0.90 − WSC90)) ↓')
+    : (isMobT ? 'Fold AMCE ↓' : 'Mean Fold-Level AMCE ↓ (Lower = Better Calibrated)');
   const getX = r => (state.tfmX === 'wsc90' ? Math.max(0, 0.90 - r.wsc90) : r.amce);
   const getY = r => r[state.tfmY];
   const pKey = `${state.tfmX}__${state.tfmY}`;
@@ -2518,7 +2568,6 @@ function renderTFMPareto() {
   });
 
   const traces = [];
-  // Pareto frontier dashed connector
   const pPts = rows.filter(r => r.pareto && r.pareto[pKey]).sort((a, b) => getX(a) - getX(b));
   if (pPts.length >= 2) {
     traces.push({
@@ -2531,19 +2580,28 @@ function renderTFMPareto() {
     });
   }
 
+  // Only label the Pareto frontier + selected point (hover shows every model cleanly — ZERO overlaps!)
+  const paretoIds = new Set(pPts.map(r => r.method));
   Object.entries(byFam).forEach(([fam, fRows]) => {
     const st = TFM_FAM_STYLE[fam] || { color: '#94a3b8', symbol: 'circle', tag: fam };
     traces.push({
       x: fRows.map(getX),
       y: fRows.map(getY),
-      text: fRows.map(r => r.label || r.method),
-      customdata: fRows.map(r => [r.method, r.crps, r.energy_05, r.wis, r.log_score, r.amce, (r.wsc90 * 100).toFixed(1), r.mcb, r.dsc, r.wall_sec, r.pareto && r.pareto[pKey] ? '★ PARETO' : 'Dominated']),
-      mode: 'markers+text',
-      textposition: 'top center',
+      text: fRows.map((r, idx) => {
+        if (isMobT && r.method !== state.tfmSelected && idx > 0) return '';
+        if (r.method === state.tfmSelected || paretoIds.has(r.method)) {
+          return (r.label || r.method).replace('pyconformal ', '').replace(' (Zero-Shot)', '');
+        }
+        return '';
+      }),
+      customdata: fRows.map(r => [r.method, r.crps, r.energy_05, r.wis, r.log_score, r.amce, (r.wsc90 * 100).toFixed(1), r.mcb, r.dsc, r.wall_sec, r.pareto && r.pareto[pKey] ? '★ PARETO' : 'Dominated', r.label || r.method]),
+      mode: isMobT ? 'markers' : 'markers+text',
+      textposition: fRows.map((_, i) => (i % 2 === 0 ? 'top right' : 'bottom right')),
+      cliponaxis: true,
       textfont: { size: 10, color: '#cbd5e1', family: 'Inter, sans-serif' },
       name: st.tag,
       marker: {
-        size: fRows.map(r => (r.method === state.tfmSelected ? 18 : (r.pareto && r.pareto[pKey] ? 14 : 11))),
+        size: fRows.map(r => (r.method === state.tfmSelected ? 17 : (r.pareto && r.pareto[pKey] ? 13 : 10))),
         color: st.color,
         symbol: st.symbol,
         line: {
@@ -2552,7 +2610,7 @@ function renderTFMPareto() {
         },
       },
       hovertemplate:
-        '<b>%{text}</b> (%{customdata[10]})<br>' +
+        '<b>%{customdata[11]}</b> (%{customdata[10]})<br>' +
         'CRPS: %{customdata[1]:.4f} · Energy β=0.5: %{customdata[2]:.4f}<br>' +
         'WIS: %{customdata[3]:.4f} · Log Score: %{customdata[4]:.4f}<br>' +
         'Fold AMCE: %{customdata[5]:.4f} · WSC90: %{customdata[6]}%<br>' +
@@ -2561,20 +2619,27 @@ function renderTFMPareto() {
     });
   });
 
+  const allX = rows.map(getX).filter(Number.isFinite);
+  const allY = rows.map(getY).filter(Number.isFinite);
+  const xMax = Math.max(...allX, 0.05);
+  const yMin = Math.min(...allY, 0);
+  const yMax = Math.max(...allY, 1);
+  const yPad = (yMax - yMin) * 0.14 || 0.05;
+
   const layout = {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(15,23,42,0.55)',
-    font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: 12 },
-    margin: { t: 24, r: 24, b: 56, l: 68 },
-    xaxis: { title: xLabel, gridcolor: 'rgba(148,163,184,0.14)', zeroline: false },
-    yaxis: { title: yLabels[state.tfmY] || state.tfmY, gridcolor: 'rgba(148,163,184,0.14)', zeroline: false },
-    legend: { orientation: 'h', y: -0.22, x: 0, font: { size: 11 } },
+    font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: isMobT ? 10.5 : 12 },
+    margin: { t: isMobT ? 58 : 44, r: isMobT ? 16 : 28, b: 52, l: isMobT ? 50 : 68 },
+    xaxis: { title: xLabel, range: [-xMax * 0.06, xMax * 1.18], gridcolor: 'rgba(148,163,184,0.14)', zeroline: false },
+    yaxis: { title: yLabels[state.tfmY] || state.tfmY, range: [yMin - yPad, yMax + yPad], gridcolor: 'rgba(148,163,184,0.14)', zeroline: false },
+    legend: { orientation: 'h', y: 1.03, yanchor: 'bottom', x: 0, xanchor: 'left', font: { size: isMobT ? 9.5 : 10.5 } },
     hovermode: 'closest',
     annotations: [{
       x: 0.02, y: 0.04, xref: 'paper', yref: 'paper',
-      text: '↙ Ideal corner: Lower AMCE + Lower Proper Score',
-      showarrow: false, font: { size: 11, color: '#10b981' },
-      bgcolor: 'rgba(16,185,129,0.10)', bordercolor: 'rgba(16,185,129,0.35)', borderpad: 5,
+      text: isMobT ? '↙ Ideal corner' : '↙ Ideal corner: Lower AMCE + Lower Proper Score',
+      showarrow: false, font: { size: isMobT ? 9.5 : 11, color: '#10b981' },
+      bgcolor: 'rgba(16,185,129,0.10)', bordercolor: 'rgba(16,185,129,0.35)', borderpad: 4,
     }],
   };
   Plotly.newPlot(el, traces, layout, { responsive: true, displaylogo: false });
@@ -2594,38 +2659,45 @@ function renderTFMMcbDsc() {
   const el = document.getElementById('tfm-mcb-dsc-chart');
   if (!el || !FM_TABULAR_DATA || typeof Plotly === 'undefined') return;
   const rows = [...(FM_TABULAR_DATA.leaderboard || [])].sort((a, b) => a.crps - b.crps);
-  const labels = rows.map(r => (r.method === state.tfmSelected ? `★ ${r.label || r.method}` : (r.label || r.method)));
+  const isMobM = (el.clientWidth || window.innerWidth) < 560;
+  const labels = rows.map(r => {
+    const raw = (r.label || r.method);
+    const short = isMobM ? raw.replace('pyconformal ', '').replace(' (Zero-Shot)', '').slice(0, 18) : raw;
+    return r.method === state.tfmSelected ? `★ ${short}` : short;
+  });
+  // Plot both MCB and DSC cleanly on ONE shared horizontal axis (grouped bars) so ZERO bars ever protrude outside .nsewdrag!
   const traces = [
     {
       y: labels,
       x: rows.map(r => r.mcb),
-      name: 'MCB (Miscalibration Penalty ↓)',
+      name: isMobM ? 'MCB ↓' : 'MCB (Miscalibration Penalty ↓)',
       type: 'bar',
       orientation: 'h',
-      marker: { color: rows.map(r => (r.method === state.tfmSelected ? '#fb7185' : 'rgba(244,63,94,0.78)')) },
-      hovertemplate: '<b>%{y}</b><br>MCB: %{x:.5f}<extra></extra>',
+      cliponaxis: true,
+      marker: { color: rows.map(r => (r.method === state.tfmSelected ? '#fb7185' : 'rgba(244,63,94,0.82)')) },
+      hovertemplate: '<b>%{y}</b><br>MCB (lower = better): %{x:.5f}<extra></extra>',
     },
     {
       y: labels,
       x: rows.map(r => r.dsc),
-      name: 'DSC (Discrimination Skill ↑)',
+      name: isMobM ? 'DSC ↑' : 'DSC (Discrimination Skill ↑)',
       type: 'bar',
       orientation: 'h',
-      xaxis: 'x2',
-      marker: { color: rows.map(r => (r.method === state.tfmSelected ? '#34d399' : 'rgba(16,185,129,0.72)')) },
-      hovertemplate: '<b>%{y}</b><br>DSC: %{x:.5f}<extra></extra>',
+      cliponaxis: true,
+      marker: { color: rows.map(r => (r.method === state.tfmSelected ? '#34d399' : 'rgba(16,185,129,0.78)')) },
+      hovertemplate: '<b>%{y}</b><br>DSC (higher = better): %{x:.5f}<extra></extra>',
     },
   ];
+  const maxVal = Math.max(...rows.map(r => Math.max(r.mcb || 0, r.dsc || 0)), 0.01);
   const layout = {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(15,23,42,0.55)',
-    font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: 11 },
+    font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: isMobM ? 10 : 11 },
     barmode: 'group',
-    margin: { t: 32, r: 16, b: 44, l: 195 },
-    yaxis: { autorange: 'reversed', gridcolor: 'rgba(148,163,184,0.10)' },
-    xaxis: { title: 'MCB ↓ (Coral)', side: 'bottom', gridcolor: 'rgba(148,163,184,0.12)', domain: [0, 0.45] },
-    xaxis2: { title: 'DSC ↑ (Emerald)', side: 'bottom', gridcolor: 'rgba(148,163,184,0.12)', domain: [0.52, 1.0], anchor: 'y' },
-    legend: { orientation: 'h', y: 1.13, x: 0, font: { size: 10 } },
+    margin: { t: isMobM ? 54 : 44, r: 16, b: 44, l: isMobM ? 118 : 195 },
+    yaxis: { autorange: 'reversed', gridcolor: 'rgba(148,163,184,0.10)', tickfont: { size: isMobM ? 9.5 : 10.5 } },
+    xaxis: { title: isMobM ? 'MCB ↓ / DSC ↑' : 'MCB ↓ (Coral) vs. DSC ↑ (Emerald)', range: [0, maxVal * 1.12], gridcolor: 'rgba(148,163,184,0.12)' },
+    legend: { orientation: 'h', y: 1.03, yanchor: 'bottom', x: 0, xanchor: 'left', font: { size: isMobM ? 9.5 : 10.5 } },
   };
   Plotly.newPlot(el, traces, layout, { responsive: true, displaylogo: false });
 }
@@ -2637,6 +2709,7 @@ function renderTFMStress() {
   const st = (FM_TABULAR_DATA.stress_regimes || {})[state.tfmStress];
   if (!st || !st.rows) return;
   const rows = [...st.rows].sort((a, b) => a.crps - b.crps);
+  const isMobS = (el.clientWidth || window.innerWidth) < 560;
   const noteMap = {
     stress_bimodal_r_dep_x: '<strong>Bimodal R ⊥̸ X Stress Test:</strong> Residual-assumption <code>crepes</code> Diff-CPS inflates 90% width to <code>3.599</code> and collapses worst-slab coverage (<code>WSC90 = 59.1%</code>, <code>CRPS = 0.4919</code>), whereas <code>TabPFN v2 + pyconformal DCP</code> achieves <code>CRPS = 0.4287</code>, <code>AMCE = 0.0218</code>, <code>WSC90 = 80.9%</code>, and HPD-split multimodal sets with <strong>99.3% central-gap exclusion</strong> (length <code>1.225</code>, 2.94× sharper).',
     stress_heteroscedastic_t3: '<strong>Heavy-Tail Heteroscedastic t₃ Stress Test:</strong> Tests tail calibration under heavy-kurtosis student-t₃ shocks with logistic variance shift across all 17 models.',
@@ -2644,37 +2717,43 @@ function renderTFMStress() {
   };
   if (note) note.innerHTML = noteMap[state.tfmStress] || st.name;
 
-  const labels = rows.map(r => r.label || r.method);
+  // Horizontal layout eliminates ALL 80 rotated-x-label collisions across Phone/Tablet/Laptop/Desktop!
+  const labels = rows.map(r => {
+    const raw = r.label || r.method;
+    return isMobS ? raw.replace('pyconformal ', '').replace(' (Zero-Shot)', '').slice(0, 18) : raw;
+  });
+  const maxCrps = Math.max(...rows.map(r => r.crps || 0), 0.1);
   const traces = [
     {
-      x: labels,
-      y: rows.map(r => r.crps),
+      y: labels,
+      x: rows.map(r => r.crps),
       name: 'CRPS ↓',
       type: 'bar',
+      orientation: 'h',
+      cliponaxis: true,
       marker: { color: rows.map(r => (TFM_FAM_STYLE[r.family] || { color: '#38bdf8' }).color) },
-      hovertemplate: '<b>%{x}</b><br>CRPS: %{y:.4f}<extra></extra>',
+      hovertemplate: '<b>%{y}</b><br>CRPS: %{x:.4f}<extra></extra>',
     },
     {
-      x: labels,
-      y: rows.map(r => r.wsc90),
+      y: labels,
+      x: rows.map(r => r.wsc90),
       name: 'WSC90 ↑ (Target 0.90)',
       type: 'scatter',
-      mode: 'lines+markers',
-      yaxis: 'y2',
-      line: { color: '#f8fafc', width: 2 },
-      marker: { size: 7, color: '#f8fafc' },
-      hovertemplate: '<b>%{x}</b><br>WSC90: %{y:.3f}<extra></extra>',
+      mode: 'markers',
+      xaxis: 'x2',
+      marker: { size: 8, symbol: 'diamond', color: '#f8fafc', line: { color: '#0f172a', width: 1 } },
+      hovertemplate: '<b>%{y}</b><br>WSC90: %{x:.3f}<extra></extra>',
     },
   ];
   const layout = {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(15,23,42,0.55)',
-    font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: 11 },
-    margin: { t: 28, r: 48, b: 96, l: 50 },
-    xaxis: { tickangle: -28, gridcolor: 'rgba(148,163,184,0.10)' },
-    yaxis: { title: 'CRPS ↓', gridcolor: 'rgba(148,163,184,0.12)' },
-    yaxis2: { title: 'WSC90 ↑', overlaying: 'y', side: 'right', range: [0.45, 1.0], showgrid: false },
-    legend: { orientation: 'h', y: 1.12, x: 0, font: { size: 10 } },
+    font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: isMobS ? 10 : 11 },
+    margin: { t: isMobS ? 72 : 64, r: 18, b: 44, l: isMobS ? 118 : 195 },
+    yaxis: { autorange: 'reversed', gridcolor: 'rgba(148,163,184,0.10)', tickfont: { size: isMobS ? 9.5 : 10.5 } },
+    xaxis: { title: 'CRPS ↓ (Bars)', range: [0, maxCrps * 1.12], gridcolor: 'rgba(148,163,184,0.12)' },
+    xaxis2: { title: 'WSC90 ↑ (Diamonds)', overlaying: 'x', side: 'top', range: [0.45, 1.02], showgrid: false, tickfont: { size: 9.5, color: '#cbd5e1' }, titlefont: { size: 10, color: '#cbd5e1' } },
+    legend: { orientation: 'h', y: isMobS ? 1.18 : 1.16, yanchor: 'bottom', x: 0, xanchor: 'left', font: { size: isMobS ? 9.5 : 10.5 } },
   };
   Plotly.newPlot(el, traces, layout, { responsive: true, displaylogo: false });
 }
