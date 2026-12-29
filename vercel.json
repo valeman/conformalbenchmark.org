@@ -1,5 +1,8 @@
 {
   "cleanUrls": true,
+  "rewrites": [
+    { "source": "/analytics.js", "destination": "/js/analytics.js" }
+  ],
   "redirects": [
     {
       "source": "/(.*)",

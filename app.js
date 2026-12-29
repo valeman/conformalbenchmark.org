@@ -1465,11 +1465,11 @@ function renderParetoB() {
     ConformalAutoETS: 'middle right',
     ConformalAutoForecast: 'bottom right',
     ConformalAutoARIMA: 'bottom left',
-    ConformalAutoTBATS: 'top left',
-    CSP_Ultra: 'top right',
+    ConformalAutoTBATS: 'middle left',
+    CSP_Ultra: 'middle right',
     CSP_Plus: 'bottom right',
     ConformalAutoTheta: 'top right',
-    CSP: 'bottom left',
+    CSP: 'top right',
     ConformalAutoMFLES: 'top left',
     'Laplace_0.17.0': 'top left',
   };
@@ -1629,6 +1629,15 @@ function renderFMDumbbell() {
     ctsfm_large_v6_ood: 'CTSFM-L v6',
     ctsfm_base_v5_ood: 'CTSFM-B v5',
     chronos_bolt_base: 'Chronos-Bolt',
+  } : (isTabD ? {
+    timesfm_3_0: 'TimesFM-3.0 (Google)',
+    chronos_3_base: 'Chronos-3 (Amazon)',
+    t0_gamma: 't0-gamma 256M',
+    tirex_35m: 'TiRex-35M (NX-AI)',
+    chronos_2: 'Chronos-2 (Amazon)',
+    ctsfm_large_v6_ood: 'CTSFM-Large v6 (OOD)',
+    ctsfm_base_v5_ood: 'CTSFM-Base v5 (OOD)',
+    chronos_bolt_base: 'Chronos-Bolt (Amazon)',
   } : {
     timesfm_3_0: 'TimesFM-3.0 (Google)',
     chronos_3_base: 'Chronos-3-Base (Amazon)',
@@ -1638,7 +1647,7 @@ function renderFMDumbbell() {
     ctsfm_large_v6_ood: 'CTSFM-Large v6 (185M · OOD)',
     ctsfm_base_v5_ood: 'CTSFM-Base v5 (83M · OOD)',
     chronos_bolt_base: 'Chronos-Bolt (Amazon)',
-  };
+  });
   const labels = order.map(m => shortOrg[m] || `${meta[m]?.label || m}`);
 
   const metric = state.fmChartMetric || 'off95';
@@ -1718,7 +1727,7 @@ function renderFMDumbbell() {
     paper_bgcolor: '#0b1224',
     plot_bgcolor: '#0d1425',
     font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: isMobD ? 10.5 : 12 },
-    margin: { l: isMobD ? 96 : (isTabD ? 185 : 245), r: isMobD ? 16 : 64, t: isMobD ? 72 : 62, b: 56 },
+    margin: { l: isMobD ? 96 : (isTabD ? 168 : 245), r: isMobD ? 16 : 64, t: isMobD ? 72 : 62, b: 56 },
     hovermode: 'closest',
     hoverlabel: { bgcolor: '#0f172a', bordercolor: '#38bdf8', font: { family: 'JetBrains Mono, monospace', size: 12, color: '#f8fafc' } },
     legend: { orientation: 'h', yanchor: 'bottom', y: 1.03, xanchor: 'left', x: 0, bgcolor: '#0b1224', font: { size: isMobD ? 10 : 12, color: '#e2e8f0' } },
@@ -2061,6 +2070,7 @@ function scheduleLazyCharts() {
 }
 
 async function init() {
+  ensurePlotly().catch(() => {});
   const [resp, fmResp, calResp, intResp, amResp, prResp, tbResp, tfmResp, mmResp] = await Promise.all([
     fetch('data/ucfb_v1_data.json?v=1.5'),
     fetch('data/fm_conformal_v1_data.json?v=1.3').catch(() => null),
@@ -2684,9 +2694,9 @@ function renderTFMPareto() {
 
   const allX = rows.map(getX).filter(Number.isFinite);
   const allY = rows.map(getY).filter(Number.isFinite);
-  const xMax = Math.max(...allX, 0.05);
-  const yMin = Math.min(...allY, 0);
-  const yMax = Math.max(...allY, 1);
+  const xMax = allX.length ? Math.max(...allX) : 0.05;
+  const yMin = allY.length ? Math.min(...allY) : 0;
+  const yMax = allY.length ? Math.max(...allY) : 1;
   const yPad = (yMax - yMin) * 0.16 || 0.05;
 
   const tfmAnns = [{
@@ -2696,8 +2706,8 @@ function renderTFMPareto() {
     bgcolor: 'rgba(16,185,129,0.10)', bordercolor: 'rgba(16,185,129,0.35)', borderpad: 4,
   }];
   if (!isMobT) {
-    // Stagger top 3 Pareto points with explicit non-overlapping offsets
-    const offsets = [[68, -28], [88, 0], [68, 28], [-72, -26]];
+    // Stagger top Pareto points with explicit non-overlapping offsets
+    const offsets = [[78, -36], [96, -2], [78, 34], [-68, -22]];
     pPts.slice(0, 4).forEach((r, idx) => {
       const [ax, ay] = offsets[idx % offsets.length];
       tfmAnns.push({
@@ -2735,14 +2745,36 @@ function renderTFMPareto() {
   }
 }
 
+function shortTfmLabel(r) {
+  const map = {
+    TabICLv2_ZeroShot: 'TabICL v2 (ZS)',
+    TabICLv2_CQR: 'TabICL v2 + CQR',
+    TabICLv2_DCP: 'TabICL v2 + DCP',
+    TabPFNv2_DCP: 'TabPFN v2 + DCP',
+    TabPFNv2_CQR: 'TabPFN v2 + CQR',
+    TabPFNv2_ZeroShot: 'TabPFN v2 (ZS)',
+    TabPFNv2_FT_Energy05: 'TabPFN FT Energy',
+    TabPFNv2_FT_CRPS: 'TabPFN FT CRPS',
+    TabPFNv2_FT_LogScore: 'TabPFN FT LogS',
+    CatBoost_crepes_MondrianCPS: 'CatBoost Mondrian',
+    CatBoost_crepes_DiffCPS: 'CatBoost Diff-CPS',
+    CatBoost_MQ_CQR: 'CatBoost MQ + CQR',
+    LightGBM_MQ_CQR: 'LightGBM MQ + CQR',
+    CatBoost_MQ_Raw: 'CatBoost MQ Raw',
+    LightGBM_MQ_Raw: 'LightGBM MQ Raw',
+    QuantileForest_CQR: 'QRF + CQR',
+    QuantileForest_Raw: 'QRF Raw',
+  };
+  return map[r.method] || (r.label || r.method).replace('pyconformal ', '').replace(' (Zero-Shot)', '').slice(0, 18);
+}
+
 function renderTFMMcbDsc() {
   const el = document.getElementById('tfm-mcb-dsc-chart');
   if (!el || !FM_TABULAR_DATA || typeof Plotly === 'undefined') return;
   const rows = [...(FM_TABULAR_DATA.leaderboard || [])].sort((a, b) => a.crps - b.crps);
   const isMobM = (el.clientWidth || window.innerWidth) < 560;
   const labels = rows.map(r => {
-    const raw = (r.label || r.method);
-    const short = isMobM ? raw.replace('pyconformal ', '').replace(' (Zero-Shot)', '').slice(0, 18) : raw;
+    const short = isMobM ? shortTfmLabel(r) : (r.label || r.method);
     return r.method === state.tfmSelected ? `★ ${short}` : short;
   });
   // Plot both MCB and DSC cleanly on ONE shared horizontal axis (grouped bars) so ZERO bars ever protrude outside .nsewdrag!
@@ -2775,7 +2807,7 @@ function renderTFMMcbDsc() {
     plot_bgcolor: 'rgba(15,23,42,0.55)',
     font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: isMobM ? 10 : 11 },
     barmode: 'group',
-    margin: { t: isMobM ? 54 : 44, r: 16, b: 44, l: isMobM ? 118 : 195 },
+    margin: { t: isMobM ? 54 : 44, r: 16, b: 44, l: isMobM ? 132 : 195 },
     yaxis: { range: [labels.length - 0.35, -0.65], gridcolor: 'rgba(148,163,184,0.10)', tickfont: { size: isMobM ? 9.5 : 10.5 } },
     xaxis: { title: isMobM ? 'MCB ↓ / DSC ↑' : 'MCB ↓ (Coral) vs. DSC ↑ (Emerald)', range: [minMcbDsc < 0 ? minMcbDsc * 1.15 : 0, maxVal * 1.12], gridcolor: 'rgba(148,163,184,0.12)' },
     legend: { orientation: 'h', y: 1.03, yanchor: 'bottom', x: 0, xanchor: 'left', font: { size: isMobM ? 9.5 : 10.5 } },
@@ -2799,10 +2831,7 @@ function renderTFMStress() {
   if (note) note.innerHTML = noteMap[state.tfmStress] || st.name;
 
   // Horizontal layout eliminates ALL 80 rotated-x-label collisions across Phone/Tablet/Laptop/Desktop!
-  const labels = rows.map(r => {
-    const raw = r.label || r.method;
-    return isMobS ? raw.replace('pyconformal ', '').replace(' (Zero-Shot)', '').slice(0, 18) : raw;
-  });
+  const labels = rows.map(r => (isMobS ? shortTfmLabel(r) : (r.label || r.method)));
   const maxCrps = Math.max(...rows.map(r => r.crps || 0), 0.1);
   const traces = [
     {
@@ -2830,7 +2859,7 @@ function renderTFMStress() {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(15,23,42,0.55)',
     font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: isMobS ? 10 : 11 },
-    margin: { t: isMobS ? 72 : 64, r: 18, b: 44, l: isMobS ? 118 : 195 },
+    margin: { t: isMobS ? 72 : 64, r: 18, b: 44, l: isMobS ? 132 : 195 },
     yaxis: { range: [labels.length - 0.35, -0.65], gridcolor: 'rgba(148,163,184,0.10)', tickfont: { size: isMobS ? 9.5 : 10.5 } },
     xaxis: { title: 'CRPS ↓ (Bars)', range: [0, maxCrps * 1.12], gridcolor: 'rgba(148,163,184,0.12)' },
     xaxis2: { title: 'WSC90 ↑ (Diamonds)', overlaying: 'x', side: 'top', range: [0.42, 1.04], showgrid: false, tickfont: { size: 9.5, color: '#cbd5e1' }, titlefont: { size: 10, color: '#cbd5e1' } },
