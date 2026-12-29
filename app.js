@@ -1458,7 +1458,7 @@ function renderParetoB() {
   const MOB_LABELS_B = new Set(['CEP_C14_73f372b', 'ConformalAutoETS', 'CSP_Ultra', 'Laplace_0.17.0']);
   // All 11 active methods cleanly separated across [0.855, 0.975]
   const TEXT_POS_B = {
-    CEP_C14_73f372b: 'top left',
+    CEP_C14_73f372b: 'bottom right',
     CEP_C9_bc789e4: 'middle right',
     CEP_C6_dfece1f: 'middle right',
     CEP_C4_d92c2fa: 'top left',
@@ -1468,7 +1468,7 @@ function renderParetoB() {
     ConformalAutoTBATS: 'middle left',
     CSP_Ultra: 'bottom right',
     CSP_Plus: 'top right',
-    ConformalAutoTheta: 'top left',
+    ConformalAutoTheta: 'middle left',
     CSP: 'top right',
     ConformalAutoMFLES: 'top left',
     'Laplace_0.17.0': 'bottom left',
@@ -1571,7 +1571,7 @@ function renderParetoB() {
       tickfont: { family: 'JetBrains Mono, monospace', size: isMobB ? 10 : 11, color: '#cbd5e1' },
     },
     yaxis: {
-      range: [0.555, 1.045],
+      range: [0.535, 1.045],
       title: { text: isMobB ? 'Rel CRPS vs Laplace ↓' : 'Relative CRPS vs Laplace 0.17.0 (Lower Is Better)', standoff: 10, font: { color: '#cbd5e1', size: isMobB ? 10.5 : 12 } },
       gridcolor: 'rgba(148, 163, 184, 0.14)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
