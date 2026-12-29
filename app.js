@@ -1458,7 +1458,7 @@ function renderParetoB() {
   const MOB_LABELS_B = new Set(['CEP_C14_73f372b', 'ConformalAutoETS', 'CSP_Ultra', 'Laplace_0.17.0']);
   // All 11 active methods cleanly separated across [0.855, 0.975]
   const TEXT_POS_B = {
-    CEP_C14_73f372b: 'bottom right',
+    CEP_C14_73f372b: 'middle right',
     CEP_C9_bc789e4: 'middle right',
     CEP_C6_dfece1f: 'middle right',
     CEP_C4_d92c2fa: 'top left',
@@ -1533,7 +1533,7 @@ function renderParetoB() {
       font: { size: 10.5, color: '#6ee7b7' },
     },
     {
-      xref: 'paper', yref: 'paper', x: 0.012, y: 0.025, xanchor: 'left',
+      xref: 'paper', yref: 'paper', x: 0.012, y: 0.012, xanchor: 'left', yanchor: 'bottom',
       text: 'ConformalBenchmark.org · UCFB v1.5 (Track B · 242 Views / 2,534 Windows)',
       showarrow: false,
       font: { size: 10.5, color: '#64748b', family: 'JetBrains Mono, monospace' },
@@ -1571,7 +1571,7 @@ function renderParetoB() {
       tickfont: { family: 'JetBrains Mono, monospace', size: isMobB ? 10 : 11, color: '#cbd5e1' },
     },
     yaxis: {
-      range: [0.535, 1.045],
+      range: [0.530, 1.045],
       title: { text: isMobB ? 'Rel CRPS vs Laplace ↓' : 'Relative CRPS vs Laplace 0.17.0 (Lower Is Better)', standoff: 10, font: { color: '#cbd5e1', size: isMobB ? 10.5 : 12 } },
       gridcolor: 'rgba(148, 163, 184, 0.14)',
       linecolor: 'rgba(148, 163, 184, 0.24)',
