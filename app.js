@@ -1458,7 +1458,7 @@ function renderParetoB() {
   const MOB_LABELS_B = new Set(['CEP_C14_73f372b', 'ConformalAutoETS', 'CSP_Ultra', 'Laplace_0.17.0']);
   // All 11 active methods cleanly separated across [0.855, 0.975]
   const TEXT_POS_B = {
-    CEP_C14_73f372b: 'middle right',
+    CEP_C14_73f372b: 'top right',
     CEP_C9_bc789e4: 'middle right',
     CEP_C6_dfece1f: 'middle right',
     CEP_C4_d92c2fa: 'top left',
@@ -1466,12 +1466,12 @@ function renderParetoB() {
     ConformalAutoForecast: 'bottom right',
     ConformalAutoARIMA: 'bottom left',
     ConformalAutoTBATS: 'middle left',
-    CSP_Ultra: 'middle right',
-    CSP_Plus: 'bottom right',
-    ConformalAutoTheta: 'top right',
+    CSP_Ultra: 'bottom right',
+    CSP_Plus: 'top right',
+    ConformalAutoTheta: 'bottom left',
     CSP: 'top right',
     ConformalAutoMFLES: 'top left',
-    'Laplace_0.17.0': 'top left',
+    'Laplace_0.17.0': 'bottom left',
   };
 
   const traces = groups.map(g => ({
@@ -1772,8 +1772,8 @@ function renderFMPillarHeatmap() {
   const xLabels = isMobH
     ? pillars.map((_, idx) => `P${idx + 1}`)
     : (isTabH
-      ? pillars.map(p => PILLAR_LABELS[p].split(' ')[0] + ' ' + PILLAR_LABELS[p].split(' ')[1].split('/')[0])
-      : pillars.map(p => PILLAR_LABELS[p].replace(' & ', '/')));
+      ? ['P1 Energy', 'P2 Mobility', 'P3 Macro', 'P4 Retail', 'P5 Cloud', 'P6 High-Freq', 'P7 Multi-Asset']
+      : ['P1 Energy & Weather', 'P2 Mobility & Traffic', 'P3 Macro & Classic', 'P4 Retail & Health', 'P5 Cloud & IoT', 'P6 High-Freq', 'P7 Multi-Asset']);
   const yLabels = order.map(m => {
     const lbl = `${meta[m]?.label || m}`;
     return isMobH ? lbl.replace(' (185M)', '').replace(' (83M)', '').replace('-Base', '') : lbl;
@@ -1833,7 +1833,7 @@ function renderFMPillarHeatmap() {
     plot_bgcolor: '#0d1425',
     font: { family: 'Inter, sans-serif', color: '#e2e8f0', size: isMobH ? 10 : 12 },
     margin: { l: isMobH ? 74 : (isTabH ? 155 : 195), r: isMobH ? 10 : 85, t: 32, b: isMobH ? 38 : (isTabH ? 105 : 96) },
-    xaxis: { range: [-0.5, xLabels.length - 0.5], tickangle: isMobH ? 0 : (isTabH ? -38 : -20), tickfont: { size: isMobH ? 9.5 : (isTabH ? 10 : 11.5), color: '#e2e8f0' }, automargin: true },
+    xaxis: { range: [-0.5, xLabels.length - 0.5], tickangle: isMobH ? 0 : (isTabH ? -42 : -26), tickfont: { size: isMobH ? 9.5 : (isTabH ? 10 : 11.5), color: '#e2e8f0' }, automargin: true },
     yaxis: { range: [yLabels.length - 0.42, -0.58], tickfont: { size: isMobH ? 9 : 11.5, color: '#f8fafc' }, automargin: true },
   };
 
@@ -2062,11 +2062,21 @@ function scheduleLazyCharts() {
         ensureChartRendered(id);
       }
     });
-  }, { rootMargin: '400px 0px' });
+  }, { rootMargin: '500px 0px' });
   ids.forEach(id => {
     const el = document.getElementById(id);
     if (el) io.observe(el);
   });
+  // Ensure off-screen charts hydrate in idle background after Plotly loads so fast jumps/audits never see blank boxes
+  ensurePlotly().then(() => {
+    let delay = 80;
+    ids.forEach(id => {
+      if (!_renderedCharts.has(id)) {
+        setTimeout(() => ensureChartRendered(id), delay);
+        delay += 40;
+      }
+    });
+  }).catch(() => {});
 }
 
 async function init() {
@@ -2697,7 +2707,7 @@ function renderTFMPareto() {
   const xMax = allX.length ? Math.max(...allX) : 0.05;
   const yMin = allY.length ? Math.min(...allY) : 0;
   const yMax = allY.length ? Math.max(...allY) : 1;
-  const yPad = (yMax - yMin) * 0.16 || 0.05;
+  const yPad = (yMax - yMin) * 0.20 || 0.05;
 
   const tfmAnns = [{
     x: 0.02, y: 0.04, xref: 'paper', yref: 'paper',
@@ -2706,8 +2716,8 @@ function renderTFMPareto() {
     bgcolor: 'rgba(16,185,129,0.10)', bordercolor: 'rgba(16,185,129,0.35)', borderpad: 4,
   }];
   if (!isMobT) {
-    // Stagger top Pareto points with explicit non-overlapping offsets
-    const offsets = [[78, -36], [96, -2], [78, 34], [-68, -22]];
+    // Stagger top Pareto points upward into open space with explicit non-overlapping offsets
+    const offsets = [[95, -72], [115, -42], [105, -14], [-58, -38]];
     pPts.slice(0, 4).forEach((r, idx) => {
       const [ax, ay] = offsets[idx % offsets.length];
       tfmAnns.push({
