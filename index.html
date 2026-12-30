@@ -227,7 +227,7 @@
             <div class="segmented" role="tablist" aria-label="Track selector">
               <button class="seg-btn active" data-track="track_a">Track A · H = 1 (WIS)</button>
               <button class="seg-btn" data-track="track_b">Track B · H &gt; 1 (CRPS / MSIS)</button>
-              <button class="seg-btn" data-track="track_f">TS Foundation Models + CP · 743 DS</button>
+              <button class="seg-btn" data-track="track_f">TS Foundation Models + CP · 1,008 DS</button>
               <button class="seg-btn" data-track="track_tfm">Tabular FM + CP · 2D Pareto</button>
               <button class="seg-btn" data-track="track_mm">Multimodal + CP · 40 DS</button>
               <button class="seg-btn" data-track="track_c">CalibBench · 3 Pillars</button>
@@ -270,8 +270,10 @@
           </div>
           <div class="filter-pills" id="fm-ood-filters" role="group" aria-label="Filter Foundation Model OOD regime">
             <button class="filter-btn active" data-fm-ood="all">UCFB v1 Parity (336 DS · 7 Pillars)</button>
-            <button class="filter-btn" data-fm-ood="unified_743">Full Corpus (743 DS · 8 FMs)</button>
-            <button class="filter-btn" data-fm-ood="postcutoff_407">Fresh Post-Cutoff (407 DS)</button>
+            <button class="filter-btn" data-fm-ood="unified_1008">Full Corpus v1.3 (1,008 DS · 8 FMs)</button>
+            <button class="filter-btn" data-fm-ood="postcutoff_672">Strict Post-Cutoff (672 DS)</button>
+            <button class="filter-btn" data-fm-ood="unified_743">v1.2 Corpus (743 DS)</button>
+            <button class="filter-btn" data-fm-ood="postcutoff_407">Post-Cutoff v1.2 (407 DS)</button>
             <button class="filter-btn" data-fm-ood="public_archive">Public Archive (188 DS)</button>
             <button class="filter-btn" data-fm-ood="strict_unseen_ood">Strictly Unseen OOD (148 DS)</button>
           </div>
@@ -312,7 +314,7 @@
             <button class="filter-btn active" data-calib-pil="p1">Pillar 1 · Tabular Classification (TabArena-v0.1)</button>
             <button class="filter-btn" data-calib-pil="p2">Pillar 2 · Tabular Regression (11 Real Datasets)</button>
             <button class="filter-btn" data-calib-pil="p2_ds">Pillar 2 · Per-Dataset Breakdown</button>
-            <button class="filter-btn" data-calib-pil="p3">Pillar 3 · TSFMs (743 DS / 407 Post-Cutoff)</button>
+            <button class="filter-btn" data-calib-pil="p3">Pillar 3 · TSFMs (1,008 DS / 672 Post-Cutoff)</button>
           </div>
           <a href="paper/Unified_CalibBench_v1_Preprint.pdf?v=1.0" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">Unified CalibBench v1.0 PDF ↗</a>
           <a href="paper/FM_ConformalBench_v1_Preprint.pdf?v=1.1" target="_blank" rel="noopener" class="pill" style="text-decoration:none;white-space:nowrap">FM-ConformalBench v1.1 PDF ↗</a>
@@ -638,8 +640,8 @@
           <div class="panel panel-chart" id="fm-conformal-charts">
             <div class="chart-head">
               <div>
-                <h3>Foundation Models + Conformal Prediction (FM-ConformalBench v1.2 · 8 FMs · UCFB 336 &amp; 743 Corpus): Before → After Calibration</h3>
-                <p class="muted small-inline">Raw native foundation models (red) suffer 13.1%–59.8% per-dataset 95% miscalibration on UCFB 336 (13.3%–62.0% across all 743 datasets). Strictly causal <code>+Scaled CQR</code> (blue) and <code>+Online ACI-CQR</code> (emerald) slash miscalibration by <strong>69%–88%</strong> across all 8 architectures (including Google <code>TimesFM-3.0</code>, Amazon <code>Chronos-3-Base</code>, <code>t0-gamma 256M</code>, <code>TiRex-35M</code>, and zero-leak <code>CTSFM-Large v6 / Base v5</code>) and rescue abrupt level-shift coverage.</p>
+                <h3>Foundation Models + Conformal Prediction (FM-ConformalBench v1.3 · 8 FMs · UCFB 336 &amp; 1,008 Corpus): Before → After Calibration</h3>
+                <p class="muted small-inline">Raw native foundation models (red) suffer 13.1%–59.8% per-dataset 95% miscalibration on UCFB 336 (12.5%–61.2% across all 1,008 datasets). Strictly causal <code>+Scaled CQR</code> (blue) and <code>+Online ACI-CQR</code> (emerald) slash miscalibration by <strong>71%–88%</strong> across all 8 architectures (Google <code>TimesFM-3.0</code>, Amazon <code>Chronos-3-Base</code>, <code>t0-gamma 256M</code>, <code>TiRex-35M</code>, and zero-leak <code>CTSFM-Large v9 / v8</code>), while training-free <code>CEP_C23_7P</code> ranks <strong>#1 overall across all 1,008 datasets (0.6031 rel WIS) and all 672 strict post-cutoff datasets (0.6280 rel WIS)</strong>.</p>
               </div>
               <div class="zoom-bar" role="group" aria-label="FM chart metric switcher">
                 <button class="zoom-btn active" data-fm-chart="off95">95% Miscalibration (% Off &gt;5pp)</button>

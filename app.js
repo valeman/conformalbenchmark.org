@@ -564,13 +564,15 @@ function renderFMLeaderboard() {
   };
 
   const rows = [];
-  if ((state.fmOod === 'unified_743' && FM_DATA.unified_743) || (state.fmOod === 'postcutoff_407' && FM_DATA.postcutoff_407) || (state.fmOod === 'postcutoff_v2' && FM_DATA.postcutoff_v2)) {
+  if ((state.fmOod === 'unified_1008' && FM_DATA.unified_1008) || (state.fmOod === 'postcutoff_672' && FM_DATA.postcutoff_672) || (state.fmOod === 'unified_743' && FM_DATA.unified_743) || (state.fmOod === 'postcutoff_407' && FM_DATA.postcutoff_407) || (state.fmOod === 'postcutoff_v2' && FM_DATA.postcutoff_v2)) {
+    const isAll1008 = state.fmOod === 'unified_1008';
+    const isPc672 = state.fmOod === 'postcutoff_672';
     const isAll743 = state.fmOod === 'unified_743';
     const isPc407 = state.fmOod === 'postcutoff_407';
-    const packObj = isAll743 ? FM_DATA.unified_743 : (isPc407 ? FM_DATA.postcutoff_407 : FM_DATA.postcutoff_v2);
+    const packObj = isAll1008 ? FM_DATA.unified_1008 : (isPc672 ? FM_DATA.postcutoff_672 : (isAll743 ? FM_DATA.unified_743 : (isPc407 ? FM_DATA.postcutoff_407 : FM_DATA.postcutoff_v2)));
     const pcModels = packObj.models || {};
     const wList = state.fmView === 'raw_only' ? ['Raw'] : (state.fmView === 'aci_only' ? ['ACI_CQR'] : ['Raw', 'ScaledCQR', 'ACI_CQR']);
-    const order8 = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v8_ood', 'ctsfm_large_v7_ood', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'];
+    const order8 = ['timesfm_3_0', 'chronos_3_base', 't0_gamma', 'tirex_35m', 'chronos_2', 'ctsfm_large_v9_ood', 'ctsfm_large_v8_ood', 'ctsfm_large_v7_ood', 'ctsfm_large_v6_ood', 'ctsfm_base_v5_ood', 'chronos_bolt_base'];
     for (const m of order8) {
       const mObj = pcModels[m];
       if (!mObj) continue;
@@ -614,7 +616,11 @@ function renderFMLeaderboard() {
     const k = state.sortKey || 'rel_wis';
     const dir = state.sortKey ? (state.sortDir === 'asc' ? 1 : -1) : 1;
     rows.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
-    if (isAll743) {
+    if (isAll1008) {
+      callout.innerHTML = `<strong>FM-ConformalBench v1.3 · Full Unified Corpus (1,008 Unique Canonical Datasets · 7 Pillars · Strictly Causal Foundation Models · Uniform ConformalNaive Denominator):</strong> Combines all 336 UCFB v1 datasets + 672 strict post-cutoff datasets (zero BOOM duplication; zero cross-split overlap; strict 100× fault penalty; <code>Chronos-3-Base</code> verified <code>cross_learning=False</code> with <code>0.0</code> counterfactual delta across every pack). Training-free <code>CEP_C23_7P</code> (0 faults, Zero GPU) ranks <strong>#1 overall across all 1,008 datasets at 0.6031 rel WIS and exact 95.0% cov95 (7.8% off &gt;5pp)</strong> — beating Amazon <code>Chronos-3-Base +ScaledCQR</code> (0.6089; Raw 0.6255, 61.2% off), Google <code>TimesFM-3.0</code> (Raw 0.6125 / +ScaledCQR 0.6366), <code>t0-gamma 256M</code> (0.6198 / 0.6384), <code>TiRex-35M</code> (0.6388 / 0.6600), and <code>Chronos-2</code> (0.6911 / 0.7041). Zero-leak OOD control <code>CTSFM-Large v9</code> (185M, 4,972-base blocked) improves over v8 on every split (<strong>0.7181</strong> Raw / <strong>0.7761</strong> +ScaledCQR, 0 faults) and outperforms Amazon <code>Chronos-Bolt</code> (0.7948 / 0.7924). Strictly causal <code>+ACI-CQR</code> slashes 95% miscalibration by <strong>71%–88%</strong> across every foundation model.`;
+    } else if (isPc672) {
+      callout.innerHTML = `<strong>FM-ConformalBench v1.3 · Strict Post-Cutoff Expansion (672 Brand-New Deduplicated Datasets · Zero Pretraining Contamination):</strong> Zero overlap with UCFB 336 (185 v2 + 222 v3 + 265 v4 delta; strict 100× fault penalty). Training-free <code>CEP_C23_7P</code> (0 faults, Zero GPU) ranks <strong>#1 overall at 0.6280 rel WIS and 94.9% cov95 (8.2% off &gt;5pp)</strong> — beating Amazon <code>Chronos-3-Base +ScaledCQR</code> (0.6416, <strong>−2.12%</strong>) and <code>Chronos-3-Base Raw</code> (0.6557, 61.9% off, <strong>−4.22%</strong>), <code>t0-gamma</code> (0.6549 Raw / 0.6813 +ScaledCQR), Google <code>TimesFM-3.0</code> (0.6554 Raw / 0.6887 +ScaledCQR), <code>TiRex-35M</code> (0.6703 / 0.6979), and <code>Chronos-2</code> (0.7276 / 0.7495). Zero-leak <code>CTSFM-Large v9</code> reaches <strong>0.7523</strong> Raw (0 faults), outperforming <code>CTSFM-Large v8</code> (0.7561) and Amazon <code>Chronos-Bolt</code> (0.8297).`;
+    } else if (isAll743) {
       callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Full Unified Corpus (743 Unique Canonical Datasets · 7 Pillars · Strictly Causal Foundation Models · Uniform ConformalNaive Denominator):</strong> Combines all 336 UCFB v1 datasets + 407 fresh post-cutoff datasets (zero cross-split overlap; strict 100× fault penalty; <code>Chronos-3-Base</code> strictly <code>cross_learning=False</code>; <code>t0-gamma</code> 256M counterfactual delta = <code>0.0</code>). Training-free <code>CEP_C22_7P_28e6349</code> (0 faults, Zero GPU) ranks <strong>#1 overall in point accuracy across all 743 datasets (0.5083 MASE vs 0.5158 Amazon Chronos-3-Base, 0.5581 Google TimesFM-3.0, 0.5713 t0-gamma, 0.5962 TiRex-35M)</strong>, while <code>CEP_C23_7P_a08ed1c</code> achieves <strong>0.5788</strong> 7P rel WIS / <strong>0.5113</strong> MASE and <strong>95.1%</strong> cov95 (<strong>7.4%</strong> off &gt;5pp — beating <code>TimesFM-3.0 +CQR</code> 0.5803 and cutting miscalibration &gt;2.1× vs <code>Chronos-3-Base +ScaledCQR</code> at 0.5751 / 16.0%). Zero-leak OOD control <code>CTSFM-Large v8</code> reaches <strong>0.6836</strong> (+CQR) with 0 faults. Strictly causal <code>+ACI-CQR</code> slashes 95% miscalibration by <strong>70%–86%</strong> across every single foundation model.`;
     } else {
       callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Fresh Post-Cutoff Expansion (407 Brand-New Deduplicated Datasets · Strictly Causal Foundation Models + Training-Free Baselines):</strong> Zero overlap with UCFB 336 (185 v2 + 222 v3 delta; strict 100× fault penalty). Training-free <code>CEP_C23_7P_a08ed1c</code> (0 faults, Zero GPU) sets a new <strong>#1 overall record</strong> at <strong>0.5947</strong> 7P rel WIS (0.5867 MASE) and exact nominal <strong>95.0%</strong> cov95 (<strong>7.9%</strong> off &gt;5pp), outperforming Amazon <code>Chronos-3-Base +ScaledCQR</code> (0.6072, 16.2% off, <strong>−2.06%</strong>), <code>Chronos-3-Base Raw</code> (0.6225, 63.9% off), <code>t0-gamma +ScaledCQR</code> (0.6362), Google <code>TimesFM-3.0 +ScaledCQR</code> (0.6433, <strong>−7.55%</strong>), and <code>TiRex-35M +ScaledCQR</code> (0.6638), winning <strong>5/7 pillars</strong> vs <code>Chronos-3-Base</code> and <strong>6/7 pillars</strong> vs <code>TimesFM-3.0</code>. Zero-leak <code>CTSFM-Large v8</code> (+CQR <strong>0.7206</strong>) closes within <strong>0.66%</strong> of Amazon <code>Chronos-2</code> (0.7159).`;
@@ -895,11 +901,12 @@ function renderCalibBenchLeaderboard() {
     }).join('');
   } else {
     const p3 = p.pillar3_tsfm_summary;
-    const srcMap = p3.all_743 || p3.postcutoff_v2;
+    const srcMap = p3.all_1008 || p3.all_743 || p3.postcutoff_v2;
+    const is1008 = Boolean(p3.all_1008);
     const is743 = Boolean(p3.all_743);
-    callout.innerHTML = `<strong>${p3.title}:</strong> ${p3.headline} Switch to the <strong>Foundation Models + CP · 743 DS</strong> tab for full 743-dataset, 407 post-cutoff, and 336 UCFB wrapper filters plus interactive Plotly diagnostics.`;
+    callout.innerHTML = `<strong>${p3.title}:</strong> ${p3.headline} Switch to the <strong>TS Foundation Models + CP · 1,008 DS</strong> tab for full 1,008-dataset, 672 post-cutoff, 743 v1.2, and 336 UCFB wrapper filters plus interactive Plotly diagnostics.`;
     thead.innerHTML = `<tr>
-      <th>#</th><th>TSFM Architecture</th><th>${is743 ? 'Raw rel WIS (743 DS)' : 'Raw rel WIS (185 PC2)'}</th><th>MASE</th>
+      <th>#</th><th>TSFM Architecture</th><th>${is1008 ? 'Raw rel WIS (1,008 DS)' : (is743 ? 'Raw rel WIS (743 DS)' : 'Raw rel WIS (185 PC2)')}</th><th>MASE</th>
       <th>Raw Off &gt;5pp (95%)</th><th>+ScaledCQR Off95</th><th>+ACI-CQR Off95</th>
       <th>Raw Off &gt;5pp (80%)</th><th>+ACI-CQR Off80</th>
     </tr>`;
@@ -909,6 +916,7 @@ function renderCalibBenchLeaderboard() {
       t0_gamma: 't0-gamma (Forecasting Co., 256M)',
       tirex_35m: 'TiRex-35M (NX-AI)',
       chronos_2: 'Chronos-2 (Amazon, 120M)',
+      ctsfm_large_v9_ood: 'CTSFM-Large v9 (185M, 100% OOD)',
       ctsfm_large_v8_ood: 'CTSFM-Large v8 (185M, 100% OOD)',
       ctsfm_large_v7_ood: 'CTSFM-Large v7 (185M, 100% OOD)',
       ctsfm_large_v6_ood: 'CTSFM-Large v6 (185M, 100% OOD)',
