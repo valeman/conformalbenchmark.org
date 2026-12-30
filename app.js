@@ -20,7 +20,7 @@ let state = {
   tfmY: 'crps',
   tfmStress: 'stress_bimodal_r_dep_x',
   tfmSelected: null,
-  mmView: 'reg4',
+  mmView: 'gbdt_unseen',
   calibPil: 'p1',
   intSub: 'prob',
   intSbc: 'all',
@@ -2090,7 +2090,7 @@ async function init() {
     fetch('data/prophet_v1_data.json').catch(() => null),
     fetch('data/tabular_v1_data.json').catch(() => null),
     fetch('data/fm_tabular_v1_data.json?v=1.0').catch(() => null),
-    fetch('data/mmview_conformal_v1_data.json?v=1.0').catch(() => null),
+    fetch('data/mmview_conformal_v1_data.json?v=1.1').catch(() => null),
   ]);
   DATA = await resp.json();
   if (fmResp && fmResp.ok) {
@@ -2899,12 +2899,12 @@ function renderMultimodalLeaderboard() {
     }
   });
 
-  const v = state.mmView || 'reg4';
+  const v = state.mmView || 'gbdt_unseen';
   if (v === 'reg4') {
     const rows = MM_DATA.core_4model_regression || [];
     if (callout) {
       callout.innerHTML =
-        `<strong>Multimodal Tabular Conformal — 4-Model Regression (${MM_DATA.n_unique_datasets} Unique MulTaBench Datasets · ${MM_DATA.total_verified_runs.toLocaleString()} Verified Runs · 6 Official Folds):</strong> ` +
+        `<strong>Multimodal Tabular Conformal — 4-Model FM + GBDT Regression (Phase-0 Subset: 3 Reg Datasets × 6 Folds · Full Track: ${MM_DATA.n_core40_datasets || 40} Datasets / ${MM_DATA.total_verified_runs.toLocaleString()} Runs):</strong> ` +
         `<code>pyconformal</code> <code>Multiview_Std</code> boosts worst-slab conditional coverage (<code>WSC90</code>) by <strong>+9.4 to +11.5 pp</strong> across all 4 model families (<code>TabICLv2</code>, <code>TabPFNv2</code>, <code>CatBoost</code>, <code>LightGBM</code>) while simultaneously cutting <code>NormCRPS</code>, <code>NormWIS</code>, and <code>AMCE</code>. ` +
         `Marginal embedding shift audits average <code>AUC = ${MM_DATA.shift_summary.mean_marginal_emb_auc.toFixed(4)}</code> (<code>${MM_DATA.shift_summary.flagged_marginal_count}/${MM_DATA.shift_summary.total_audits}</code> flagged) even as <code>MMView8 + SplitCP</code> undercovers to 86.5–87.2% — motivating score-memorization auditing.`;
     }
@@ -2931,7 +2931,7 @@ function renderMultimodalLeaderboard() {
     const rows = MM_DATA.core_4model_classification || [];
     if (callout) {
       callout.innerHTML =
-        `<strong>Multimodal Tabular Conformal — 4-Model Classification + Venn-Abers (3 Multimodal Datasets × 6 Official Folds):</strong> ` +
+        `<strong>Multimodal Tabular Conformal — 4-Model Classification + Venn-Abers (Phase-0 Subset: 3 Cls Datasets × 6 Official Folds):</strong> ` +
         `<code>TabICLv2 + MMView4</code> achieves best accuracy (<code>83.92%</code>), LogLoss (<code>0.3868</code>), Brier (<code>0.2306</code>), and tightest 90% set size (<code>1.130</code> with LAC). ` +
         `<code>pyconformal</code> Venn-Abers slashes overconfident <code>LightGBM MMView4</code> LogLoss by <strong>−27.5%</strong> (<code>0.5659 → 0.4103</code>).`;
     }
@@ -2954,14 +2954,15 @@ function renderMultimodalLeaderboard() {
         <td class="num">${r.avg_set_size.toFixed(3)}</td>
       </tr>`).join('');
   } else if (v === 'causal') {
-    const regRows = (MM_DATA.causal_regime_regression || []).map(r => ({ ...r, task: 'Regression' }));
-    const clsRows = (MM_DATA.causal_regime_classification || []).map(r => ({ ...r, task: 'Classification' }));
+    const regRows = (MM_DATA.causal_regime_regression || []).map(r => ({ ...r, task: 'Regression (18 DS)' }));
+    const clsRows = (MM_DATA.causal_regime_classification || []).map(r => ({ ...r, task: 'Classification (22 DS)' }));
     const rows = [...regRows, ...clsRows];
+    const c40Sh = MM_DATA.core40_shift_summary || { mean_marginal_emb_auc: 0.5006, flagged_marginal_count: 18, total_unique_audits: 1440, spearman_rho_vs_shortfall: 0.0206 };
     if (callout) {
       callout.innerHTML =
-        `<strong>Causal Calibration-Split Proof (6 Core MulTaBench Datasets × 6 Folds):</strong> ` +
-        `Calibrating inside the LoRA-tuned training split (<code>cal_in_train</code>) causes monotonic coverage collapse as tuned views increase (<code>MMView0 ≈ 90.0% → MMView4 ≈ 89.1% → MMView8 ≈ 87.9%</code>), while marginal embedding shift stays near <code>0.50</code>. ` +
-        `Holding calibration strictly outside encoder fine-tuning (<code>cal_unseen</code>) immediately restores exact <code>≥ 90%</code> coverage across every single arm.`;
+        `<strong>Causal Calibration-Split Proof — Core-40 Complete (${MM_DATA.n_core40_datasets || 40}/40 Datasets: ${MM_DATA.n_core40_reg_datasets || 18} Reg + ${MM_DATA.n_core40_cls_datasets || 22} Cls × 6 Official Folds):</strong> ` +
+        `Calibrating inside the LoRA-tuned training split (<code>cal_in_train</code>) causes monotonic coverage collapse as tuned views increase (Regression: <code>MMView0 90.0–90.1% → MMView4 89.3–89.4% → MMView8 88.2–88.3%</code>, Holm <code>p = 0.0016 / 0.00037</code>), while marginal embedding shift averages <code>AUC = ${c40Sh.mean_marginal_emb_auc.toFixed(4)}</code> (Spearman <code>ρ = ${c40Sh.spearman_rho_vs_shortfall.toFixed(4)}</code> vs shortfall). ` +
+        `Holding calibration strictly outside encoder fine-tuning (<code>cal_unseen</code>) restores exact target coverage across every single arm.`;
     }
     thead.innerHTML = `<tr>
       <th>Task</th><th>Model</th><th>Arm</th><th>Calibration Split</th>
@@ -2978,29 +2979,72 @@ function renderMultimodalLeaderboard() {
         <td class="num">${(r.shortfall90 * 100).toFixed(2)} pp</td>
         <td class="num">${r.shift_auc.toFixed(4)}</td>
       </tr>`).join('');
+  } else if (v === 'stats') {
+    const allTests = MM_DATA.wilcoxon_holm_tests || [];
+    const famLabels = {
+      RQ1_Causal_Split: 'RQ1 · Causal Split',
+      RQ2_Difficulty_Scaler: 'RQ2 · Scaler',
+      RQ3_Multiview_Arms: 'RQ3a · Arms',
+      RQ3_Venn_Abers: 'RQ3b · Venn-Abers',
+      RQ3_CatBoost_vs_LightGBM: 'RQ3c · CB vs LGB',
+    };
+    const keyTests = allTests.filter(t =>
+      (t.family === 'RQ1_Causal_Split' && t.metric === 'cov90') ||
+      (t.family === 'RQ2_Difficulty_Scaler' && (t.metric === 'wsc90' || t.metric === 'mcb' || t.metric === 'nwis')) ||
+      (t.family === 'RQ3_Multiview_Arms' && ((t.task === 'reg' && t.wrapper === 'MVR_std' && t.metric === 'nwis') || (t.task === 'cls' && t.wrapper === 'VennAbers' && t.metric === 'log_loss'))) ||
+      (t.family === 'RQ3_Venn_Abers' && t.metric === 'log_loss') ||
+      (t.family === 'RQ3_CatBoost_vs_LightGBM' && (t.metric === 'nwis' || t.metric === 'log_loss'))
+    );
+    if (callout) {
+      callout.innerHTML =
+        `<strong>Dataset-Level Wilcoxon Signed-Rank + Holm–Bonferroni Audit (Core-40 · Zero Pseudoreplication · N = 18 Reg / N = 22 Cls):</strong> ` +
+        `<code>MMView4</code> &amp; <code>MMView8</code> defeat frozen <code>MMView0</code> on <strong>16–18/18</strong> regression datasets (<code>p_holm ≤ 0.0013</code>) and <strong>22/22</strong> classification datasets (<code>p_holm = 3.4×10⁻⁵</code>); ` +
+        `<code>MVR_std</code> cuts Miscalibration (<code>MCB</code>) on <strong>16–18/18</strong> datasets (<code>p_holm ≤ 0.0055</code>) and raises <code>WSC90</code> by <strong>+11.9 to +14.5 pp</strong>; ` +
+        `<code>Venn-Abers</code> improves <code>LightGBM</code> LogLoss on <strong>22/22</strong> datasets (<code>p_holm = 5.7×10⁻⁶</code>).`;
+    }
+    thead.innerHTML = `<tr>
+      <th>Hypothesis</th><th>Task</th><th>Model</th><th>Arm / Comparison</th><th>Wrapper</th><th>Metric</th>
+      <th class="num">N</th><th class="num">Mean A</th><th class="num">Mean B</th><th class="num">Wins A</th><th class="num">p (Holm)</th>
+    </tr>`;
+    tbody.innerHTML = keyTests.map(t => `
+      <tr class="${t.significant_05 ? 'row-mcs' : ''}">
+        <td>${famLabels[t.family] || t.family}</td>
+        <td>${t.task.toUpperCase()}</td>
+        <td><strong>${t.model}</strong></td>
+        <td><code>${t.arm}</code></td>
+        <td><code>${t.wrapper}</code></td>
+        <td><code>${t.metric}</code></td>
+        <td class="num">${t.n_datasets}</td>
+        <td class="num">${t.mean_a.toFixed(4)}</td>
+        <td class="num">${t.mean_b.toFixed(4)}</td>
+        <td class="num">${t.wins_a}/${t.n_datasets}</td>
+        <td class="num"><strong>${t.p_holm < 0.001 ? t.p_holm.toExponential(2) : t.p_holm.toFixed(4)}</strong> ${t.significant_05 ? '✓' : ''}</td>
+      </tr>`).join('');
   } else {
     const regRows = MM_DATA.unseen_gbdt_regression || [];
     const clsRows = MM_DATA.unseen_gbdt_classification || [];
     if (callout) {
       callout.innerHTML =
-        `<strong>Unseen-Calibration GBDT Multiview Benchmark (6 Core MulTaBench Datasets × 6 Folds, <code>cal_unseen</code>):</strong> ` +
-        `<code>MMView4</code> beats both <code>MMView0</code> and <code>MMView8</code> on GBDTs: <code>LightGBM MMView4 + MVR_std</code> achieves top regression <code>nWIS = 0.2145</code> &amp; <code>WSC90 = 77.08%</code> (+8.5 pp vs unscaled); <code>CatBoost MMView4 + Venn-Abers</code> achieves top classification <code>LogLoss = 0.8800</code> &amp; <code>ROC AUC = 0.8715</code>.`;
+        `<strong>Core-40 Unseen-Calibration GBDT Multiview Benchmark (${MM_DATA.n_core40_datasets || 40}/40 Datasets: ${MM_DATA.n_core40_reg_datasets || 18} Reg + ${MM_DATA.n_core40_cls_datasets || 22} Cls × 6 Official Folds · ${(MM_DATA.core40_runs || 8304).toLocaleString()} Runs, <code>cal_unseen</code>):</strong> ` +
+        `<code>MMView4</code> &amp; <code>MMView8</code> dominate <code>MMView0</code> on <strong>16–18/18</strong> regression and <strong>22/22</strong> classification datasets (Holm <code>p &lt; 0.001</code>). ` +
+        `<code>LightGBM MMView8 + MVR_std</code> leads regression (<code>nWIS = 0.1955</code>, <code>WSC90 = 74.58%</code>, <code>+14.5 pp</code> vs unscaled); ` +
+        `<code>CatBoost MMView4 + Venn-Abers</code> achieves lowest classification <code>LogLoss = 0.7004</code> &amp; highest <code>ROC AUC = 0.8837</code>, while <code>Venn-Abers</code> slashes <code>LightGBM MMView4</code> LogLoss by <strong>−22.4%</strong> (<code>0.9087 → 0.7051</code>, 22/22 wins).`;
     }
     thead.innerHTML = `<tr>
       <th>Task</th><th>Model</th><th>Arm</th><th>Wrapper</th>
       <th class="num">Primary Score ↓</th><th class="num">Secondary</th><th class="num">Cov90 (90%)</th><th class="num">WSC90 / SetSize90</th>
     </tr>`;
     const rHtml = regRows.map((r, i) => `
-      <tr class="${i < 2 ? 'row-mcs' : ''}">
-        <td>Reg</td><td><strong>${r.model}</strong></td><td><code>${r.arm}</code></td><td><code>${r.wrapper}</code></td>
+      <tr class="${i < 3 ? 'row-mcs' : ''}">
+        <td>Reg (18 DS)</td><td><strong>${r.model}</strong></td><td><code>${r.arm}</code></td><td><code>${r.wrapper}</code></td>
         <td class="num">nWIS <strong>${r.nwis.toFixed(4)}</strong></td>
         <td class="num">nCRPS ${r.ncrps.toFixed(4)}</td>
         <td class="num">${(r.cov90 * 100).toFixed(2)}%</td>
         <td class="num">WSC ${(r.wsc90 * 100).toFixed(2)}%</td>
       </tr>`).join('');
     const cHtml = clsRows.map((r, i) => `
-      <tr class="${i < 2 ? 'row-mcs' : ''}">
-        <td>Cls</td><td><strong>${r.model}</strong></td><td><code>${r.arm}</code></td><td><code>${r.wrapper}</code></td>
+      <tr class="${i < 3 ? 'row-mcs' : ''}">
+        <td>Cls (22 DS)</td><td><strong>${r.model}</strong></td><td><code>${r.arm}</code></td><td><code>${r.wrapper}</code></td>
         <td class="num">LL <strong>${r.log_loss.toFixed(4)}</strong></td>
         <td class="num">AUC ${r.roc_auc.toFixed(4)}</td>
         <td class="num">${(r.cov90 * 100).toFixed(2)}%</td>

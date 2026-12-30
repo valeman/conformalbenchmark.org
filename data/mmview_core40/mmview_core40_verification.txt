@@ -1,11 +1,189 @@
-MMView Core-40 Multimodal Conformal Benchmark — Verification Receipt
+MMView Core-40 Multimodal Conformal Benchmark — Full Verification & Statistical Audit
+Verification Generated UTC: 2026-12-30T11:01:59Z
 Progress Updated UTC: 2026-12-30T06:14:16Z
-Datasets (40): core-img-cls-cbis-ddsm, core-img-cls-celeb-attractiveness, core-img-cls-chexpert, core-img-cls-csgo-skin, core-img-cls-flower-bouquets, core-img-cls-glaucoma-smdg, core-img-cls-hateful-meme, core-img-cls-hubmap-hpa, core-img-cls-justin-instagram, core-img-cls-mammography-cmmd, core-img-cls-petfinder, core-img-cls-zooscan-zooplankton, core-img-reg-amazon-bestseller, core-img-reg-amazon-packages, core-img-reg-hnm-fashion, core-img-reg-khaadi-clothes, core-img-reg-letterboxd-movies, core-img-reg-mango-mass, core-img-reg-mkphoto-bots, core-img-reg-painting-price, core-text-cls-data-scientist-salary, core-text-cls-fake-job-posting, core-text-cls-jigsaw-toxicity, core-text-cls-kickstarter-funding, core-text-cls-michelin-restaurants, core-text-cls-product-sentiment, core-text-cls-spotify-genres, core-text-cls-us-accidents, core-text-cls-wine-review, core-text-cls-women-clothing-review, core-text-reg-babies-prices, core-text-reg-book-price, core-text-reg-book-readability, core-text-reg-mercari-marketplace, core-text-reg-montgomery-salaries, core-text-reg-rotten-tomatoes, core-text-reg-scimagojr-impact, core-text-reg-vancouver-salaries, core-text-reg-video-games-sales, core-text-reg-zomato-restaurants
-Models: catboost, lightgbm
-Folds per dataset: 6 (0..5)
-Total rows: 8304 (reg=3024, cls=5280)
+Datasets (40 total: 18 reg, 22 cls): core-img-cls-cbis-ddsm, core-img-cls-celeb-attractiveness, core-img-cls-chexpert, core-img-cls-csgo-skin, core-img-cls-flower-bouquets, core-img-cls-glaucoma-smdg, core-img-cls-hateful-meme, core-img-cls-hubmap-hpa, core-img-cls-justin-instagram, core-img-cls-mammography-cmmd, core-img-cls-petfinder, core-img-cls-zooscan-zooplankton, core-img-reg-amazon-bestseller, core-img-reg-amazon-packages, core-img-reg-hnm-fashion, core-img-reg-khaadi-clothes, core-img-reg-letterboxd-movies, core-img-reg-mango-mass, core-img-reg-mkphoto-bots, core-img-reg-painting-price, core-text-cls-data-scientist-salary, core-text-cls-fake-job-posting, core-text-cls-jigsaw-toxicity, core-text-cls-kickstarter-funding, core-text-cls-michelin-restaurants, core-text-cls-product-sentiment, core-text-cls-spotify-genres, core-text-cls-us-accidents, core-text-cls-wine-review, core-text-cls-women-clothing-review, core-text-reg-babies-prices, core-text-reg-book-price, core-text-reg-book-readability, core-text-reg-mercari-marketplace, core-text-reg-montgomery-salaries, core-text-reg-rotten-tomatoes, core-text-reg-scimagojr-impact, core-text-reg-vancouver-salaries, core-text-reg-video-games-sales, core-text-reg-zomato-restaurants
+Core-40 Models: catboost, lightgbm (6 official MulTaBench folds 0..5, 10k cap)
+Phase-0 4-Model Subset (6 datasets): TabICLv2, TabPFNv2, CatBoost, LightGBM (1656 runs)
+Core-40 Rows: 8304 (reg=3024, cls=5280)
+Combined Non-Overlapping Verified Runs: 9960
 Max embedding lookup missing rate: 0.855869
 Key NaN count: 0
 Task metric NaN count: reg=0, cls=0
+Core-40 Unique Marginal Shift Audits: 1440 (mean AUC=0.5006, flagged p<0.01=18/1440)
+Shift AUC vs Coverage Shortfall (Core-40 base runs): Spearman rho=0.0206, Pearson r=-0.0195
 SHA256 mmview_core40_runs.csv:      7ad941e4ac4ee2fa34b0c512e73927f52b9baf922b347f2cc0f79c0d78866e86
 SHA256 mmview_core40_progress.json: 64bc7c9c7f55911aaf2ca36201065eb1efdf67b2a404aad9d3a25e0803099983
+SHA256 mmview_conformal_v1_data.json: 76962d2b530606fcfeb5832335cd6a20ec5c5d8993e1bc23fe969d7853baf386
+
+=== DATASET-LEVEL WILCOXON SIGNED-RANK + HOLM-BONFERRONI TESTS (ZERO PSEUDOREPLICATION) ===
+
+[RQ1: Causal Calibration Split (cal_in_train vs cal_unseen)]
+Task Model                Arm/Comp           Wrapper              Metric        N    MeanA    MeanB  WinsA      p_raw     p_holm Sig
+reg  catboost             MMView0            MVR_none             cov90        18   0.9003   0.8978 10/18   1.000e+00  1.000e+00  no
+reg  catboost             MMView0            MVR_none             shortfall90  18   0.0063   0.0076  7/18   4.423e-01  1.000e+00  no
+reg  catboost             MMView4            MVR_none             cov90        18   0.8934   0.8998  3/18   1.041e-02  1.665e-01  no
+reg  catboost             MMView4            MVR_none             shortfall90  18   0.0114   0.0065  4/18   1.823e-02  2.006e-01  no
+reg  catboost             MMView8            MVR_none             cov90        18   0.8820   0.8994  2/18   7.629e-05  1.602e-03 YES
+reg  catboost             MMView8            MVR_none             shortfall90  18   0.0206   0.0065  1/18   5.341e-05  1.175e-03 YES
+reg  lightgbm             MMView0            MVR_none             cov90        18   0.9013   0.8999  9/18   6.705e-01  1.000e+00  no
+reg  lightgbm             MMView0            MVR_none             shortfall90  18   0.0052   0.0060 11/18   7.987e-01  1.000e+00  no
+reg  lightgbm             MMView4            MVR_none             cov90        18   0.8939   0.9009  2/18   3.365e-03  5.720e-02  no
+reg  lightgbm             MMView4            MVR_none             shortfall90  18   0.0107   0.0050  3/18   8.392e-04  1.595e-02 YES
+reg  lightgbm             MMView8            MVR_none             cov90        18   0.8834   0.9010  1/18   1.526e-05  3.662e-04 YES
+reg  lightgbm             MMView8            MVR_none             shortfall90  18   0.0194   0.0052  1/18   4.578e-05  1.053e-03 YES
+cls  catboost             MMView0            MVC_none_none        cov90        22   0.9199   0.9222 11/22   8.650e-01  1.000e+00  no
+cls  catboost             MMView0            MVC_none_none        shortfall90  22   0.0035   0.0029  9/22   1.000e+00  1.000e+00  no
+cls  catboost             MMView4            MVC_none_none        cov90        22   0.9158   0.9201  4/22   3.036e-02  2.733e-01  no
+cls  catboost             MMView4            MVC_none_none        shortfall90  22   0.0065   0.0029  5/22   1.823e-02  2.006e-01  no
+cls  catboost             MMView8            MVC_none_none        cov90        22   0.9085   0.9207  4/22   1.041e-02  1.665e-01  no
+cls  catboost             MMView8            MVC_none_none        shortfall90  22   0.0134   0.0025  4/22   6.714e-04  1.343e-02 YES
+cls  lightgbm             MMView0            MVC_none_none        cov90        22   0.9215   0.9220 11/22   6.397e-01  1.000e+00  no
+cls  lightgbm             MMView0            MVC_none_none        shortfall90  22   0.0037   0.0030 10/22   5.382e-01  1.000e+00  no
+cls  lightgbm             MMView4            MVC_none_none        cov90        22   0.9165   0.9219  5/22   1.387e-02  1.665e-01  no
+cls  lightgbm             MMView4            MVC_none_none        shortfall90  22   0.0058   0.0026  4/22   1.099e-02  1.665e-01  no
+cls  lightgbm             MMView8            MVC_none_none        cov90        22   0.9124   0.9203  5/22   1.041e-02  1.665e-01  no
+cls  lightgbm             MMView8            MVC_none_none        shortfall90  22   0.0087   0.0033  4/22   2.579e-03  4.642e-02 YES
+
+[RQ2: Difficulty Scaler (MVR_std vs MVR_none, cal_unseen, N=18)]
+Task Model                Arm/Comp           Wrapper              Metric        N    MeanA    MeanB  WinsA      p_raw     p_holm Sig
+reg  catboost             MMView0            MVR_std vs MVR_none  wsc90        18   0.7264   0.6037 16/18   2.518e-04  5.539e-03 YES
+reg  catboost             MMView0            MVR_std vs MVR_none  mcb          18   0.0325   0.0412 18/18   7.629e-06  2.289e-04 YES
+reg  catboost             MMView0            MVR_std vs MVR_none  nwis         18   0.2226   0.2252 10/18   6.095e-01  1.000e+00  no
+reg  catboost             MMView0            MVR_std vs MVR_none  ncrps        18   0.3118   0.3136  9/18   5.798e-01  1.000e+00  no
+reg  catboost             MMView0            MVR_std vs MVR_none  norm_width90 18   2.0128   1.7758  4/18   5.600e-03  1.008e-01  no
+reg  catboost             MMView4            MVR_std vs MVR_none  wsc90        18   0.7163   0.5977 13/18   2.090e-03  3.972e-02 YES
+reg  catboost             MMView4            MVR_std vs MVR_none  mcb          18   0.0302   0.0397 17/18   1.526e-05  4.272e-04 YES
+reg  catboost             MMView4            MVR_std vs MVR_none  nwis         18   0.2083   0.2138 10/18   3.247e-01  1.000e+00  no
+reg  catboost             MMView4            MVR_std vs MVR_none  ncrps        18   0.2932   0.2971 11/18   2.837e-01  1.000e+00  no
+reg  catboost             MMView4            MVR_std vs MVR_none  norm_width90 18   1.8784   1.6938  4/18   1.203e-02  1.684e-01  no
+reg  catboost             MMView8            MVR_std vs MVR_none  wsc90        18   0.7411   0.6074 16/18   1.450e-04  3.624e-03 YES
+reg  catboost             MMView8            MVR_std vs MVR_none  mcb          18   0.0279   0.0372 16/18   5.341e-05  1.389e-03 YES
+reg  catboost             MMView8            MVR_std vs MVR_none  nwis         18   0.2017   0.2104 11/18   8.977e-02  8.079e-01  no
+reg  catboost             MMView8            MVR_std vs MVR_none  ncrps        18   0.2861   0.2921 10/18   8.977e-02  8.079e-01  no
+reg  catboost             MMView8            MVR_std vs MVR_none  norm_width90 18   1.8005   1.6707  5/18   1.593e-02  2.071e-01  no
+reg  lightgbm             MMView0            MVR_std vs MVR_none  wsc90        18   0.7308   0.5962 16/18   1.450e-04  3.624e-03 YES
+reg  lightgbm             MMView0            MVR_std vs MVR_none  mcb          18   0.0303   0.0390 16/18   2.518e-04  5.539e-03 YES
+reg  lightgbm             MMView0            MVR_std vs MVR_none  nwis         18   0.2136   0.2184 12/18   1.297e-01  9.082e-01  no
+reg  lightgbm             MMView0            MVR_std vs MVR_none  ncrps        18   0.2995   0.3032 12/18   1.540e-01  9.082e-01  no
+reg  lightgbm             MMView0            MVR_std vs MVR_none  norm_width90 18   1.9295   1.7325  4/18   8.965e-03  1.345e-01  no
+reg  lightgbm             MMView4            MVR_std vs MVR_none  wsc90        18   0.7357   0.6000 16/18   8.392e-04  1.678e-02 YES
+reg  lightgbm             MMView4            MVR_std vs MVR_none  mcb          18   0.0281   0.0370 18/18   7.629e-06  2.289e-04 YES
+reg  lightgbm             MMView4            MVR_std vs MVR_none  nwis         18   0.1993   0.2076 11/18   5.386e-02  5.924e-01  no
+reg  lightgbm             MMView4            MVR_std vs MVR_none  ncrps        18   0.2814   0.2876 11/18   4.828e-02  5.793e-01  no
+reg  lightgbm             MMView4            MVR_std vs MVR_none  norm_width90 18   1.7689   1.6516  5/18   5.386e-02  5.924e-01  no
+reg  lightgbm             MMView8            MVR_std vs MVR_none  wsc90        18   0.7458   0.6012 15/18   1.907e-04  4.387e-03 YES
+reg  lightgbm             MMView8            MVR_std vs MVR_none  mcb          18   0.0267   0.0359 17/18   2.289e-05  6.180e-04 YES
+reg  lightgbm             MMView8            MVR_std vs MVR_none  nwis         18   0.1955   0.2059 13/18   7.690e-03  1.230e-01  no
+reg  lightgbm             MMView8            MVR_std vs MVR_none  ncrps        18   0.2773   0.2850 13/18   5.600e-03  1.008e-01  no
+reg  lightgbm             MMView8            MVR_std vs MVR_none  norm_width90 18   1.7197   1.6551  6/18   1.415e-01  9.082e-01  no
+
+[RQ3a: Multiview Arms (MMView4 / MMView8 vs MMView0, cal_unseen)]
+Task Model                Arm/Comp           Wrapper              Metric        N    MeanA    MeanB  WinsA      p_raw     p_holm Sig
+reg  catboost             MMView4 vs MMView0 MVR_std              nwis         18   0.2083   0.2226 16/18   3.815e-05  1.297e-03 YES
+reg  catboost             MMView4 vs MMView0 MVR_std              ncrps        18   0.2932   0.3118 18/18   7.629e-06  3.891e-04 YES
+reg  catboost             MMView4 vs MMView0 MVR_std              nrmse        18   0.6223   0.6526 18/18   7.629e-06  3.891e-04 YES
+reg  catboost             MMView8 vs MMView0 MVR_std              nwis         18   0.2017   0.2226 18/18   7.629e-06  3.891e-04 YES
+reg  catboost             MMView8 vs MMView0 MVR_std              ncrps        18   0.2861   0.3118 17/18   2.289e-05  8.011e-04 YES
+reg  catboost             MMView8 vs MMView0 MVR_std              nrmse        18   0.6122   0.6526 17/18   1.526e-05  5.646e-04 YES
+reg  catboost             MMView8 vs MMView4 MVR_std              nwis         18   0.2017   0.2083 16/18   3.281e-04  8.530e-03 YES
+reg  catboost             MMView8 vs MMView4 MVR_std              ncrps        18   0.2861   0.2932 12/18   6.577e-03  1.513e-01  no
+reg  catboost             MMView8 vs MMView4 MVR_std              nrmse        18   0.6122   0.6223 12/18   2.685e-02  5.101e-01  no
+reg  catboost             MMView4 vs MMView0 MVR_none             nwis         18   0.2138   0.2252 18/18   7.629e-06  3.891e-04 YES
+reg  catboost             MMView4 vs MMView0 MVR_none             ncrps        18   0.2971   0.3136 18/18   7.629e-06  3.891e-04 YES
+reg  catboost             MMView4 vs MMView0 MVR_none             nrmse        18   0.6223   0.6526 18/18   7.629e-06  3.891e-04 YES
+reg  catboost             MMView8 vs MMView0 MVR_none             nwis         18   0.2104   0.2252 16/18   3.815e-05  1.297e-03 YES
+reg  catboost             MMView8 vs MMView0 MVR_none             ncrps        18   0.2921   0.3136 16/18   7.629e-05  2.365e-03 YES
+reg  catboost             MMView8 vs MMView0 MVR_none             nrmse        18   0.6122   0.6526 17/18   1.526e-05  5.646e-04 YES
+reg  catboost             MMView8 vs MMView4 MVR_none             nwis         18   0.2104   0.2138 10/18   2.121e-01  1.000e+00  no
+reg  catboost             MMView8 vs MMView4 MVR_none             ncrps        18   0.2921   0.2971  9/18   1.964e-01  1.000e+00  no
+reg  catboost             MMView8 vs MMView4 MVR_none             nrmse        18   0.6122   0.6223 12/18   2.685e-02  5.101e-01  no
+cls  catboost             MMView4 vs MMView0 MVC_none_none        log_loss     22   0.7182   0.7998 22/22   4.768e-07  3.433e-05 YES
+cls  catboost             MMView4 vs MMView0 MVC_none_none        brier        22   0.3590   0.3955 22/22   4.768e-07  3.433e-05 YES
+cls  catboost             MMView4 vs MMView0 MVC_none_none        roc_auc      22   0.8847   0.8664 21/22   1.431e-06  7.725e-05 YES
+cls  catboost             MMView8 vs MMView0 MVC_none_none        log_loss     22   0.7085   0.7998 21/22   9.537e-07  5.627e-05 YES
+cls  catboost             MMView8 vs MMView0 MVC_none_none        brier        22   0.3568   0.3955 21/22   9.537e-07  5.627e-05 YES
+cls  catboost             MMView8 vs MMView0 MVC_none_none        roc_auc      22   0.8845   0.8664 20/22   3.338e-06  1.736e-04 YES
+cls  catboost             MMView8 vs MMView4 MVC_none_none        log_loss     22   0.7085   0.7182 17/22   2.086e-02  4.172e-01  no
+cls  catboost             MMView8 vs MMView4 MVC_none_none        brier        22   0.3568   0.3590 14/22   2.756e-01  1.000e+00  no
+cls  catboost             MMView8 vs MMView4 MVC_none_none        roc_auc      22   0.8845   0.8847 12/22   9.493e-01  1.000e+00  no
+cls  catboost             MMView4 vs MMView0 VennAbers            log_loss     22   0.7004   0.7726 22/22   4.768e-07  3.433e-05 YES
+cls  catboost             MMView4 vs MMView0 VennAbers            brier        22   0.3547   0.3876 22/22   4.768e-07  3.433e-05 YES
+cls  catboost             MMView4 vs MMView0 VennAbers            roc_auc      22   0.8837   0.8650 22/22   4.768e-07  3.433e-05 YES
+cls  catboost             MMView8 vs MMView0 VennAbers            log_loss     22   0.7026   0.7726 22/22   4.768e-07  3.433e-05 YES
+cls  catboost             MMView8 vs MMView0 VennAbers            brier        22   0.3552   0.3876 22/22   4.768e-07  3.433e-05 YES
+cls  catboost             MMView8 vs MMView0 VennAbers            roc_auc      22   0.8836   0.8650 22/22   4.768e-07  3.433e-05 YES
+cls  catboost             MMView8 vs MMView4 VennAbers            log_loss     22   0.7026   0.7004 11/22   5.446e-01  1.000e+00  no
+cls  catboost             MMView8 vs MMView4 VennAbers            brier        22   0.3552   0.3547 10/22   5.235e-01  1.000e+00  no
+cls  catboost             MMView8 vs MMView4 VennAbers            roc_auc      22   0.8836   0.8837 12/22   9.240e-01  1.000e+00  no
+reg  lightgbm             MMView4 vs MMView0 MVR_std              nwis         18   0.1993   0.2136 18/18   7.629e-06  3.891e-04 YES
+reg  lightgbm             MMView4 vs MMView0 MVR_std              ncrps        18   0.2814   0.2995 18/18   7.629e-06  3.891e-04 YES
+reg  lightgbm             MMView4 vs MMView0 MVR_std              nrmse        18   0.6051   0.6333 18/18   7.629e-06  3.891e-04 YES
+reg  lightgbm             MMView8 vs MMView0 MVR_std              nwis         18   0.1955   0.2136 18/18   7.629e-06  3.891e-04 YES
+reg  lightgbm             MMView8 vs MMView0 MVR_std              ncrps        18   0.2773   0.2995 18/18   7.629e-06  3.891e-04 YES
+reg  lightgbm             MMView8 vs MMView0 MVR_std              nrmse        18   0.5995   0.6333 16/18   7.629e-05  2.365e-03 YES
+reg  lightgbm             MMView8 vs MMView4 MVR_std              nwis         18   0.1955   0.1993 13/18   7.690e-03  1.692e-01  no
+reg  lightgbm             MMView8 vs MMView4 MVR_std              ncrps        18   0.2773   0.2814  9/18   1.297e-01  1.000e+00  no
+reg  lightgbm             MMView8 vs MMView4 MVR_std              nrmse        18   0.5995   0.6051 10/18   3.247e-01  1.000e+00  no
+reg  lightgbm             MMView4 vs MMView0 MVR_none             nwis         18   0.2076   0.2184 18/18   7.629e-06  3.891e-04 YES
+reg  lightgbm             MMView4 vs MMView0 MVR_none             ncrps        18   0.2876   0.3032 18/18   7.629e-06  3.891e-04 YES
+reg  lightgbm             MMView4 vs MMView0 MVR_none             nrmse        18   0.6051   0.6333 18/18   7.629e-06  3.891e-04 YES
+reg  lightgbm             MMView8 vs MMView0 MVR_none             nwis         18   0.2059   0.2184 16/18   1.450e-04  3.914e-03 YES
+reg  lightgbm             MMView8 vs MMView0 MVR_none             ncrps        18   0.2850   0.3032 16/18   1.068e-04  2.991e-03 YES
+reg  lightgbm             MMView8 vs MMView0 MVR_none             nrmse        18   0.5995   0.6333 16/18   7.629e-05  2.365e-03 YES
+reg  lightgbm             MMView8 vs MMView4 MVR_none             nwis         18   0.2059   0.2076  7/18   7.660e-01  1.000e+00  no
+reg  lightgbm             MMView8 vs MMView4 MVR_none             ncrps        18   0.2850   0.2876  9/18   5.509e-01  1.000e+00  no
+reg  lightgbm             MMView8 vs MMView4 MVR_none             nrmse        18   0.5995   0.6051 10/18   3.247e-01  1.000e+00  no
+cls  lightgbm             MMView4 vs MMView0 MVC_none_none        log_loss     22   0.9087   0.9640 19/22   5.045e-04  1.261e-02 YES
+cls  lightgbm             MMView4 vs MMView0 MVC_none_none        brier        22   0.3909   0.4188 20/22   6.533e-05  2.090e-03 YES
+cls  lightgbm             MMView4 vs MMView0 MVC_none_none        roc_auc      22   0.8803   0.8619 21/22   9.537e-07  5.627e-05 YES
+cls  lightgbm             MMView8 vs MMView0 MVC_none_none        log_loss     22   0.9937   0.9640  9/22   2.756e-01  1.000e+00  no
+cls  lightgbm             MMView8 vs MMView0 MVC_none_none        brier        22   0.4008   0.4188 17/22   9.274e-03  1.948e-01  no
+cls  lightgbm             MMView8 vs MMView0 MVC_none_none        roc_auc      22   0.8797   0.8619 21/22   2.384e-06  1.264e-04 YES
+cls  lightgbm             MMView8 vs MMView4 MVC_none_none        log_loss     22   0.9937   0.9087  0/22   4.768e-07  3.433e-05 YES
+cls  lightgbm             MMView8 vs MMView4 MVC_none_none        brier        22   0.4008   0.3909  5/22   1.262e-03  3.028e-02 YES
+cls  lightgbm             MMView8 vs MMView4 MVC_none_none        roc_auc      22   0.8797   0.8803 10/22   5.235e-01  1.000e+00  no
+cls  lightgbm             MMView4 vs MMView0 VennAbers            log_loss     22   0.7051   0.7705 22/22   4.768e-07  3.433e-05 YES
+cls  lightgbm             MMView4 vs MMView0 VennAbers            brier        22   0.3510   0.3808 22/22   4.768e-07  3.433e-05 YES
+cls  lightgbm             MMView4 vs MMView0 VennAbers            roc_auc      22   0.8809   0.8625 21/22   9.537e-07  5.627e-05 YES
+cls  lightgbm             MMView8 vs MMView0 VennAbers            log_loss     22   0.7112   0.7705 22/22   4.768e-07  3.433e-05 YES
+cls  lightgbm             MMView8 vs MMView0 VennAbers            brier        22   0.3526   0.3808 21/22   9.537e-07  5.627e-05 YES
+cls  lightgbm             MMView8 vs MMView0 VennAbers            roc_auc      22   0.8805   0.8625 22/22   4.768e-07  3.433e-05 YES
+cls  lightgbm             MMView8 vs MMView4 VennAbers            log_loss     22   0.7112   0.7051  7/22   1.129e-01  1.000e+00  no
+cls  lightgbm             MMView8 vs MMView4 VennAbers            brier        22   0.3526   0.3510 10/22   2.902e-01  1.000e+00  no
+cls  lightgbm             MMView8 vs MMView4 VennAbers            roc_auc      22   0.8805   0.8809 10/22   8.237e-01  1.000e+00  no
+
+[RQ3b: Venn-Abers Calibration vs Uncalibrated (cal_unseen, N=22)]
+Task Model                Arm/Comp           Wrapper              Metric        N    MeanA    MeanB  WinsA      p_raw     p_holm Sig
+cls  catboost             MMView0            VennAbers vs Raw     log_loss     22   0.7726   0.7998 17/22   1.918e-03  1.151e-02 YES
+cls  catboost             MMView0            VennAbers vs Raw     brier        22   0.3876   0.3955 18/22   3.671e-03  1.836e-02 YES
+cls  catboost             MMView4            VennAbers vs Raw     log_loss     22   0.7004   0.7182 15/22   3.907e-02  1.172e-01  no
+cls  catboost             MMView4            VennAbers vs Raw     brier        22   0.3547   0.3590 14/22   2.754e-02  1.101e-01  no
+cls  catboost             MMView8            VennAbers vs Raw     log_loss     22   0.7026   0.7085 11/22   9.240e-01  9.240e-01  no
+cls  catboost             MMView8            VennAbers vs Raw     brier        22   0.3552   0.3568 13/22   4.060e-01  8.121e-01  no
+cls  lightgbm             MMView0            VennAbers vs Raw     log_loss     22   0.7705   0.9640 21/22   2.384e-06  1.669e-05 YES
+cls  lightgbm             MMView0            VennAbers vs Raw     brier        22   0.3808   0.4188 21/22   9.537e-07  7.629e-06 YES
+cls  lightgbm             MMView4            VennAbers vs Raw     log_loss     22   0.7051   0.9087 22/22   4.768e-07  5.722e-06 YES
+cls  lightgbm             MMView4            VennAbers vs Raw     brier        22   0.3510   0.3909 22/22   4.768e-07  5.722e-06 YES
+cls  lightgbm             MMView8            VennAbers vs Raw     log_loss     22   0.7112   0.9937 22/22   4.768e-07  5.722e-06 YES
+cls  lightgbm             MMView8            VennAbers vs Raw     brier        22   0.3526   0.4008 22/22   4.768e-07  5.722e-06 YES
+
+[RQ3c: Fair GBDT Comparison (CatBoost vs LightGBM, cal_unseen)]
+Task Model                Arm/Comp           Wrapper              Metric        N    MeanA    MeanB  WinsA      p_raw     p_holm Sig
+reg  catboost vs lightgbm MMView0            MVR_std              nwis         18   0.2226   0.2136  2/18   1.041e-02  1.041e-01  no
+reg  catboost vs lightgbm MMView0            MVR_std              ncrps        18   0.3118   0.2995  2/18   1.579e-03  2.053e-02 YES
+reg  catboost vs lightgbm MMView0            MVR_std              nrmse        18   0.6526   0.6333  0/18   7.629e-06  1.373e-04 YES
+cls  catboost vs lightgbm MMView0            VennAbers            log_loss     22   0.7726   0.7705 11/22   6.556e-01  1.000e+00  no
+cls  catboost vs lightgbm MMView0            VennAbers            brier        22   0.3876   0.3808  8/22   7.378e-02  6.640e-01  no
+cls  catboost vs lightgbm MMView0            VennAbers            roc_auc      22   0.8650   0.8625 10/22   5.235e-01  1.000e+00  no
+reg  catboost vs lightgbm MMView4            MVR_std              nwis         18   0.2083   0.1993  1/18   1.045e-03  1.463e-02 YES
+reg  catboost vs lightgbm MMView4            MVR_std              ncrps        18   0.2932   0.2814  1/18   8.392e-04  1.259e-02 YES
+reg  catboost vs lightgbm MMView4            MVR_std              nrmse        18   0.6223   0.6051  0/18   7.629e-06  1.373e-04 YES
+cls  catboost vs lightgbm MMView4            VennAbers            log_loss     22   0.7004   0.7051  9/22   6.789e-01  1.000e+00  no
+cls  catboost vs lightgbm MMView4            VennAbers            brier        22   0.3547   0.3510  8/22   1.762e-01  1.000e+00  no
+cls  catboost vs lightgbm MMView4            VennAbers            roc_auc      22   0.8837   0.8809 12/22   3.535e-01  1.000e+00  no
+reg  catboost vs lightgbm MMView8            MVR_std              nwis         18   0.2017   0.1955  1/18   1.579e-03  2.053e-02 YES
+reg  catboost vs lightgbm MMView8            MVR_std              ncrps        18   0.2861   0.2773  1/18   1.579e-03  2.053e-02 YES
+reg  catboost vs lightgbm MMView8            MVR_std              nrmse        18   0.6122   0.5995  1/18   1.526e-05  2.441e-04 YES
+cls  catboost vs lightgbm MMView8            VennAbers            log_loss     22   0.7026   0.7112 11/22   9.493e-01  1.000e+00  no
+cls  catboost vs lightgbm MMView8            VennAbers            brier        22   0.3552   0.3526  8/22   2.221e-01  1.000e+00  no
+cls  catboost vs lightgbm MMView8            VennAbers            roc_auc      22   0.8836   0.8805 13/22   9.173e-02  7.339e-01  no

@@ -229,7 +229,7 @@
               <button class="seg-btn" data-track="track_b">Track B · H &gt; 1 (CRPS / MSIS)</button>
               <button class="seg-btn" data-track="track_f">TS Foundation Models + CP · 743 DS</button>
               <button class="seg-btn" data-track="track_tfm">Tabular FM + CP · 2D Pareto</button>
-              <button class="seg-btn" data-track="track_mm">Multimodal + CP · 10 DS</button>
+              <button class="seg-btn" data-track="track_mm">Multimodal + CP · 40 DS</button>
               <button class="seg-btn" data-track="track_c">CalibBench · 3 Pillars</button>
               <button class="seg-btn" data-track="track_i">Intermittent · 23 DS (FVA)</button>
               <button class="seg-btn" data-track="track_m">AutoML vs. AutoGluon · 24 DS</button>
@@ -296,12 +296,14 @@
 
         <div class="int-toolbar" id="mm-toolbar" style="display:none">
           <div class="filter-pills" id="mm-view-filters" role="group" aria-label="Select Multimodal Conformal view">
-            <button class="filter-btn active" data-mm-view="reg4">4-Model Regression (TabICLv2 / TabPFNv2 / CatBoost / LightGBM)</button>
-            <button class="filter-btn" data-mm-view="cls4">4-Model Classification + Venn-Abers</button>
-            <button class="filter-btn" data-mm-view="causal">Causal Split Proof (cal_in_train vs cal_unseen)</button>
-            <button class="filter-btn" data-mm-view="gbdt_unseen">Unseen-Cal GBDT Multiview (6 DS)</button>
+            <button class="filter-btn active" data-mm-view="gbdt_unseen">Core-40 GBDT Multiview (40 DS)</button>
+            <button class="filter-btn" data-mm-view="causal">Causal Split Proof (40 DS)</button>
+            <button class="filter-btn" data-mm-view="stats">Wilcoxon + Holm (40 DS)</button>
+            <button class="filter-btn" data-mm-view="reg4">4-Model Reg (6 DS: TabICLv2 / TabPFNv2 / GBDT)</button>
+            <button class="filter-btn" data-mm-view="cls4">4-Model Cls + Venn-Abers (3 DS)</button>
           </div>
-          <a href="data/mmview_conformal_v1_data.json" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">Verified JSON (2,880 Runs · 10 DS) ↗</a>
+          <a href="data/mmview_conformal_v1_data.json" target="_blank" rel="noopener" class="pill pill-accent" style="text-decoration:none;white-space:nowrap">Verified JSON (9,960 Runs · 40 DS) ↗</a>
+          <a href="data/mmview_core40_verification.txt" target="_blank" rel="noopener" class="pill" style="text-decoration:none;white-space:nowrap">Wilcoxon Receipt (.txt) ↗</a>
           <a href="https://valeman.github.io/pyconformal/methods/multiview/" target="_blank" rel="noopener" class="pill" style="text-decoration:none;white-space:nowrap">pyconformal.multiview Docs ↗</a>
         </div>
 
