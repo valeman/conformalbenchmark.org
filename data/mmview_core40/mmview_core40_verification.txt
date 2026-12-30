@@ -1,0 +1,11 @@
+MMView Core-40 Multimodal Conformal Benchmark — Verification Receipt
+Progress Updated UTC: 2026-12-30T06:14:16Z
+Datasets (40): core-img-cls-cbis-ddsm, core-img-cls-celeb-attractiveness, core-img-cls-chexpert, core-img-cls-csgo-skin, core-img-cls-flower-bouquets, core-img-cls-glaucoma-smdg, core-img-cls-hateful-meme, core-img-cls-hubmap-hpa, core-img-cls-justin-instagram, core-img-cls-mammography-cmmd, core-img-cls-petfinder, core-img-cls-zooscan-zooplankton, core-img-reg-amazon-bestseller, core-img-reg-amazon-packages, core-img-reg-hnm-fashion, core-img-reg-khaadi-clothes, core-img-reg-letterboxd-movies, core-img-reg-mango-mass, core-img-reg-mkphoto-bots, core-img-reg-painting-price, core-text-cls-data-scientist-salary, core-text-cls-fake-job-posting, core-text-cls-jigsaw-toxicity, core-text-cls-kickstarter-funding, core-text-cls-michelin-restaurants, core-text-cls-product-sentiment, core-text-cls-spotify-genres, core-text-cls-us-accidents, core-text-cls-wine-review, core-text-cls-women-clothing-review, core-text-reg-babies-prices, core-text-reg-book-price, core-text-reg-book-readability, core-text-reg-mercari-marketplace, core-text-reg-montgomery-salaries, core-text-reg-rotten-tomatoes, core-text-reg-scimagojr-impact, core-text-reg-vancouver-salaries, core-text-reg-video-games-sales, core-text-reg-zomato-restaurants
+Models: catboost, lightgbm
+Folds per dataset: 6 (0..5)
+Total rows: 8304 (reg=3024, cls=5280)
+Max embedding lookup missing rate: 0.855869
+Key NaN count: 0
+Task metric NaN count: reg=0, cls=0
+SHA256 mmview_core40_runs.csv:      7ad941e4ac4ee2fa34b0c512e73927f52b9baf922b347f2cc0f79c0d78866e86
+SHA256 mmview_core40_progress.json: 64bc7c9c7f55911aaf2ca36201065eb1efdf67b2a404aad9d3a25e0803099983

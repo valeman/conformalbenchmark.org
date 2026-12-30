@@ -2,17 +2,16 @@
 """Resumable Phase-1 Core-40 MulTaBench Multimodal Conformal Runner (Hetzner CPU).
 
 Checkpoints every completed dataset atomically to /srv/mmview_core40/checkpoints/<dataset>.csv,
-downloads & decodes embeddings on demand (removing raw .mmz.zst after SHA-256 verification),
-and evaluates CatBoost + LightGBM across MMView0 / MMView4 / MMView8 under both
-cal_in_train and cal_unseen regimes using pyconformal.multiview (including both marginal
-embedding shift and score-memorization shift diagnostics).
+prefers restoring already-archived shards from ``box:mmview_pilot_archive/caches`` before
+falling back to Hugging Face download + decode, verifies each checkpoint CSV, and immediately
+archives & prunes that dataset's local embedding shard so root `/` stays under ~5 GB cache load.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -23,13 +22,14 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, "/srv/pyconformal_test/src")
 sys.path.insert(0, "/srv/mmview_pilot")
 
-import numpy as np
 import pandas as pd
 from huggingface_hub import hf_hub_download, snapshot_download
 
+import mmview_cache_hygiene as hygiene
 import run_hetzner_mmview_pilot as pilot
 
 BASE_DIR = Path("/srv/mmview_core40")
@@ -57,54 +57,92 @@ def discover_core40() -> list[tuple[str, bool]]:
     return sorted(ds_list)
 
 
-def stage_dataset(ds: str, is_img: bool) -> bool:
-    """Download & decode embeddings + parquet/metadata if not already staged."""
+def stage_dataset(
+    ds: str,
+    is_img: bool,
+    archive_remote: str | None = hygiene.DEFAULT_ARCHIVE_REMOTE,
+) -> bool:
+    """Stage dataset metadata/parquet and decoded embeddings (archive-first, HF fallback)."""
     out_dir = DATA_ROOT / ds
     out_dir.mkdir(parents=True, exist_ok=True)
     for fn in ("data.parquet", "metadata.json"):
         if not (out_dir / fn).exists():
             hf_hub_download(f"multabench/{ds}", filename=fn, repo_type="dataset", local_dir=str(out_dir))
 
-    meta = json.load(open(out_dir / "metadata.json"))
+    with open(out_dir / "metadata.json") as f:
+        meta = json.load(f)
     df = pd.read_parquet(out_dir / "data.parquet")
     _, _, text_cols, _, _ = pilot.detect_columns(df, meta["target"], meta.get("image_col"))
 
-    tuned_sub = "embeddings-dino-small-mmview" if is_img else "embeddings-e5-small-mmview"
-    # Check if fold_5 npz already decoded
-    need_dl = not (CACHE_ROOT / tuned_sub / ds / "10k" / "fold_5" / "embeddings.npz").exists()
-    if need_dl:
-        patterns = ["mmview_codec.py", f"{tuned_sub}/{ds}/10k/fold_*/*"]
-        if is_img:
-            patterns.append(f"embeddings-dino-small-layers/{ds}/*")
-        if text_cols:
-            patterns.append(f"embeddings-e5-small-layers/{ds}/*")
+    required_shards = hygiene.get_required_shards(
+        is_img=is_img,
+        has_text=bool(text_cols),
+        model_size="small",
+        size_bucket="10k",
+    )
+
+    missing_subdirs: list[str] = []
+    for sub_dir, rel_paths in required_shards:
+        if hygiene.shard_is_complete(CACHE_ROOT, sub_dir, ds, rel_paths):
+            continue
+        if hygiene.try_restore_shard_from_archive(
+            CACHE_ROOT, sub_dir, ds, rel_paths, archive_remote=archive_remote
+        ):
+            continue
+        missing_subdirs.append(sub_dir)
+
+    if missing_subdirs:
+        patterns = ["mmview_codec.py"]
+        for sub_dir in missing_subdirs:
+            if sub_dir.endswith("-mmview"):
+                patterns.append(f"{sub_dir}/{ds}/10k/fold_*/*")
+            else:
+                patterns.append(f"{sub_dir}/{ds}/*")
         snapshot_download(
             "mrsergazinov/multabench-mmview-embeddings",
             repo_type="dataset",
             allow_patterns=patterns,
             local_dir=str(CACHE_ROOT),
         )
-        subprocess.run(
-            ["/srv/pyconformal_test/venv/bin/python3", str(CACHE_ROOT / "mmview_codec.py"), str(CACHE_ROOT)],
-            check=True,
-        )
-        # Reclaim compressed .mmz.zst space once .npz is verified
-        for zf in CACHE_ROOT.rglob("*.mmz.zst"):
-            npz_sibling = zf.with_name("embeddings.npz")
-            if npz_sibling.exists():
-                zf.unlink(missing_ok=True)
+        for sub_dir in missing_subdirs:
+            shard_dir = CACHE_ROOT / sub_dir / ds
+            if shard_dir.exists() and list(shard_dir.rglob("*.mmz.zst")):
+                subprocess.run(
+                    [
+                        "/srv/pyconformal_test/venv/bin/python3",
+                        str(CACHE_ROOT / "mmview_codec.py"),
+                        str(shard_dir),
+                    ],
+                    check=True,
+                )
+        hygiene.cleanup_compressed_shards(CACHE_ROOT, ds)
     return True
 
 
-def run_one_safe(ds: str, is_img: bool) -> Path | None:
+def run_one_safe(
+    ds: str,
+    is_img: bool,
+    archive_remote: str | None = hygiene.DEFAULT_ARCHIVE_REMOTE,
+    archive_before_prune: bool = True,
+) -> Path | None:
     ckpt = CKPT_DIR / f"{ds}.csv"
-    if ckpt.exists() and ckpt.stat().st_size > 100:
+    ok, _ = hygiene.verify_checkpoint_csv(ckpt, ds, min_rows=1)
+    if ok:
         print(f"[SKIP] {ds} already checkpointed ({ckpt.stat().st_size} bytes)", flush=True)
+        if hygiene.list_dataset_cache_dirs(CACHE_ROOT, ds):
+            prune_res = hygiene.archive_and_prune_dataset_cache(
+                dataset=ds,
+                cache_root=CACHE_ROOT,
+                archive_remote=archive_remote,
+                archive_before_prune=archive_before_prune,
+            )
+            print(f"[PRUNE-STALE] {ds}: {prune_res}", flush=True)
         return ckpt
+
     t0 = time.perf_counter()
     print(f"[START] {ds} (is_img={is_img})", flush=True)
     try:
-        stage_dataset(ds, is_img)
+        stage_dataset(ds, is_img, archive_remote=archive_remote)
         # Use 8 threads per model sequentially so 16-vCPU Hetzner stays cool & fast without OOM
         pilot.THREADS_PER_MODEL = 8
         recs = pilot.run_dataset(ds, is_img)
@@ -112,7 +150,20 @@ def run_one_safe(ds: str, is_img: bool) -> Path | None:
         tmp = CKPT_DIR / f".{ds}.csv.tmp"
         df.to_csv(tmp, index=False)
         tmp.replace(ckpt)
-        print(f"[CKPT] {ds}: {len(df)} rows in {time.perf_counter()-t0:.1f}s", flush=True)
+
+        verified, msg = hygiene.verify_checkpoint_csv(ckpt, ds, min_rows=len(df))
+        if not verified:
+            raise RuntimeError(f"Post-write checkpoint verification failed for {ds}: {msg}")
+        print(f"[CKPT] {ds}: {len(df)} rows in {time.perf_counter()-t0:.1f}s ({msg})", flush=True)
+
+        prune_res = hygiene.archive_and_prune_dataset_cache(
+            dataset=ds,
+            cache_root=CACHE_ROOT,
+            archive_remote=archive_remote,
+            archive_before_prune=archive_before_prune,
+        )
+        du = hygiene.disk_usage_summary(CACHE_ROOT)
+        print(f"[PRUNE] {ds}: reclaimed {prune_res['reclaimed_mb']} MB | disk={du}", flush=True)
         return ckpt
     except Exception as e:
         print(f"[ERROR] {ds}: {type(e).__name__}: {e}", flush=True)
@@ -128,18 +179,30 @@ def aggregate_all() -> None:
         return
     full = pd.concat(frames, ignore_index=True)
     out_csv = OUT_DIR / "mmview_core40_runs.csv"
-    full.to_csv(out_csv, index=False)
+    tmp_csv = OUT_DIR / ".mmview_core40_runs.csv.tmp"
+    full.to_csv(tmp_csv, index=False)
+    tmp_csv.replace(out_csv)
+
     meta = {
         "updated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "n_datasets_done": int(full["dataset"].nunique()),
         "datasets_done": sorted(full["dataset"].unique().tolist()),
         "total_rows": int(len(full)),
     }
-    (OUT_DIR / "mmview_core40_progress.json").write_text(json.dumps(meta, indent=2))
+    prog_path = OUT_DIR / "mmview_core40_progress.json"
+    tmp_prog = OUT_DIR / ".mmview_core40_progress.json.tmp"
+    tmp_prog.write_text(json.dumps(meta, indent=2))
+    tmp_prog.replace(prog_path)
     print(f"[AGG] {meta['n_datasets_done']} datasets / {meta['total_rows']} rows -> {out_csv}", flush=True)
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--datasets", type=str, default="", help="Optional comma-separated dataset subset")
+    ap.add_argument("--archive-remote", type=str, default=hygiene.DEFAULT_ARCHIVE_REMOTE)
+    ap.add_argument("--no-archive", action="store_true", help="Prune local shards without rsyncing to archive")
+    args = ap.parse_args()
+
     CKPT_DIR.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -153,12 +216,30 @@ def main() -> None:
                 grp.to_csv(ckpt, index=False)
                 print(f"[SEEDED] {ds} ({len(grp)} rows) from pilot", flush=True)
 
+    # Startup hygiene sweep: prune any previously verified caches left on disk
+    sweep = hygiene.prune_verified_caches(
+        cache_root=CACHE_ROOT,
+        ckpt_dir=CKPT_DIR,
+        archive_remote=args.archive_remote,
+        archive_before_prune=not args.no_archive,
+    )
+    if sweep["evicted_count"]:
+        print(f"[STARTUP-PRUNE] {sweep}", flush=True)
+
     core40 = discover_core40()
+    if args.datasets:
+        wanted = {s.strip() for s in args.datasets.split(",") if s.strip()}
+        core40 = [(ds, is_img) for ds, is_img in core40 if ds in wanted]
     print(f"Discovered {len(core40)} core MulTaBench datasets.", flush=True)
     aggregate_all()
 
     for ds, is_img in core40:
-        run_one_safe(ds, is_img)
+        run_one_safe(
+            ds,
+            is_img,
+            archive_remote=args.archive_remote,
+            archive_before_prune=not args.no_archive,
+        )
         aggregate_all()
 
     print("CORE-40 RUNNER FINISHED.", flush=True)
