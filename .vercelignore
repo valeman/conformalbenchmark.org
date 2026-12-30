@@ -1,0 +1,14 @@
+.agents/
+.claude/
+.git/
+.github/
+brain/
+docs/
+scripts/
+wip/
+*.md
+.empire_sync_state.json
+data/colab_tfm_results/
+data/colab_tfm_summary.json
+data/fm_tabular_manifest.json
+data/hetzner_classical_summary.json
