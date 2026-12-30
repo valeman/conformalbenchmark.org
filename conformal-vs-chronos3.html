@@ -3,27 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Training-Free Conformal Model Surpasses Amazon Chronos-3 (407 Post-Cutoff) — UCFB</title>
-  <meta name="description" content="A training-free conformal forecasting model (0 pretraining, 0 GPU, 0 faults) ranks #1 across 407 post-cutoff datasets (0.5947 vs Chronos-3 0.6072), winning 5/7 domains." />
+  <title>Training-Free Conformal Beats Chronos-3 (407 Datasets)</title>
+  <meta name="description" content="Training-free conformal forecasting (0 GPU, 0 faults) ranks #1 across 407 post-cutoff datasets (0.5947 vs Chronos-3 0.6072), winning 5/7 domains." />
   <meta name="author" content="Valery Manokhin, PhD, MBA, CQF" />
   <meta name="theme-color" content="#070c18" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="canonical" href="https://conformalbenchmark.org/conformal-vs-chronos3" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://conformalbenchmark.org/conformal-vs-chronos3" />
-  <meta property="og:title" content="Training-Free Conformal Model Surpasses Amazon Chronos-3 Across 407 Post-Cutoff Datasets — ConformalBenchmark.org" />
-  <meta property="og:description" content="Interactive Plotly evidence: 0.5947 #1 rel WIS vs Chronos-3 +ScaledCQR (0.6072) and TimesFM-3.0 (0.6433), 95.0% exact coverage, and step-by-step financial &amp; macro forecast traces." />
-  <meta property="og:image" content="https://conformalbenchmark.org/og-image.png" />
+  <meta property="og:title" content="Training-Free Conformal Model Surpasses Amazon Chronos-3 Across 407 Post-Cutoff Datasets" />
+  <meta property="og:description" content="Interactive benchmark evidence: #1 Rel-WIS (0.5947 vs Chronos-3 0.6072 &amp; TimesFM-3.0 0.6433), 95.0% coverage, 0 faults, and live financial &amp; macro forecast traces." />
+  <meta property="og:image" content="https://conformalbenchmark.org/images/og-conformal-vs-chronos3.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://conformalbenchmark.org/images/og-conformal-vs-chronos3.png" />
   <meta name="twitter:creator" content="@predict_addict" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.plot.ly" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="/styles.css?v=1.3" />
+  <link rel="stylesheet" href="/styles.css?v=1.4" />
   <script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" charset="utf-8" defer></script>
-  <script src="/js/conformal-vs-chronos3-charts.js?v=2" defer></script>
+  <script src="/js/conformal-vs-chronos3-charts.js?v=3" defer></script>
   <meta name="ahrefs-site-verification" content="7eb9af75ea503a4db1e8cb433bdc1a4f3760916dea0523bc4fc92935d3dbe135" />
   <script src="https://analytics.ahrefs.com/analytics.js" data-key="RLlsmONsYtM85WxbvZ0bbg" async></script>
 </head>
@@ -52,7 +55,7 @@
   <main class="section" id="chronos3-audit-root" data-json-url="/data/conformal_vs_chronos3_traces.json">
     <div class="container">
       <div class="badge-row">
-        <span class="pill pill-accent">Interactive Plotly Evidence · 407 Post-Cutoff + 743 Unified Datasets</span>
+        <span class="pill pill-accent">Interactive Benchmark Evidence · 407 Post-Cutoff + 743 Unified Datasets</span>
         <span class="pill">Zero Pretraining · Zero GPU · Zero Faults</span>
         <span class="pill">Strictly Causal Evaluation (cross_learning=False)</span>
       </div>
@@ -63,10 +66,11 @@
       </p>
 
       <div class="cta-row">
-        <a href="/#leaderboards" class="btn-primary">743-DS Live Leaderboard →</a>
+        <a href="#chart-trace-explorer-card" class="btn-primary">Inspect Live Forecast Traces ↓</a>
+        <a href="https://valeriy.ai/books/mastering-modern-forecasting/?utm_source=conformalbenchmark&amp;utm_medium=hero&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="btn-gold-cta" data-book-ad="mmf_chronos3_hero">Mastering Modern Forecasting ↗</a>
+        <a href="/#leaderboards" class="btn-secondary">743-DS Leaderboard →</a>
         <a href="https://conformalquant.com/chronos3-finance-audit?utm_source=conformalbenchmark&amp;utm_medium=hero&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="btn-secondary">Finance Audit ↗</a>
         <a href="https://conformalprediction.com/guides/training-free-conformal-vs-chronos-3/?utm_source=conformalbenchmark&amp;utm_medium=hero&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="btn-secondary">Field Guide ↗</a>
-        <a href="https://valeriy.ai/books/mastering-modern-forecasting/?utm_source=conformalbenchmark&amp;utm_medium=hero&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="btn-primary">Mastering Modern Forecasting ↗</a>
       </div>
 
       <div class="kpi-grid" style="margin-top:24px;">
@@ -92,14 +96,22 @@
         </div>
       </div>
 
-      <div class="prose-card" style="margin-top:28px;">
-        <h2>Chart 1 · Sealed Post-Cutoff 407 Scoreboard (All 7 Causal Models, 100&times; Fault Penalty)</h2>
+      <div class="share-bar share-bar-hero" data-c3-share="hero"></div>
+
+      <div class="prose-card" id="chart-pc407-overall-card" style="margin-top:28px;">
+        <div class="chart-card-head">
+          <h2>Chart 1 · Sealed Post-Cutoff 407 Scoreboard (All 7 Causal Models, 100&times; Fault Penalty)</h2>
+          <div class="chart-share-bar" data-c3-share="pc407_overall" data-export-chart="chart-pc407-overall" data-export-name="conformal_vs_chronos3_pc407_scoreboard"></div>
+        </div>
         <p>Seven-pillar equal-weight relative WIS across all 407 brand-new post-cutoff datasets. Lower is better. The training-free conformal model requires zero neural pretraining and zero GPU compute, yet outperforms every pretrained foundation model both raw and after conformal recalibration.</p>
         <div id="chart-pc407-overall" style="width:100%;height:390px;"></div>
       </div>
 
-      <div class="prose-card" style="margin-top:24px;">
-        <h2>Chart 2 · Interactive Real-World Forecast Trace Explorer (Chronos-3 Raw vs. Training-Free Conformal)</h2>
+      <div class="prose-card" id="chart-trace-explorer-card" style="margin-top:24px;">
+        <div class="chart-card-head">
+          <h2>Chart 2 · Interactive Real-World Forecast Trace Explorer (Chronos-3 Raw vs. Training-Free Conformal)</h2>
+          <div class="chart-share-bar" data-c3-share="trace_explorer" data-export-chart="chart-trace-explorer" data-export-name="conformal_vs_chronos3_trace"></div>
+        </div>
         <p>Select any verified post-cutoff financial or macroeconomic series below to zoom into actual step-by-step out-of-sample rolling forecasts. Notice how Chronos-3 emits bloated, uncalibrated 95% bands (hitting 100.0% empirical coverage while still losing on point error), whereas the training-free conformal model tracks actual market trajectories tightly at calibrated ~95% coverage.</p>
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 10px;">
           <label for="trace-case-select" style="font-weight:600;font-size:0.92rem;">Select Real-World Series:</label>
@@ -109,14 +121,38 @@
         <div id="chart-trace-explorer" style="width:100%;height:540px;"></div>
       </div>
 
-      <div class="prose-card" style="margin-top:24px;">
-        <h2>Chart 3 · Seven-Pillar Post-Cutoff Breakdown (Training-Free Conformal vs. Chronos-3 &amp; TimesFM-3.0)</h2>
+      <aside class="book-spotlight" id="chronos3-book-bridge" aria-label="Companion Conformal Forecasting Books" style="margin-top:24px;">
+        <a href="https://valeriy.ai/books/probabilistic-forecasting-with-conformal-prediction/?utm_source=conformalbenchmark&amp;utm_medium=chronos3_bridge&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="book-spotlight-cover" data-book-ad="pfcp_chronos3_cover">
+          <img src="/images/pfcp-cover.webp" srcset="/images/pfcp-cover.webp 240w, /images/pfcp-cover-lg.webp 420w" sizes="168px" width="240" height="343" alt="Book cover: Probabilistic Forecasting with Conformal Prediction in Python by Valery Manokhin" loading="lazy" decoding="async" />
+        </a>
+        <div class="book-spotlight-body">
+          <span class="pill pill-gold" style="margin-bottom:10px;">Build Calibrated Zero-GPU Forecast Pipelines</span>
+          <h3 style="margin:0 0 8px;font-size:1.18rem;">Master Distribution-Free Conformal Forecasting &amp; Modern Evaluation</h3>
+          <p class="muted" style="margin:0 0 14px;font-size:0.92rem;">
+            Want the exact mathematical theory, Python calibration workflows, and leakage-free rolling-origin evaluation standards behind this 743-dataset audit? Explore Valery Manokhin&rsquo;s two companion technical books used by quantitative researchers and forecasting teams worldwide.
+          </p>
+          <div class="book-spotlight-actions" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <a href="https://valeriy.ai/books/mastering-modern-forecasting/?utm_source=conformalbenchmark&amp;utm_medium=chronos3_bridge&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="btn-gold-cta" data-book-ad="mmf_chronos3_bridge">Mastering Modern Forecasting ↗</a>
+            <a href="https://valeriy.ai/books/probabilistic-forecasting-with-conformal-prediction/?utm_source=conformalbenchmark&amp;utm_medium=chronos3_bridge&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="btn-secondary" data-book-ad="pfcp_chronos3_bridge">Probabilistic Forecasting with Conformal Prediction ↗</a>
+            <a href="https://conformalquant.com/chronos3-finance-audit?utm_source=conformalbenchmark&amp;utm_medium=chronos3_bridge&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="pill">Quantitative Finance Audit ↗</a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="prose-card" id="chart-pc407-pillars-card" style="margin-top:24px;">
+        <div class="chart-card-head">
+          <h2>Chart 3 · Seven-Pillar Post-Cutoff Breakdown (Training-Free Conformal vs. Chronos-3 &amp; TimesFM-3.0)</h2>
+          <div class="chart-share-bar" data-c3-share="pc407_pillars" data-export-chart="chart-pc407-pillars" data-export-name="conformal_vs_chronos3_7pillars"></div>
+        </div>
         <p>Equal-weight domain comparison across all seven real-world pillars on the 407 post-cutoff holdout. Training-free conformal wins 5 of 7 domains over conformalized Amazon Chronos-3 and 6 of 7 domains over Google TimesFM-3.0.</p>
         <div id="chart-pc407-pillars" style="width:100%;height:460px;"></div>
       </div>
 
-      <div class="prose-card" style="margin-top:24px;">
-        <h2>Chart 4 · Live Financial Markets Head-to-Head (Commodities, G10 FX &amp; Crypto)</h2>
+      <div class="prose-card" id="chart-finance-assets-card" style="margin-top:24px;">
+        <div class="chart-card-head">
+          <h2>Chart 4 · Live Financial Markets Head-to-Head (Commodities, G10 FX &amp; Crypto)</h2>
+          <div class="chart-share-bar" data-c3-share="finance_assets" data-export-chart="chart-finance-assets" data-export-name="conformal_vs_chronos3_finance_markets"></div>
+        </div>
         <p>Verified out-of-sample probabilistic error (WIS) reduction across eight liquid global financial assets (Bitcoin, Natural Gas, Silver, Gold, and all five major G10 FX pairs). Every single asset shows a 14.0% to 25.4% probabilistic accuracy improvement over Amazon Chronos-3.</p>
         <div id="chart-finance-assets" style="width:100%;height:420px;"></div>
       </div>

@@ -829,7 +829,40 @@ h3 { font-size: 1.04rem; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.
 .share-btn.sh-rd:hover { border-color: rgba(255, 69, 0, 0.65); background: rgba(255, 69, 0, 0.2); color: #fee2e2; }
 .share-btn.sh-tg:hover { border-color: rgba(42, 171, 238, 0.65); background: rgba(42, 171, 238, 0.22); color: #e0f2fe; }
 .share-btn.sh-em:hover { border-color: rgba(129, 140, 248, 0.65); background: rgba(129, 140, 248, 0.22); color: #e0e7ff; }
-.share-btn.sh-cp.copied { border-color: #34d399; background: rgba(16, 185, 129, 0.25); color: #a7f3d0; }
+.share-btn.sh-cp.copied,
+.share-btn.sh-cimg.copied { border-color: #34d399; background: rgba(16, 185, 129, 0.25); color: #a7f3d0; }
+
+/* OWID-style per-chart contextual header + action toolbar */
+.chart-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.chart-card-head h2 {
+  margin: 0;
+  flex: 1 1 360px;
+}
+.chart-share-bar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.chart-share-bar .share-btn {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+}
+@media (max-width: 640px) {
+  .chart-share-bar { width: 100%; }
+  .chart-share-bar .share-btn { min-height: 36px; padding: 6px 9px; font-size: 0.74rem; }
+}
 
 /* Responsive breakpoints */
 @media (max-width: 1120px) {

@@ -4,6 +4,283 @@
    Copyright (c) 2026 Valery Manokhin. */
 (function () {
   var _cachedData = null;
+  var _activeCaseIdx = 0;
+
+  var ICONS = {
+    png: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>',
+    cimg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+    li: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
+    hn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7.2 10.6V18h1.6v-4.4L16.5 7h-1.8L12 12.1 9.3 7H7.5l3.7 6.6z"/></svg>',
+    rd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm5.8 11.4a1.4 1.4 0 0 1 .2.7c0 2.4-2.7 4.4-6 4.4s-6-2-6-4.4a1.4 1.4 0 0 1 .2-.7 1.3 1.3 0 0 1-.8-1.2 1.3 1.3 0 0 1 2.2-.9 7.2 7.2 0 0 1 3.9-1.2l.7-3.4a.4.4 0 0 1 .5-.3l2.4.5a1 1 0 1 1-.2.8l-2-.4-.6 2.8a7.1 7.1 0 0 1 3.9 1.2 1.3 1.3 0 0 1 2.2.9 1.3 1.3 0 0 1-.6 1.2zM9.5 13a1 1 0 1 0 1 1 1 1 0 0 0-1-1zm5 0a1 1 0 1 0 1 1 1 1 0 0 0-1-1zm-4.7 3.1a.4.4 0 0 0 0 .6 3.5 3.5 0 0 0 4.4 0 .4.4 0 1 0-.5-.6 2.7 2.7 0 0 1-3.4 0 .4.4 0 0 0-.5 0z"/></svg>',
+    cp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>'
+  };
+
+  function getBaseUrl() {
+    return 'https://conformalbenchmark.org/conformal-vs-chronos3';
+  }
+
+  function getActiveCase() {
+    if (!_cachedData || !_cachedData.cases || !_cachedData.cases.length) return null;
+    return _cachedData.cases[_activeCaseIdx] || _cachedData.cases[0];
+  }
+
+  function getSharePayload(key) {
+    var base = getBaseUrl();
+    var c = getActiveCase();
+    if (key === 'pc407_overall') {
+      return {
+        label: 'Share Chart',
+        title: '407 Post-Cutoff Scoreboard: Training-Free Conformal (#1: 0.5947) vs Amazon Chronos-3 & Google TimesFM-3.0',
+        text: 'A training-free conformal model (0 GPU, 0 pretraining, 0 faults) ranks #1 across 407 post-cutoff datasets (0.5947 Rel-WIS vs Amazon Chronos-3 0.6225 Raw / 0.6072 +ScaledCQR & TimesFM-3.0 0.6433). Live chart:',
+        url: base + '#chart-pc407-overall-card',
+        exportTitle: 'Sealed Post-Cutoff 407 Scoreboard (7 Equal-Weight Domains · Lower Is Better)'
+      };
+    }
+    if (key === 'trace_explorer') {
+      var slug = c && c.slug ? c.slug : 'fred_nfci';
+      var cTitle = c ? c.title : 'FRED Financial Conditions (NFCI)';
+      var wr = c && c.metrics ? c.metrics.width_ratio_c3_over_cep.toFixed(1) : '12.0';
+      var wisr = c && c.metrics ? c.metrics.wis_ratio_c3_over_cep.toFixed(2) : '2.09';
+      return {
+        label: 'Share Trace',
+        title: 'Chronos-3 vs Training-Free Conformal on ' + cTitle + ' (' + wr + 'x wider bands)',
+        text: 'On live post-cutoff ' + cTitle + ', Amazon Chronos-3 emits ' + wr + 'x wider 95% intervals (' + wisr + 'x worse WIS, 100% bloated coverage) while training-free conformal tracks the series cleanly near 95%:',
+        url: base + '?series=' + encodeURIComponent(slug) + '#chart-trace-explorer-card',
+        exportTitle: 'Live Forecast Trace: ' + cTitle + ' (Chronos-3 ' + wr + '× Wider 95% Bands)'
+      };
+    }
+    if (key === 'pc407_pillars') {
+      return {
+        label: 'Share Chart',
+        title: '7-Domain Post-Cutoff Breakdown: Training-Free Conformal Wins 5/7 vs Chronos-3 & 6/7 vs TimesFM-3.0',
+        text: 'Across 7 real-world domains on 407 post-cutoff datasets, training-free conformal wins 5/7 domains vs Amazon Chronos-3 (Finance, Macro, Retail, Energy, High-Freq) and 6/7 vs Google TimesFM-3.0:',
+        url: base + '#chart-pc407-pillars-card',
+        exportTitle: 'Seven-Pillar Post-Cutoff Breakdown (Training-Free Conformal vs. Chronos-3 & TimesFM-3.0)'
+      };
+    }
+    if (key === 'finance_assets') {
+      return {
+        label: 'Share Chart',
+        title: 'Live Financial Markets: 14.0% to 25.4% Lower Probabilistic Error vs Amazon Chronos-3',
+        text: 'Across Bitcoin, Natural Gas, Silver, Gold & all 5 major G10 FX pairs, training-free conformal cuts out-of-sample probabilistic error (WIS) by 14.0% to 25.4% vs Amazon Chronos-3:',
+        url: base + '#chart-finance-assets-card',
+        exportTitle: 'Live Financial Markets Head-to-Head (Probabilistic Error Reduction vs. Chronos-3)'
+      };
+    }
+    return {
+      label: 'Share Audit',
+      title: 'A Training-Free Conformal Model Surpassed Amazon Chronos-3 Across 407 Post-Cutoff Datasets',
+      text: 'Zero pretraining. Zero GPU. Zero NaN faults. A training-free conformal model ranks #1 across 407 post-cutoff datasets (0.5947 vs Amazon Chronos-3 0.6225 Raw / 0.6072 +ScCQR & TimesFM-3.0 0.6433) with exact 95.0% coverage:',
+      url: base,
+      exportTitle: 'Training-Free Conformal vs Amazon Chronos-3 (407 Post-Cutoff Datasets)'
+    };
+  }
+
+  function withUtm(rawUrl, source, medium) {
+    try {
+      var u = new URL(rawUrl);
+      u.searchParams.set('utm_source', source);
+      u.searchParams.set('utm_medium', medium);
+      u.searchParams.set('utm_campaign', 'conformal_vs_chronos3');
+      return u.toString();
+    } catch (e) {
+      return rawUrl;
+    }
+  }
+
+  function renderBrandedPngBlob(chartEl, titleText) {
+    return new Promise(function (resolve, reject) {
+      if (!window.Plotly || !chartEl) return reject(new Error('Chart unavailable'));
+      var w = 1280;
+      var h = chartEl.id === 'chart-trace-explorer' ? 740 : 620;
+      window.Plotly.toImage(chartEl, { format: 'png', width: w, height: h, scale: 2 })
+        .then(function (dataUrl) {
+          var img = new Image();
+          img.onload = function () {
+            var padX = 56;
+            var headerH = 112;
+            var footerH = 74;
+            var cw = img.width + padX * 2;
+            var ch = img.height + headerH + footerH;
+            var canvas = document.createElement('canvas');
+            canvas.width = cw;
+            canvas.height = ch;
+            var ctx = canvas.getContext('2d');
+
+            // Dark editorial backdrop
+            ctx.fillStyle = '#070c18';
+            ctx.fillRect(0, 0, cw, ch);
+
+            // Top accent hairline
+            var grad = ctx.createLinearGradient(0, 0, cw, 0);
+            grad.addColorStop(0, '#10b981');
+            grad.addColorStop(1, '#2563eb');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, cw, 10);
+
+            // Header title
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '700 34px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText(titleText, padX, 66, cw - padX * 2);
+
+            // Chart body
+            ctx.drawImage(img, padX, headerH);
+
+            // Footer separator & viral source watermark
+            ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padX, ch - footerH + 10);
+            ctx.lineTo(cw - padX, ch - footerH + 10);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '500 24px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText('Strictly causal rolling-origin evaluation (cross_learning=False)  ·  Copyright © 2026 Valery Manokhin', padX, ch - 26);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '700 26px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('conformalbenchmark.org/conformal-vs-chronos3', cw - padX, ch - 26);
+
+            canvas.toBlob(function (blob) {
+              if (blob) resolve(blob);
+              else reject(new Error('toBlob failed'));
+            }, 'image/png');
+          };
+          img.onerror = reject;
+          img.src = dataUrl;
+        })
+        .catch(reject);
+    });
+  }
+
+  function renderShareBars() {
+    var bars = document.querySelectorAll('[data-c3-share]');
+    bars.forEach(function (bar) {
+      var key = bar.getAttribute('data-c3-share');
+      var isHero = key === 'hero';
+      var p = getSharePayload(key);
+      var medium = isHero ? 'page_share' : 'chart_share';
+      var xUrl = withUtm(p.url, 'x', medium);
+      var liUrl = withUtm(p.url, 'linkedin', medium);
+      var hnUrl = withUtm(p.url, 'hackernews', medium);
+      var rdUrl = withUtm(p.url, 'reddit', medium);
+      var exportChartId = bar.getAttribute('data-export-chart') || '';
+      var exportName = bar.getAttribute('data-export-name') || 'conformal_vs_chronos3_chart';
+      if (key === 'trace_explorer') {
+        var ac = getActiveCase();
+        if (ac && ac.slug) exportName = 'conformal_vs_chronos3_' + ac.slug;
+      }
+
+      var html = '';
+      if (isHero) {
+        html += '<span class="share-label">' + p.label + '</span>';
+        html += '<a class="share-btn sh-x" href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(p.text) + '&url=' + encodeURIComponent(xUrl) + '" target="_blank" rel="noopener noreferrer" data-sh-net="x">' + ICONS.x + 'Share on X</a>';
+        html += '<a class="share-btn sh-li" href="https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(liUrl) + '" target="_blank" rel="noopener noreferrer" data-sh-net="linkedin">' + ICONS.li + 'LinkedIn</a>';
+        html += '<a class="share-btn sh-hn" href="https://news.ycombinator.com/submitlink?u=' + encodeURIComponent(hnUrl) + '&t=' + encodeURIComponent(p.title) + '" target="_blank" rel="noopener noreferrer" data-sh-net="hackernews">' + ICONS.hn + 'Hacker News</a>';
+        html += '<a class="share-btn sh-rd" href="https://www.reddit.com/submit?url=' + encodeURIComponent(rdUrl) + '&title=' + encodeURIComponent(p.title) + '" target="_blank" rel="noopener noreferrer" data-sh-net="reddit">' + ICONS.rd + 'Reddit</a>';
+        html += '<button type="button" class="share-btn sh-cp" data-copy-url="' + p.url + '" data-sh-net="copy_link">' + ICONS.cp + 'Copy Link</button>';
+      } else {
+        html += '<button type="button" class="share-btn sh-png" data-dl-chart="' + exportChartId + '" data-dl-name="' + exportName + '" title="Download branded Retina @2x PNG with source watermark">' + ICONS.png + 'PNG</button>';
+        html += '<button type="button" class="share-btn sh-cimg" data-copy-chart="' + exportChartId + '" data-dl-name="' + exportName + '" title="Copy branded chart image straight to clipboard for X/LinkedIn/slides">' + ICONS.cimg + 'Copy Image</button>';
+        html += '<a class="share-btn sh-x" href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(p.text) + '&url=' + encodeURIComponent(xUrl) + '" target="_blank" rel="noopener noreferrer" data-sh-net="x" title="Share this chart on X">' + ICONS.x + 'X</a>';
+        html += '<a class="share-btn sh-li" href="https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(liUrl) + '" target="_blank" rel="noopener noreferrer" data-sh-net="linkedin" title="Share this chart on LinkedIn">' + ICONS.li + 'LinkedIn</a>';
+        html += '<button type="button" class="share-btn sh-cp" data-copy-url="' + p.url + '" data-sh-net="copy_link" title="Copy direct link to this chart">' + ICONS.cp + 'Link</button>';
+      }
+      bar.innerHTML = html;
+
+      var dlBtn = bar.querySelector('[data-dl-chart]');
+      if (dlBtn) {
+        dlBtn.addEventListener('click', function () {
+          var el = document.getElementById(dlBtn.getAttribute('data-dl-chart'));
+          var fname = dlBtn.getAttribute('data-dl-name') + '.png';
+          var orig = dlBtn.innerHTML;
+          dlBtn.innerHTML = ICONS.png + 'Exporting...';
+          renderBrandedPngBlob(el, p.exportTitle)
+            .then(function (blob) {
+              var objUrl = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = objUrl;
+              a.download = fname;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(objUrl); }, 2000);
+              dlBtn.innerHTML = ICONS.png + 'Saved ✓';
+              if (typeof window.ucfbTrack === 'function') window.ucfbTrack('chart_png_download', 'chronos3:' + key);
+              setTimeout(function () { dlBtn.innerHTML = orig; }, 1600);
+            })
+            .catch(function () {
+              dlBtn.innerHTML = orig;
+            });
+        });
+      }
+
+      var cimgBtn = bar.querySelector('[data-copy-chart]');
+      if (cimgBtn) {
+        cimgBtn.addEventListener('click', function () {
+          var el = document.getElementById(cimgBtn.getAttribute('data-copy-chart'));
+          var fname = cimgBtn.getAttribute('data-dl-name') + '.png';
+          var orig = cimgBtn.innerHTML;
+          cimgBtn.innerHTML = ICONS.cimg + 'Copying...';
+          renderBrandedPngBlob(el, p.exportTitle)
+            .then(function (blob) {
+              if (navigator.clipboard && window.ClipboardItem) {
+                return navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]).then(function () {
+                  cimgBtn.classList.add('copied');
+                  cimgBtn.innerHTML = ICONS.cimg + 'Copied ✓';
+                  if (typeof window.ucfbTrack === 'function') window.ucfbTrack('chart_png_copy', 'chronos3:' + key);
+                  setTimeout(function () {
+                    cimgBtn.classList.remove('copied');
+                    cimgBtn.innerHTML = orig;
+                  }, 1800);
+                });
+              }
+              // Graceful fallback to PNG download
+              var objUrl = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = objUrl;
+              a.download = fname;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(objUrl); }, 2000);
+              cimgBtn.innerHTML = ICONS.cimg + 'Saved ✓';
+              setTimeout(function () { cimgBtn.innerHTML = orig; }, 1600);
+            })
+            .catch(function () {
+              cimgBtn.innerHTML = orig;
+            });
+        });
+      }
+
+      var cpBtn = bar.querySelector('[data-copy-url]');
+      if (cpBtn) {
+        cpBtn.addEventListener('click', function () {
+          var copyTarget = cpBtn.getAttribute('data-copy-url');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(copyTarget);
+          }
+          var orig = cpBtn.innerHTML;
+          cpBtn.classList.add('copied');
+          cpBtn.innerHTML = ICONS.cp + 'Copied ✓';
+          if (typeof window.ucfbTrack === 'function') window.ucfbTrack('share_click', 'chronos3:' + key + ':copy_link');
+          setTimeout(function () {
+            cpBtn.classList.remove('copied');
+            cpBtn.innerHTML = orig;
+          }, 1600);
+        });
+      }
+
+      bar.querySelectorAll('a[data-sh-net]').forEach(function (a) {
+        a.addEventListener('click', function () {
+          if (typeof window.ucfbTrack === 'function') window.ucfbTrack('share_click', 'chronos3:' + key + ':' + a.getAttribute('data-sh-net'));
+        });
+      });
+    });
+  }
 
   function getTheme() {
     var html = document.documentElement;
@@ -256,10 +533,26 @@
           opt.textContent = c.title + ' — Chronos-3 ' + c.metrics.width_ratio_c3_over_cep.toFixed(1) + '× wider bands · ' + c.metrics.wis_ratio_c3_over_cep.toFixed(2) + '× worse WIS';
           sel.appendChild(opt);
         });
+        // Deep-link restoration: honor ?series=<slug> if shared directly
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var reqSlug = params.get('series');
+          if (reqSlug) {
+            for (var si = 0; si < data.cases.length; si++) {
+              if (data.cases[si].slug === reqSlug) {
+                sel.value = String(si);
+                _activeCaseIdx = si;
+                break;
+              }
+            }
+          }
+        } catch (e) {}
       }
 
       function plotCase(idx) {
+        _activeCaseIdx = idx;
         var c = data.cases[idx] || data.cases[0];
+        renderShareBars();
         var m = c.metrics;
         if (kpiEl) {
           kpiEl.innerHTML =
@@ -397,10 +690,20 @@
       if (sel && !sel._bound) {
         sel._bound = true;
         sel.addEventListener('change', function () {
-          plotCase(parseInt(sel.value || '0', 10));
+          var nextIdx = parseInt(sel.value || '0', 10);
+          plotCase(nextIdx);
+          try {
+            var nextCase = data.cases[nextIdx];
+            if (nextCase && nextCase.slug && window.history && window.history.replaceState) {
+              var u = new URL(window.location.href);
+              u.searchParams.set('series', nextCase.slug);
+              window.history.replaceState(null, '', u.toString());
+            }
+          } catch (e) {}
         });
       }
     }
+    renderShareBars();
 
     // -----------------------------------------------------------------------
     // 4. Financial Markets Multi-Asset Horizontal % Error Reduction Chart
