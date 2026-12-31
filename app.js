@@ -761,7 +761,7 @@ function renderFMLeaderboard() {
       baseSorted.sort((a, b) => ((a[k] ?? 999) - (b[k] ?? 999)) * dir);
     }
 
-    callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Does Conformal Prediction Make Foundation Models Better? · split = <code>${spKey}</code> (${spObj.n_units} UCFB datasets, 7 equal-weight pillars, exact 11-alpha WIS vs <code>SplitConformal</code>):</strong> Strictly causal <code>+ACI-CQR</code> slashes per-dataset 95% miscalibration by <strong>69%–88%</strong> across all 8 frontier TSFMs (including Google <code>TimesFM-3.0</code>, Amazon <code>Chronos-3-Base</code>, The Forecasting Company <code>t0-gamma 256M</code>, NX-AI <code>TiRex-35M</code>, and zero-leak <code>CTSFM-Large v6 / Base v5</code>), while training-free <code>CEP_C14_73f372b</code> leads overall MASE (<strong>0.3863</strong>) and hits <strong>0.5834</strong> rel WIS inside the same 95% MCS. Use <strong>Full Corpus (743 DS)</strong> or <strong>Fresh Post-Cutoff (407 DS)</strong> above to inspect the full 743-dataset expansion. <em>Causality note:</em> <code>Chronos-3-Base</code> is run strictly with <code>cross_learning=False</code>; <code>t0-gamma</code> verified <code>0.0</code> counterfactual delta. <a href="paper/FM_ConformalBench_v1_Preprint.pdf?v=1.1" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read FM-ConformalBench Paper (PDF) ↗</a>`;
+    callout.innerHTML = `<strong>FM-ConformalBench v1.2 · Does Conformal Prediction Make Foundation Models Better? · split = <code>${spKey}</code> (${spObj.n_units} UCFB datasets, 7 equal-weight pillars, exact 11-alpha WIS vs <code>SplitConformal</code>):</strong> Strictly causal <code>+ACI-CQR</code> slashes per-dataset 95% miscalibration by <strong>69%–88%</strong> across all 8 frontier TSFMs (including Google <code>TimesFM-3.0</code>, Amazon <code>Chronos-3-Base</code>, The Forecasting Company <code>t0-gamma 256M</code>, NX-AI <code>TiRex-35M</code>, and zero-leak <code>CTSFM-Large v6 / Base v5</code>), while training-free <code>CEP_C14_73f372b</code> leads overall MASE (<strong>0.3863</strong>) and hits <strong>0.5834</strong> rel WIS inside the same 95% MCS. Use <strong>Full Corpus (743 DS)</strong> or <strong>Fresh Post-Cutoff (407 DS)</strong> above to inspect the full 743-dataset expansion. <em>Causality note:</em> <code>Chronos-3-Base</code> is run strictly with <code>cross_learning=False</code>; <code>t0-gamma</code> verified <code>0.0</code> counterfactual delta. <a href="paper/FM_ConformalBench_v1_Preprint.pdf?v=1.3" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">Read FM-ConformalBench Paper (PDF) ↗</a>`;
 
     thead.innerHTML = `<tr>
       <th>#</th><th>Model</th><th>Wrapper</th>
@@ -2342,10 +2342,10 @@ async function init() {
       filename: 'FM_ConformalBench_v1.bib',
       code: `@article{manokhin2026fmconformalbench,
   author  = {Manokhin, Valery},
-  title   = {Calibrated on Average, Broken on Tails: Does Conformal Prediction Make Time-Series Foundation Models Better?},
+  title   = {Do Time-Series Foundation Models Hold Up After Cutoff? Out-of-Sample Degradation and a Training-Free Conformal Benchmark Across 1,008 Datasets},
   year    = {2026},
   url     = {https://conformalbenchmark.org/paper/FM_ConformalBench_v1_Preprint.pdf},
-  note    = {ConformalBenchmark.org (FM-ConformalBench v1.0: 336 active UCFB datasets across 7 pillars / 6 frontier TSFMs x 5 strictly causal conformal wrappers + 232-dataset / 6,396-window Stage 1 audit)}
+  note    = {ConformalBenchmark.org (FM-ConformalBench v1.3: 1,008 unique canonical datasets — 336 pre-cutoff + 672 extended datasets across 3 provenance tiers / 671 fault-free across 6 public TSFMs, zero-leak CTSFM-Large v9, and training-free CEP)}
 }`
     },
     intermittent: {
