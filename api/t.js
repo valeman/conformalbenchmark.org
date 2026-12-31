@@ -13,6 +13,54 @@ const RATE_WINDOW_MS = 60_000;
 
 const CLOUD_ASNS = new Set(['16509', '14618', '8075', '396982', '15169', '13335', '14061', '24940', '20473', '63949']);
 
+export const EMPIRE_SITE_IDS = {
+  'valeriy.ai': 'valeriy_ai',
+  'forecastzero.ai': 'forecastzero',
+  'forecastzero.com': 'forecastzero',
+  'russianmathbooks.com': 'russianmathbooks',
+  'conformalprediction.com': 'conformalprediction',
+  'conformalbenchmark.org': 'conformalbenchmark',
+  'conformalbench.org': 'conformalbenchmark',
+  'conformalforecasting.org': 'conformalbenchmark',
+  'openconformal.org': 'conformalbenchmark',
+  'conformalquant.com': 'conformalquant',
+  'zeroerrata.com': 'zeroerrata',
+  'dailymath.academy': 'dailymath_academy',
+  'dailychinese.academy': 'dailychinese_academy',
+  'dailyspanish.academy': 'dailyspanish_academy',
+  'dailyportuguese.academy': 'dailyportuguese_academy',
+  'hiddensovietai.com': 'hiddensovietai',
+  'hiddenrussianmath.com': 'hiddenrussianmath',
+  'moderntimeseriesforecastingbook.com': 'mmtsf_book',
+  'rachinskymath.com': 'rachinskymath',
+  'ukmathsindex.co.uk': 'ukmathsindex',
+  'russianphysicsbooks.com': 'russianphysicsbooks',
+  'russianchemistry.com': 'russianchemistry',
+  'russiansciencebooks.com': 'russiansciencebooks',
+  'mathbear.academy': 'mathbear_academy',
+};
+
+export function resolveSiteId(rawSite, host) {
+  const cleanHost = String(host || '').toLowerCase().replace(/^www\./, '').split(':')[0];
+  const candidate = String(rawSite || '').toLowerCase().replace(/^www\./, '').trim();
+  if (candidate && EMPIRE_SITE_IDS[candidate]) return EMPIRE_SITE_IDS[candidate];
+  if (cleanHost && EMPIRE_SITE_IDS[cleanHost]) return EMPIRE_SITE_IDS[cleanHost];
+  if (candidate && /^[a-z0-9_-]{2,40}$/.test(candidate)) return candidate;
+  return (cleanHost || 'unknown').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'unknown';
+}
+
+function decodeEdgeCity(raw) {
+  if (!raw) return null;
+  try { return decodeURIComponent(String(raw)).replace(/[^\p{L}\p{N}\s.'-]/gu, '').trim().slice(0, 48) || null; }
+  catch { return String(raw).replace(/[^a-zA-Z0-9\s.'-]/g, '').trim().slice(0, 48) || null; }
+}
+
+function bucketCoord(raw) {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < -180 || n > 180) return null;
+  return Math.round(n * 10) / 10; // ~11 km city-level bucket; zero home-address precision
+}
+
 export function scrubPii(val) {
   if (typeof val === 'string') {
     return val.replace(EMAIL_RX, '[redacted]').replace(TOKEN_RX, '[redacted]').slice(0, 240);
@@ -110,18 +158,67 @@ export function createRelayHandler({ allowedOrigins = null, siteTag = null } = {
     const clean = scrubPii(rawBody);
     const ua = String(req.headers['user-agent'] || '').slice(0, 220);
     const botScore = scoreBot(ua, req);
+    const siteId = resolveSiteId(siteTag || clean.site_id || clean.site, host);
+    const country = String(req.headers['x-vercel-ip-country'] || req.headers['cf-ipcountry'] || '').toUpperCase().slice(0, 2) || null;
+    const region = String(req.headers['x-vercel-ip-country-region'] || '').slice(0, 16) || null;
+    const city = decodeEdgeCity(req.headers['x-vercel-ip-city']);
+    const lat = bucketCoord(req.headers['x-vercel-ip-latitude']);
+    const lon = bucketCoord(req.headers['x-vercel-ip-longitude']);
+
+    // Upgrade 3: Strictly CNIL/ICO-aligned cookieless aggregate hit counter
+    // Zero cookies, zero localStorage, zero ip_hash, zero distinct_id, zero cross-site user stitching.
+    if (clean.mode === 'aggregate_hit') {
+      const hitRecord = {
+        event: 'empire_aggregate_hit',
+        ts_utc: new Date().toISOString(),
+        site_id: siteId,
+        site: siteId,
+        host: host.slice(0, 80),
+        path: String(clean.path || '/').slice(0, 160),
+        ref_bucket: String(clean.ref_bucket || 'direct').slice(0, 48),
+        vp: String(clean.vp || 'unknown').slice(0, 16),
+        country,
+        region,
+        city,
+        lat,
+        lon,
+        bot_score: botScore,
+      };
+      console.log('[EMPIRE_AGGREGATE_HIT] ' + JSON.stringify(hitRecord));
+      const ingestUrl = process.env.EMPIRE_WAM_INGEST_URL || process.env.TELEMETRY_INGEST_URL || '';
+      const ingestToken = process.env.EMPIRE_WAM_INGEST_TOKEN || process.env.TELEMETRY_INGEST_TOKEN || '';
+      if (ingestUrl && ingestToken && botScore < 70) {
+        try {
+          await fetch(ingestUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ingestToken}` },
+            body: JSON.stringify(hitRecord),
+            signal: AbortSignal.timeout(1500),
+          });
+        } catch {}
+      }
+      res.status(200).json({ ok: true, mode: 'aggregate_hit' });
+      return;
+    }
+
     const ipHash = crypto.createHash('sha256').update(ip + '|' + (process.env.EMPIRE_IP_SALT || 'emp')).digest('hex').slice(0, 16);
 
     const record = {
       event: 'empire_session_summary',
       ts_utc: new Date().toISOString(),
-      site: siteTag || clean.site || host.replace(/^www\./, ''),
+      site_id: siteId,
+      site: siteId,
       host: host.slice(0, 80),
-      country: String(req.headers['x-vercel-ip-country'] || req.headers['cf-ipcountry'] || '').toUpperCase().slice(0, 2) || null,
-      region: req.headers['x-vercel-ip-country-region'] || null,
+      country,
+      region,
+      city,
+      lat,
+      lon,
       asn: req.headers['x-vercel-ip-as-number'] || null,
       ip_hash: ipHash,
       bot_score: botScore,
+      from_site_id: clean.from_site_id ? resolveSiteId(clean.from_site_id, '') : null,
+      journey: Array.isArray(clean.journey) ? clean.journey.slice(0, 8) : [],
       summary: clean,
     };
 
@@ -141,7 +238,11 @@ export function createRelayHandler({ allowedOrigins = null, siteTag = null } = {
             distinct_id: clean.cohort || ipHash,
             properties: Object.assign({}, clean, {
               site: record.site,
+              site_id: record.site_id,
               country: record.country,
+              region: record.region,
+              city: record.city,
+              from_site_id: record.from_site_id,
               relay_recovered: true,
             }),
           }),
