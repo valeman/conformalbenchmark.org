@@ -28,7 +28,13 @@
   <script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" charset="utf-8" defer></script>
   <script src="/js/conformal-vs-chronos3-charts.js?v=3" defer></script>
   <meta name="ahrefs-site-verification" content="7eb9af75ea503a4db1e8cb433bdc1a4f3760916dea0523bc4fc92935d3dbe135" />
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="RLlsmONsYtM85WxbvZ0bbg" async></script>
+  <script>
+    window.EMPIRE_TELEMETRY_CONFIG = { site: 'conformalbenchmark.org', privacyUrl: '/privacy', relayEndpoint: '/api/t', consentGeoEndpoint: '/api/consent-geo', sampleRate: 1.0 };
+    window.__EMPIRE_CONSENT_CONFIG__ = { geoUrl: '/api/consent-geo', privacyUrl: '/privacy' };
+    window.__EMPIRE_WAM_CONFIG__ = { site: 'conformalbenchmark.org', endpoint: '/api/t' };
+  </script>
+  <script src="/js/empire_consent_gate.min.js" defer></script>
+  <script src="/js/empire_behavior_wam.min.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -174,7 +180,7 @@
           <a href="https://valeriy.ai/books/probabilistic-forecasting-with-conformal-prediction/?utm_source=conformalbenchmark&amp;utm_medium=footer_card&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener"><strong>Probabilistic Forecasting with Conformal Prediction in Python</strong></a>.
         </p>
         <p style="font-size:0.84rem;color:#94a3b8;margin-top:14px;">
-          Copyright &copy; 2026 Valery Manokhin. All rights reserved. Benchmark evidence provided strictly for research and educational reference.
+          Copyright &copy; 2026 Valery Manokhin. All rights reserved. Benchmark evidence provided strictly for research and educational reference. · <a href="/privacy">Privacy</a> · <a href="https://valeriy.ai/?utm_source=conformalbenchmark&amp;utm_medium=footer&amp;utm_campaign=ecosystem" target="_blank" rel="noopener">About the Author (valeriy.ai) ↗</a>
         </p>
       </div>
     </div>

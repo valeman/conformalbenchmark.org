@@ -58,9 +58,13 @@
     try { inboundDv = localStorage.getItem('ucfb_cross_dv') || null; } catch (e) {}
   }
 
-  // 2. First-party /api/track beacon helper
+  // 2. First-party /api/track beacon helper (strictly consent-gated)
+  function consentAllowed() {
+    return !window.EmpireConsent || window.EmpireConsent.isAllowed();
+  }
+
   function sendTrack(kind, extra, useBeacon) {
-    if (IS_WEBDRIVER) return;
+    if (IS_WEBDRIVER || !consentAllowed()) return;
     try {
       var phDid = (window.posthog && typeof window.posthog.get_distinct_id === 'function')
         ? window.posthog.get_distinct_id() : null;
@@ -85,6 +89,7 @@
 
   var posthogPending = [];
   function capturePostHog(name, props) {
+    if (!consentAllowed()) return;
     if (window.posthog && typeof window.posthog.capture === 'function') {
       window.posthog.capture(name, props);
     } else if (posthogPending.length < 40) {
@@ -93,20 +98,13 @@
   }
 
   window.ucfbTrack = function (kind, value) {
+    if (IS_WEBDRIVER || !consentAllowed()) return;
     sendTrack(kind, { value: value ? String(value).slice(0, 200) : undefined }, false);
     var props = { site: SITE_TAG, path: location.pathname, value: value || '' };
     if (typeof window.gtag === 'function') window.gtag('event', kind, props);
     capturePostHog(kind, props);
     if (typeof window.clarity === 'function') window.clarity('event', kind);
   };
-
-  // Fire initial first-party page_view
-  var refHost = null;
-  try {
-    var ru = document.referrer ? new URL(document.referrer) : null;
-    if (ru && ru.host !== location.host) refHost = ru.host;
-  } catch (e) {}
-  sendTrack('page_view', { referrer: refHost, utm: utm }, false);
 
   // 3. Cross-domain outbound link decorator via /api/dv + MutationObserver
   var myDv = null;
@@ -137,7 +135,56 @@
     }
   }
 
-  if (!IS_WEBDRIVER) {
+  // 4. Idle-deferred GA4 + PostHog EU + Microsoft Clarity + Ahrefs loader (strictly consent-gated)
+  var vendorQueue = [];
+  var vendorsLoaded = false;
+  var started = false;
+  var VENDOR_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+  function whenIdle(fn) {
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 600 });
+    else setTimeout(fn, 50);
+  }
+  function loadVendors() {
+    if (vendorsLoaded || IS_WEBDRIVER || !IS_PROD || !consentAllowed()) return;
+    vendorsLoaded = true;
+    VENDOR_EVENTS.forEach(function (ev) { window.removeEventListener(ev, loadVendors, { passive: true, capture: true }); });
+    var qList = vendorQueue; vendorQueue = [];
+    var idx = 0;
+    function next() {
+      if (idx >= qList.length) return;
+      try { qList[idx++](); } catch (e) {}
+      setTimeout(function () { whenIdle(next); }, 500);
+    }
+    setTimeout(function () { whenIdle(next); }, 120);
+  }
+  function afterLoad(fn) {
+    if (vendorsLoaded) setTimeout(fn, 0);
+    else vendorQueue.push(fn);
+  }
+  function scheduleIdle() { setTimeout(loadVendors, 2800); }
+
+  function loadScript(src, attrs) {
+    var s = document.createElement('script'); s.async = true; s.src = src;
+    if (attrs) {
+      for (var k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) s.setAttribute(k, attrs[k]);
+      }
+    }
+    document.head.appendChild(s);
+  }
+
+  function startAnalytics() {
+    if (started || IS_WEBDRIVER || !consentAllowed()) return;
+    started = true;
+
+    // Fire initial first-party page_view
+    var refHost = null;
+    try {
+      var ru = document.referrer ? new URL(document.referrer) : null;
+      if (ru && ru.host !== location.host) refHost = ru.host;
+    } catch (e) {}
+    sendTrack('page_view', { referrer: refHost, utm: utm }, false);
+
     fetch('/api/dv', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
@@ -165,44 +212,18 @@
         }
       })
       .catch(function () {});
-  }
 
-  // 4. Idle-deferred GA4 + PostHog EU + Microsoft Clarity loader (zero LCP/INP regression)
-  var vendorQueue = [];
-  var vendorsLoaded = false;
-  var VENDOR_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
-  function whenIdle(fn) {
-    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 600 });
-    else setTimeout(fn, 50);
-  }
-  function loadVendors() {
-    if (vendorsLoaded || IS_WEBDRIVER || !IS_PROD) return;
-    vendorsLoaded = true;
-    VENDOR_EVENTS.forEach(function (ev) { window.removeEventListener(ev, loadVendors, { passive: true, capture: true }); });
-    var qList = vendorQueue; vendorQueue = [];
-    var idx = 0;
-    function next() {
-      if (idx >= qList.length) return;
-      try { qList[idx++](); } catch (e) {}
-      setTimeout(function () { whenIdle(next); }, 500);
+    if (!IS_PROD) return;
+
+    VENDOR_EVENTS.forEach(function (ev) { window.addEventListener(ev, loadVendors, { passive: true, capture: true }); });
+    if (window.EmpireConsent && window.EmpireConsent.getState().decided) {
+      whenIdle(loadVendors);
+    } else if (document.readyState === 'complete') {
+      scheduleIdle();
+    } else {
+      window.addEventListener('load', scheduleIdle);
     }
-    setTimeout(function () { whenIdle(next); }, 120);
-  }
-  function afterLoad(fn) {
-    if (vendorsLoaded) setTimeout(fn, 0);
-    else vendorQueue.push(fn);
-  }
-  VENDOR_EVENTS.forEach(function (ev) { window.addEventListener(ev, loadVendors, { passive: true, capture: true }); });
-  function scheduleIdle() { setTimeout(loadVendors, 2800); }
-  if (document.readyState === 'complete') scheduleIdle();
-  else window.addEventListener('load', scheduleIdle);
 
-  function loadScript(src) {
-    var s = document.createElement('script'); s.async = true; s.src = src;
-    document.head.appendChild(s);
-  }
-
-  if (IS_PROD && !IS_WEBDRIVER) {
     // GA4 with cross-domain linker across benchmark + author + sister sites
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
@@ -215,6 +236,9 @@
     });
     window.gtag('config', GA4_ID, { site_tag: SITE_TAG, anonymize_ip: true, send_page_view: true });
     afterLoad(function () { loadScript('https://www.googletagmanager.com/gtag/js?id=' + GA4_ID); });
+
+    // Ahrefs Web Analytics (strictly deferred until consent granted)
+    afterLoad(function () { loadScript('https://analytics.ahrefs.com/analytics.js', { 'data-key': 'RLlsmONsYtM85WxbvZ0bbg' }); });
 
     // PostHog EU (shared ML/Research project, tagged site='conformalbenchmark')
     !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags on onFeatureFlags onSessionId identify setPersonProperties group reset get_distinct_id get_session_id alias set_config startSessionRecording stopSessionRecording captureException opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
@@ -248,8 +272,15 @@
     });
   }
 
+  if (window.EmpireConsent && typeof window.EmpireConsent.onGranted === 'function') {
+    window.EmpireConsent.onGranted(startAnalytics);
+  } else {
+    startAnalytics();
+  }
+
   // 5. Outbound, Author Bridge & Preprint Click Tracking
   document.addEventListener('click', function (e) {
+    if (IS_WEBDRIVER || !consentAllowed()) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
     var u;

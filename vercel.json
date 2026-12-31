@@ -85,6 +85,8 @@
   "functions": {
     "api/submit.js": { "maxDuration": 30 },
     "api/track.js": { "maxDuration": 10 },
-    "api/dv.js": { "maxDuration": 10 }
+    "api/dv.js": { "maxDuration": 10 },
+    "api/consent-geo.js": { "maxDuration": 10 },
+    "api/t.js": { "maxDuration": 10 }
   }
 }

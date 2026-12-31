@@ -54,7 +54,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=1.3" />
   <meta name="ahrefs-site-verification" content="7eb9af75ea503a4db1e8cb433bdc1a4f3760916dea0523bc4fc92935d3dbe135" />
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="RLlsmONsYtM85WxbvZ0bbg" async></script>
+  <script>
+    window.EMPIRE_TELEMETRY_CONFIG = { site: 'conformalbenchmark.org', privacyUrl: '/privacy', relayEndpoint: '/api/t', consentGeoEndpoint: '/api/consent-geo', sampleRate: 1.0 };
+    window.__EMPIRE_CONSENT_CONFIG__ = { geoUrl: '/api/consent-geo', privacyUrl: '/privacy' };
+    window.__EMPIRE_WAM_CONFIG__ = { site: 'conformalbenchmark.org', endpoint: '/api/t' };
+  </script>
+  <script src="/js/empire_consent_gate.min.js" defer></script>
+  <script src="/js/empire_behavior_wam.min.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -192,7 +198,7 @@
         <a href="/faq">FAQ</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="https://zeroerrata.com/?utm_source=conformalbenchmark&amp;utm_medium=referral&amp;utm_campaign=ecosystem" target="_blank" rel="noopener">ZeroErrata (Book Verification) ↗</a>
-        <a href="https://valeriy.ai/?utm_source=conformalbenchmark&utm_medium=footer&utm_campaign=about_author" target="_blank" rel="noopener">About the Author ↗</a>
+        <a href="https://valeriy.ai/?utm_source=conformalbenchmark&amp;utm_medium=footer&amp;utm_campaign=ecosystem" target="_blank" rel="noopener">About the Author (valeriy.ai) ↗</a>
       </div>
     </div>
   </footer>
