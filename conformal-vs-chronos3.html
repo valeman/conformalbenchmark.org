@@ -61,19 +61,19 @@
   <main class="section" id="chronos3-audit-root" data-json-url="/data/conformal_vs_chronos3_traces.json">
     <div class="container">
       <div class="badge-row">
-        <span class="pill pill-accent">Interactive Benchmark Evidence · 1,008 Unified + 672 Extended Datasets (v1.4)</span>
+        <span class="pill pill-accent">Interactive Benchmark Evidence · 1,008 Unified + 672 Extended Datasets (v1.5)</span>
         <span class="pill">Zero Pretraining · Zero GPU · Zero Faults</span>
         <span class="pill">Strictly Causal Evaluation (cross_learning=False)</span>
       </div>
       <h1>A Training-Free Conformal Model Just Surpassed Amazon Chronos-3 Across 1,008 Real-World Datasets</h1>
       <p class="hero-lead">
         Amazon has employed over 600 forecasting scientists and engineers for more than two decades — spending tens of millions on R&amp;D from DeepAR and DeepNPTS to Chronos-Bolt, Chronos-2, and Chronos-3.
-        Across <strong>1,008 deduplicated real-world datasets</strong> (336 classical benchmarks + <strong>672 extended post-cutoff datasets</strong> across seven equal-weight domains under a single unified causal protocol, strict 100&times; fault penalties, <code>cross_learning=False</code>), our <strong>training-free conformal model</strong> ranks <strong>#1 overall at <code>0.5804</code></strong> (<code>0.5800</code> across 1,007 fault-free vs. Chronos-3 Raw <code>0.6215</code> and <code>+ScaledCQR</code> <code>0.6050</code>; <strong><code>0.6280</code></strong> across 672 extended vs. Chronos-3 Raw <code>0.6557</code> and <code>+ScaledCQR</code> <code>0.6416</code>), beating raw Chronos-3 by <strong>-52.1% calibration error</strong> across 1,007 series (<code>p = 1.3&times;10<sup>-114</sup></code>; <strong>-53.4%</strong> on 671 extended, <code>p = 8.7&times;10<sup>-79</sup></code>) with exact <strong>95.0%</strong> coverage and <strong>0 faults</strong>.
+        Across <strong>1,008 deduplicated real-world datasets</strong> (336 classical benchmarks + <strong>672 extended datasets</strong> across seven equal-weight domains under a single 100% protocol-aligned causal protocol, strict 100&times; fault penalties, <code>cross_learning=False</code>), our <strong>training-free conformal model</strong> ranks <strong>#1 overall at <code>0.5804</code></strong> (<code>0.5800</code> across 1,007 fault-free vs. Chronos-3 Raw <code>0.6215</code>, <code>+ScaledCQR</code> <code>0.6033</code>, and symmetric nested <code>+ACI-CQR</code> <code>0.6046</code>; <strong><code>0.6280</code></strong> across 672 extended vs. Chronos-3 Raw <code>0.6557</code> and <code>+ScaledCQR</code> <code>0.6401</code>), beating raw Chronos-3 by <strong>-52.1% calibration error</strong> across 1,007 series (<code>p = 1.3&times;10<sup>-114</sup></code>; <strong>-53.4%</strong> on 671 extended, <code>p = 8.7&times;10<sup>-79</sup></code>) with exact <strong>95.0%</strong> coverage and <strong>0 faults</strong>. Even 100% open-source <code>ConformalAutoETS</code> beats four TSFMs across all 1,008 datasets in <strong>101.6 s on 1 CPU core</strong> (<code>0.80 ms/origin</code>).
       </p>
 
       <div class="cta-row">
         <a href="https://forecastzero.ai/?utm_source=conformalbenchmark&amp;utm_medium=hero&amp;utm_campaign=forecastzero_launch" target="_blank" rel="noopener" class="btn-primary">Run 10-Min Air-Gapped Shadow Test (ForecastZero.ai) ↗</a>
-        <a href="/paper/FM_ConformalBench_v1_Preprint.pdf?v=1.4" target="_blank" rel="noopener" class="btn-gold-cta">Read 1,008-DS Preprint (PDF) ↗</a>
+        <a href="/paper/FM_ConformalBench_v1_Preprint.pdf?v=1.5" target="_blank" rel="noopener" class="btn-gold-cta">Read 1,008-DS Preprint (v1.5 PDF) ↗</a>
         <a href="#chart-trace-explorer-card" class="btn-secondary">Inspect Live Traces ↓</a>
         <a href="/#leaderboards" class="btn-secondary">1,008-DS Leaderboard →</a>
         <a href="https://conformalquant.com/chronos3-finance-audit?utm_source=conformalbenchmark&amp;utm_medium=hero&amp;utm_campaign=conformal_vs_chronos3" target="_blank" rel="noopener" class="btn-secondary">Finance Audit ↗</a>
@@ -83,7 +83,7 @@
         <div class="kpi-card kpi-accent">
           <div class="kpi-label">Unified 1,008 Datasets · #1 Overall</div>
           <div class="kpi-value">0.5804</div>
-          <div class="kpi-foot"><strong>672 Extended: <code>0.6280</code></strong> vs Chronos-3 <code>+ScCQR</code> (<code>0.6416</code>) · <strong>407 Core: <code>0.5947</code></strong> vs <code>0.6072</code></div>
+          <div class="kpi-foot"><strong>672 Extended: <code>0.6280</code></strong> vs Chronos-3 <code>+ScCQR</code> (<code>0.6401</code>) · <strong>Open-Source <code>ConformalAutoETS</code>: <code>0.6505</code></strong> (<code>0.80 ms/orig</code>)</div>
         </div>
         <div class="kpi-card kpi-teal">
           <div class="kpi-label">95% Calibration Reliability</div>
@@ -92,8 +92,8 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Domain Dominance (Post-Cutoff)</div>
-          <div class="kpi-value">5/7 vs C3</div>
-          <div class="kpi-foot"><strong>7/7 vs TimesFM-3.0 (672)</strong> · Wins Finance, Macro, Energy, High-Freq &amp; Brand-New 2026 Deposits</div>
+          <div class="kpi-value">4/7 vs C3</div>
+          <div class="kpi-foot"><strong>7/7 vs TimesFM-3.0 (671)</strong> · Wins Finance, Macro, Retail/Health, High-Freq &amp; 2026 Deposits</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Hardware &amp; Reliability</div>
