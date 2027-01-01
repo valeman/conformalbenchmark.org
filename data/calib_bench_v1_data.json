@@ -1,1 +1,4415 @@
-{"benchmark":"Unified CalibBench","version":"1.0","pillars":{"pillar1_tabular_classification":{"title":"Pillar 1 \u00b7 Tabular Classification Calibration (TabArena-v0.1)","source":"Manokhin & Gronhaug (2026), arXiv:2601.19944","source_url":"https://arxiv.org/abs/2601.19944","protocol":"21 classifiers (incl. TabPFN v2, TabICL, CatBoost, XGBoost, LightGBM, TabM, ModernNCA) \u00d7 5 post-hoc calibrators \u00d7 5-fold stratified CV on TabArena-v0.1 binary suite","headline":"Venn-Abers conformal calibration ranks #1 on both expected log-loss (-14.17%) and Brier score (-4.14%) with fewest extreme degradations, whereas Platt scaling is a 49.8% coin toss and Isotonic regression degrades log-loss on average.","calibrators":[{"method":"Venn-Abers (Conformal)","family":"Conformal","delta_logloss_pct":-14.17,"win_logloss_pct":63.2,"delta_brier_pct":-4.14,"win_brier_pct":54.2,"auc_note":"Preserved (fewest extremes)","notes":"#1 expected log-loss (-14.17%) & #1 Brier (-4.14%); fewest extreme degradations"},{"method":"Beta Calibration","family":"Parametric","delta_logloss_pct":-13.7,"win_logloss_pct":67.1,"delta_brier_pct":-3.91,"win_brier_pct":57.5,"auc_note":"+0.062%","notes":"Most frequent log-loss (67.1%) & Brier (57.5%) wins; improves TabPFN v2"},{"method":"Platt Scaling","family":"Parametric","delta_logloss_pct":-9.75,"win_logloss_pct":49.8,"delta_brier_pct":null,"win_brier_pct":null,"auc_note":"<1% change","notes":"Coin toss on log-loss (49.8% win rate); hurts strong modern learners"},{"method":"Isotonic Regression","family":"Nonparametric","delta_logloss_pct":null,"win_logloss_pct":null,"delta_brier_pct":-3.74,"win_brier_pct":52.5,"auc_note":"<1% change","notes":"Slightly increases (degrades) expected log-loss; #3 on Brier (-3.74%)"},{"method":"Pearsonify","family":"Heuristic","delta_logloss_pct":null,"win_logloss_pct":null,"delta_brier_pct":null,"win_brier_pct":null,"auc_note":"Degrades","notes":"Markedly degrades both log-loss and Brier score"}],"model_caveat":"Already well-calibrated strong models (TabICL, CatBoost, EBM) frequently rank ahead of held-out split-calibrated variants, motivating cross-conformal / CV+ Venn-Abers.","ctabfm_mini_v0_ood":{"model":"CTabFM-Mini v0 (8.58M, 100% synthetic zero-leak SCM prior)","n_tasks":10,"raw_ece":0.1015,"venn_abers_ece":0.0847,"ece_reduction_pct":16.6,"lac_cov90":0.9122,"mean_auc":0.7732},"ctabfm_base_v2_ood":{"model":"CTabFM-Base v2 (51.96M, 50k steps, 4-family zero-leak prior)","n_tasks":10,"venn_abers_ece":0.0799,"lac_cov90":0.9151,"mean_auc":0.8803,"hgb_wins_or_ties":"7/10 zero-shot vs tuned HGB"}},"pillar2_tabular_regression":{"pillar":"Pillar 2 \u2014 Tabular Regression Conformal Calibration","protocol":"5-fold CV (60% train / 20% cal / 20% test), HistGradientBoostingRegressor quantile base","n_datasets":11,"elapsed_sec":1618.2,"summary":{"Raw_QGBDT":{"n_datasets":11,"cov95":0.8828,"pct_off5pp_95":72.7,"cov90":0.8147,"pct_off5pp_90":81.8,"cov80":0.708,"pct_off5pp_80":72.7,"mean_is95_norm":2.9253,"rel_is95_vs_raw":1.0,"delta_is95_pct":0.0,"mean_is80_norm":1.8037,"wilcoxon_p_vs_raw_is95":1.0,"wins_vs_raw_is95":0},"SplitCP":{"n_datasets":11,"cov95":0.9512,"pct_off5pp_95":0.0,"cov90":0.9006,"pct_off5pp_90":0.0,"cov80":0.804,"pct_off5pp_80":9.1,"mean_is95_norm":3.088,"rel_is95_vs_raw":1.0198,"delta_is95_pct":1.98,"mean_is80_norm":1.9549,"wilcoxon_p_vs_raw_is95":0.46484375,"wins_vs_raw_is95":4},"CQR":{"n_datasets":11,"cov95":0.9532,"pct_off5pp_95":0.0,"cov90":0.9024,"pct_off5pp_90":0.0,"cov80":0.8001,"pct_off5pp_80":0.0,"mean_is95_norm":2.7604,"rel_is95_vs_raw":0.9507,"delta_is95_pct":-4.93,"mean_is80_norm":1.7538,"wilcoxon_p_vs_raw_is95":0.0009765625,"wins_vs_raw_is95":11},"ScaledCQR":{"n_datasets":11,"cov95":0.9535,"pct_off5pp_95":0.0,"cov90":0.9042,"pct_off5pp_90":0.0,"cov80":0.7995,"pct_off5pp_80":0.0,"mean_is95_norm":2.776,"rel_is95_vs_raw":0.9541,"delta_is95_pct":-4.59,"mean_is80_norm":1.7662,"wilcoxon_p_vs_raw_is95":0.001953125,"wins_vs_raw_is95":10}},"datasets":[{"dataset":"diabetes","domain":"Healthcare","n_rows":442,"n_features":10,"metrics":{"Raw_QGBDT":{"95":{"cov":0.803,"is_norm":4.1389,"width_norm":2.0779},"90":{"cov":0.6922,"is_norm":3.507,"width_norm":1.7035},"80":{"cov":0.5518,"is_norm":2.935,"width_norm":1.3181}},"SplitCP":{"95":{"cov":0.9615,"is_norm":3.6682,"width_norm":3.1805},"90":{"cov":0.9004,"is_norm":3.1985,"width_norm":2.6216},"80":{"cov":0.7693,"is_norm":2.7519,"width_norm":1.9244}},"CQR":{"95":{"cov":0.9638,"is_norm":3.3507,"width_norm":2.9644},"90":{"cov":0.9004,"is_norm":2.8966,"width_norm":2.4601},"80":{"cov":0.7668,"is_norm":2.568,"width_norm":1.8716}},"ScaledCQR":{"95":{"cov":0.9684,"is_norm":3.4226,"width_norm":3.0387},"90":{"cov":0.9095,"is_norm":2.9476,"width_norm":2.5449},"80":{"cov":0.7667,"is_norm":2.6578,"width_norm":1.9782}}}},{"dataset":"california_housing","domain":"Real Estate","n_rows":6000,"n_features":9,"metrics":{"Raw_QGBDT":{"95":{"cov":0.8955,"is_norm":2.601,"width_norm":1.6189},"90":{"cov":0.8162,"is_norm":2.039,"width_norm":1.2451},"80":{"cov":0.7068,"is_norm":1.5866,"width_norm":0.9047}},"SplitCP":{"95":{"cov":0.95,"is_norm":2.9801,"width_norm":1.9863},"90":{"cov":0.898,"is_norm":2.3033,"width_norm":1.3651},"80":{"cov":0.7923,"is_norm":1.7067,"width_norm":0.8839}},"CQR":{"95":{"cov":0.951,"is_norm":2.5046,"width_norm":1.866},"90":{"cov":0.9,"is_norm":1.9924,"width_norm":1.4127},"80":{"cov":0.7977,"is_norm":1.569,"width_norm":1.0133}},"ScaledCQR":{"95":{"cov":0.9533,"is_norm":2.4878,"width_norm":1.9017},"90":{"cov":0.9012,"is_norm":1.99,"width_norm":1.4546},"80":{"cov":0.797,"is_norm":1.5751,"width_norm":1.0511}}}},{"dataset":"abalone","domain":"Biology","n_rows":4177,"n_features":8,"metrics":{"Raw_QGBDT":{"95":{"cov":0.8918,"is_norm":3.5444,"width_norm":2.0372},"90":{"cov":0.8341,"is_norm":2.8627,"width_norm":1.6544},"80":{"cov":0.7252,"is_norm":2.2502,"width_norm":1.2634}},"SplitCP":{"95":{"cov":0.9447,"is_norm":4.2562,"width_norm":2.8687},"90":{"cov":0.8918,"is_norm":3.3665,"width_norm":2.0282},"80":{"cov":0.7931,"is_norm":2.5064,"width_norm":1.3387}},"CQR":{"95":{"cov":0.9524,"is_norm":3.3932,"width_norm":2.5436},"90":{"cov":0.8994,"is_norm":2.7956,"width_norm":1.9329},"80":{"cov":0.796,"is_norm":2.2245,"width_norm":1.4296}},"ScaledCQR":{"95":{"cov":0.9543,"is_norm":3.4004,"width_norm":2.6147},"90":{"cov":0.9014,"is_norm":2.7967,"width_norm":1.9779},"80":{"cov":0.7939,"is_norm":2.2313,"width_norm":1.4459}}}},{"dataset":"bike_sharing_demand","domain":"Mobility","n_rows":6000,"n_features":12,"metrics":{"Raw_QGBDT":{"95":{"cov":0.8837,"is_norm":1.6217,"width_norm":1.1494},"90":{"cov":0.8188,"is_norm":1.2368,"width_norm":0.9083},"80":{"cov":0.7138,"is_norm":0.9416,"width_norm":0.6711}},"SplitCP":{"95":{"cov":0.949,"is_norm":1.8568,"width_norm":1.2695},"90":{"cov":0.896,"is_norm":1.4623,"width_norm":0.894},"80":{"cov":0.7997,"is_norm":1.0918,"width_norm":0.567}},"CQR":{"95":{"cov":0.9507,"is_norm":1.5658,"width_norm":1.288},"90":{"cov":0.9047,"is_norm":1.2147,"width_norm":0.9877},"80":{"cov":0.8022,"is_norm":0.9345,"width_norm":0.712}},"ScaledCQR":{"95":{"cov":0.9497,"is_norm":1.5466,"width_norm":1.3363},"90":{"cov":0.8998,"is_norm":1.2163,"width_norm":1.0419},"80":{"cov":0.7902,"is_norm":0.9428,"width_norm":0.7623}}}},{"dataset":"red_wine_quality","domain":"Food/Chem","n_rows":1599,"n_features":11,"metrics":{"Raw_QGBDT":{"95":{"cov":0.8737,"is_norm":4.226,"width_norm":2.2072},"90":{"cov":0.8374,"is_norm":3.2898,"width_norm":1.9771},"80":{"cov":0.7918,"is_norm":2.6459,"width_norm":1.7146}},"SplitCP":{"95":{"cov":0.96,"is_norm":4.383,"width_norm":2.7942},"90":{"cov":0.9312,"is_norm":3.4427,"width_norm":2.5048},"80":{"cov":0.8974,"is_norm":2.9356,"width_norm":2.4236}},"CQR":{"95":{"cov":0.955,"is_norm":4.0528,"width_norm":3.1704},"90":{"cov":0.9131,"is_norm":3.285,"width_norm":2.2255},"80":{"cov":0.8149,"is_norm":2.6433,"width_norm":1.745}},"ScaledCQR":{"95":{"cov":0.9525,"is_norm":4.1568,"width_norm":3.2121},"90":{"cov":0.9125,"is_norm":3.2953,"width_norm":2.2233},"80":{"cov":0.8155,"is_norm":2.6439,"width_norm":1.7506}}}},{"dataset":"white_wine_quality","domain":"Food/Chem","n_rows":6000,"n_features":21,"metrics":{"Raw_QGBDT":{"95":{"cov":0.9,"is_norm":1.6924,"width_norm":1.4562},"90":{"cov":0.7977,"is_norm":0.6081,"width_norm":0.3821},"80":{"cov":0.6902,"is_norm":0.4935,"width_norm":0.2982}},"SplitCP":{"95":{"cov":0.9477,"is_norm":1.2855,"width_norm":0.7132},"90":{"cov":0.8998,"is_norm":0.9405,"width_norm":0.5002},"80":{"cov":0.798,"is_norm":0.6674,"width_norm":0.3221}},"CQR":{"95":{"cov":0.9507,"is_norm":1.6715,"width_norm":1.5138},"90":{"cov":0.8968,"is_norm":0.5932,"width_norm":0.4325},"80":{"cov":0.7912,"is_norm":0.4867,"width_norm":0.3337}},"ScaledCQR":{"95":{"cov":0.9513,"is_norm":1.6938,"width_norm":1.5415},"90":{"cov":0.8998,"is_norm":0.5991,"width_norm":0.4485},"80":{"cov":0.7968,"is_norm":0.4937,"width_norm":0.35}}}},{"dataset":"cpu_activity","domain":"Systems/Cloud","n_rows":6000,"n_features":9,"metrics":{"Raw_QGBDT":{"95":{"cov":0.8917,"is_norm":3.0788,"width_norm":2.4511},"90":{"cov":0.8257,"is_norm":2.7515,"width_norm":2.1479},"80":{"cov":0.7145,"is_norm":2.3754,"width_norm":1.7443}},"SplitCP":{"95":{"cov":0.9493,"is_norm":4.268,"width_norm":3.5066},"90":{"cov":0.8938,"is_norm":3.7273,"width_norm":2.8101},"80":{"cov":0.7953,"is_norm":3.0504,"width_norm":1.9115}},"CQR":{"95":{"cov":0.9517,"is_norm":3.0181,"width_norm":2.6175},"90":{"cov":0.9002,"is_norm":2.7181,"width_norm":2.2615},"80":{"cov":0.8058,"is_norm":2.3588,"width_norm":1.839}},"ScaledCQR":{"95":{"cov":0.9507,"is_norm":3.0172,"width_norm":2.6084},"90":{"cov":0.9032,"is_norm":2.7158,"width_norm":2.2672},"80":{"cov":0.8055,"is_norm":2.3584,"width_norm":1.8469}}}},{"dataset":"kin8nm","domain":"Robotics","n_rows":6000,"n_features":14,"metrics":{"Raw_QGBDT":{"95":{"cov":0.9115,"is_norm":1.6925,"width_norm":1.4964},"90":{"cov":0.8663,"is_norm":1.2058,"width_norm":1.0421},"80":{"cov":0.7648,"is_norm":0.749,"width_norm":0.6056}},"SplitCP":{"95":{"cov":0.9473,"is_norm":1.1468,"width_norm":0.6974},"90":{"cov":0.8965,"is_norm":0.8738,"width_norm":0.504},"80":{"cov":0.7968,"is_norm":0.6427,"width_norm":0.3306}},"CQR":{"95":{"cov":0.954,"is_norm":1.677,"width_norm":1.5686},"90":{"cov":0.909,"is_norm":1.2016,"width_norm":1.0844},"80":{"cov":0.8083,"is_norm":0.7478,"width_norm":0.6284}},"ScaledCQR":{"95":{"cov":0.954,"is_norm":1.6757,"width_norm":1.5674},"90":{"cov":0.9118,"is_norm":1.2015,"width_norm":1.0922},"80":{"cov":0.8103,"is_norm":0.7511,"width_norm":0.6386}}}},{"dataset":"superconductivity","domain":"Physics","n_rows":6000,"n_features":8,"metrics":{"Raw_QGBDT":{"95":{"cov":0.8613,"is_norm":3.2733,"width_norm":2.1511},"90":{"cov":0.7887,"is_norm":2.6814,"width_norm":1.7349},"80":{"cov":0.6673,"is_norm":2.0894,"width_norm":1.2853}},"SplitCP":{"95":{"cov":0.9492,"is_norm":2.6719,"width_norm":2.1378},"90":{"cov":0.8938,"is_norm":2.2968,"width_norm":1.7262},"80":{"cov":0.787,"is_norm":1.9128,"width_norm":1.289}},"CQR":{"95":{"cov":0.9508,"is_norm":2.9415,"width_norm":2.5894},"90":{"cov":0.8992,"is_norm":2.4935,"width_norm":2.1045},"80":{"cov":0.8033,"is_norm":2.0031,"width_norm":1.5701}},"ScaledCQR":{"95":{"cov":0.9507,"is_norm":2.9334,"width_norm":2.5978},"90":{"cov":0.9012,"is_norm":2.4882,"width_norm":2.1105},"80":{"cov":0.8005,"is_norm":2.0066,"width_norm":1.5874}}}},{"dataset":"house_16H","domain":"Real Estate","n_rows":6000,"n_features":6,"metrics":{"Raw_QGBDT":{"95":{"cov":0.9112,"is_norm":4.5361,"width_norm":2.4814},"90":{"cov":0.8568,"is_norm":3.4327,"width_norm":1.9912},"80":{"cov":0.7558,"is_norm":2.6182,"width_norm":1.4818}},"SplitCP":{"95":{"cov":0.9533,"is_norm":5.1554,"width_norm":3.0464},"90":{"cov":0.9025,"is_norm":3.8433,"width_norm":2.216},"80":{"cov":0.8047,"is_norm":2.826,"width_norm":1.5405}},"CQR":{"95":{"cov":0.9512,"is_norm":4.4468,"width_norm":2.7875},"90":{"cov":0.9002,"is_norm":3.4022,"width_norm":2.1693},"80":{"cov":0.8075,"is_norm":2.6092,"width_norm":1.6091}},"ScaledCQR":{"95":{"cov":0.9517,"is_norm":4.4695,"width_norm":2.8678},"90":{"cov":0.9028,"is_norm":3.4155,"width_norm":2.2271},"80":{"cov":0.8073,"is_norm":2.6197,"width_norm":1.6489}}}},{"dataset":"diamonds","domain":"Retail/Pricing","n_rows":6000,"n_features":81,"metrics":{"Raw_QGBDT":{"95":{"cov":0.8877,"is_norm":1.7733,"width_norm":1.4045},"90":{"cov":0.828,"is_norm":1.4449,"width_norm":1.1179},"80":{"cov":0.7063,"is_norm":1.1563,"width_norm":0.8282}},"SplitCP":{"95":{"cov":0.9517,"is_norm":2.2964,"width_norm":1.7258},"90":{"cov":0.9033,"is_norm":1.8693,"width_norm":1.2591},"80":{"cov":0.8103,"is_norm":1.4122,"width_norm":0.7705}},"CQR":{"95":{"cov":0.9535,"is_norm":1.7419,"width_norm":1.4881},"90":{"cov":0.9038,"is_norm":1.4302,"width_norm":1.1732},"80":{"cov":0.8072,"is_norm":1.1466,"width_norm":0.8821}},"ScaledCQR":{"95":{"cov":0.9517,"is_norm":1.7318,"width_norm":1.5085},"90":{"cov":0.9032,"is_norm":1.4262,"width_norm":1.2103},"80":{"cov":0.8105,"is_norm":1.148,"width_norm":0.9231}}}}],"ctabfm_mini_v0_ood":{"model":"CTabFM-Mini v0 (8.58M, 100% synthetic zero-leak SCM prior)","n_tasks":9,"raw_cov90":0.8952,"scaled_cqr_cov90":0.9017,"scaled_cqr_width":2.7375,"mean_nrmse":0.9123},"ctabfm_base_v2_ood":{"model":"CTabFM-Base v2 (51.96M, 50k steps, 4-family zero-leak prior)","n_tasks":5,"scaled_cqr_cov90":0.9193,"scaled_cqr_width":2.1553,"mean_nrmse":0.6143,"nrmse_vs_v1_pct":-6.3}},"pillar3_tsfm_summary":{"title":"Pillar 3 \u00b7 Time-Series Foundation Models (FM-ConformalBench v1.3 \u00b7 1,008 Datasets)","n_ucfb_v1":336,"n_postcutoff_v2":185,"n_total":1008,"headline":"Across 1,008 unique canonical datasets (336 UCFB + 672 strict post-cutoff, zero BOOM duplication) and 8 strictly causal TSFMs (Google TimesFM-3.0, Amazon Chronos-3-Base with cross_learning=False, Forecasting Co. t0-gamma 256M, NX-AI TiRex-35M, Amazon Chronos-2 & Chronos-Bolt, and 100% zero-leak CTSFM-Large v9 / v8), raw TSFMs fail per-dataset 95% calibration on 12.5%\u201361.2% of datasets; strictly causal Online ACI-CQR cuts miscalibration by 71%\u201388% across all 8 architectures (to 3.1%\u20137.4%), while training-free CEP_C23_7P ranks #1 overall across all 1,008 datasets (0.6031 rel WIS, 0 faults) and all 672 strict post-cutoff datasets (0.6280 rel WIS).","postcutoff_v2":{"timesfm_3_0":{"n_datasets":185,"faults":0,"mase_pil_gm":0.6943,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6567,"cov95":0.9271,"pct_off5pp_95":30.8,"cov80":0.8021,"pct_off5pp_80":54.1},"CQR":{"rel_wis_pil_gm":0.6632,"cov95":0.9531,"pct_off5pp_95":14.6,"cov80":0.8012,"pct_off5pp_80":41.1},"ScaledCQR":{"rel_wis_pil_gm":0.6911,"cov95":0.9568,"pct_off5pp_95":16.8,"cov80":0.807,"pct_off5pp_80":41.1},"ACI_CQR":{"rel_wis_pil_gm":0.7186,"cov95":0.9569,"pct_off5pp_95":8.1,"cov80":0.8105,"pct_off5pp_80":17.3}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":28,"rel_wis_gm":0.6916,"mase_gm":1.0745,"cov95":0.9551},"P2_Mobility_Traffic":{"n":20,"rel_wis_gm":0.6743,"mase_gm":0.6276,"cov95":0.971},"P3_Macro_Economics_Classic":{"n":23,"rel_wis_gm":0.7586,"mase_gm":0.8575,"cov95":0.9426},"P4_Retail_Supply_Health":{"n":53,"rel_wis_gm":0.6627,"mase_gm":0.6817,"cov95":0.9643},"P5_Cloud_IoT_Web":{"n":25,"rel_wis_gm":0.5104,"mase_gm":0.4053,"cov95":0.9588},"P7_MultiAsset_Finance":{"n":36,"rel_wis_gm":0.9105,"mase_gm":0.7009,"cov95":0.9467}}},"chronos_3_base":{"n_datasets":185,"faults":1,"mase_pil_gm":0.6175,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6608,"cov95":0.9875,"pct_off5pp_95":69.7,"cov80":0.8484,"pct_off5pp_80":57.3},"CQR":{"rel_wis_pil_gm":0.6354,"cov95":0.9515,"pct_off5pp_95":27.0,"cov80":0.8232,"pct_off5pp_80":54.6},"ScaledCQR":{"rel_wis_pil_gm":0.6436,"cov95":0.9461,"pct_off5pp_95":21.6,"cov80":0.8247,"pct_off5pp_80":53.5},"ACI_CQR":{"rel_wis_pil_gm":0.6634,"cov95":0.9508,"pct_off5pp_95":11.9,"cov80":0.8283,"pct_off5pp_80":24.3}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":28,"rel_wis_gm":0.8284,"mase_gm":1.2786,"cov95":0.9416},"P2_Mobility_Traffic":{"n":20,"rel_wis_gm":0.5437,"mase_gm":0.4725,"cov95":0.9698},"P3_Macro_Economics_Classic":{"n":23,"rel_wis_gm":0.7572,"mase_gm":0.8335,"cov95":0.9431},"P4_Retail_Supply_Health":{"n":53,"rel_wis_gm":0.5687,"mase_gm":0.5493,"cov95":0.9298},"P5_Cloud_IoT_Web":{"n":25,"rel_wis_gm":0.4131,"mase_gm":0.2881,"cov95":0.96},"P7_MultiAsset_Finance":{"n":36,"rel_wis_gm":0.8871,"mase_gm":0.6958,"cov95":0.9526}}},"t0_gamma":{"n_datasets":185,"faults":0,"mase_pil_gm":0.7006,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6628,"cov95":0.9606,"pct_off5pp_95":18.4,"cov80":0.785,"pct_off5pp_80":50.3},"CQR":{"rel_wis_pil_gm":0.6655,"cov95":0.9463,"pct_off5pp_95":9.7,"cov80":0.7896,"pct_off5pp_80":43.2},"ScaledCQR":{"rel_wis_pil_gm":0.6803,"cov95":0.9497,"pct_off5pp_95":12.4,"cov80":0.7998,"pct_off5pp_80":41.1},"ACI_CQR":{"rel_wis_pil_gm":0.7053,"cov95":0.9521,"pct_off5pp_95":7.0,"cov80":0.8065,"pct_off5pp_80":11.9}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":28,"rel_wis_gm":0.8157,"mase_gm":1.2918,"cov95":0.9511},"P2_Mobility_Traffic":{"n":20,"rel_wis_gm":0.6005,"mase_gm":0.6016,"cov95":0.9554},"P3_Macro_Economics_Classic":{"n":23,"rel_wis_gm":0.7863,"mase_gm":0.9079,"cov95":0.9556},"P4_Retail_Supply_Health":{"n":53,"rel_wis_gm":0.6137,"mase_gm":0.651,"cov95":0.9468},"P5_Cloud_IoT_Web":{"n":25,"rel_wis_gm":0.4624,"mase_gm":0.3578,"cov95":0.947},"P7_MultiAsset_Finance":{"n":36,"rel_wis_gm":0.9074,"mase_gm":0.7197,"cov95":0.9479}}},"tirex_35m":{"n_datasets":185,"faults":0,"mase_pil_gm":0.7425,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7001,"cov95":0.9329,"pct_off5pp_95":23.8,"cov80":0.8112,"pct_off5pp_80":53.0},"CQR":{"rel_wis_pil_gm":0.7038,"cov95":0.9465,"pct_off5pp_95":15.1,"cov80":0.7918,"pct_off5pp_80":39.5},"ScaledCQR":{"rel_wis_pil_gm":0.7258,"cov95":0.9531,"pct_off5pp_95":14.1,"cov80":0.8023,"pct_off5pp_80":41.1},"ACI_CQR":{"rel_wis_pil_gm":0.7567,"cov95":0.9547,"pct_off5pp_95":6.5,"cov80":0.8048,"pct_off5pp_80":15.1}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":28,"rel_wis_gm":0.8164,"mase_gm":1.3131,"cov95":0.9451},"P2_Mobility_Traffic":{"n":20,"rel_wis_gm":0.6855,"mase_gm":0.6635,"cov95":0.9585},"P3_Macro_Economics_Classic":{"n":23,"rel_wis_gm":0.791,"mase_gm":0.9148,"cov95":0.9514},"P4_Retail_Supply_Health":{"n":53,"rel_wis_gm":0.6973,"mase_gm":0.7224,"cov95":0.9585},"P5_Cloud_IoT_Web":{"n":25,"rel_wis_gm":0.499,"mase_gm":0.3888,"cov95":0.9569},"P7_MultiAsset_Finance":{"n":36,"rel_wis_gm":0.9491,"mase_gm":0.7485,"cov95":0.9468}}},"ctsfm_large_v6_ood":{"n_datasets":185,"faults":0,"mase_pil_gm":0.8524,"wrappers":{"Raw":{"rel_wis_pil_gm":0.8397,"cov95":0.8748,"pct_off5pp_95":48.1,"cov80":0.6994,"pct_off5pp_80":74.1},"CQR":{"rel_wis_pil_gm":0.8224,"cov95":0.9489,"pct_off5pp_95":19.5,"cov80":0.8039,"pct_off5pp_80":48.6},"ScaledCQR":{"rel_wis_pil_gm":0.9269,"cov95":0.95,"pct_off5pp_95":20.5,"cov80":0.8101,"pct_off5pp_80":48.6},"ACI_CQR":{"rel_wis_pil_gm":0.9596,"cov95":0.9559,"pct_off5pp_95":10.8,"cov80":0.8197,"pct_off5pp_80":27.0}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":28,"rel_wis_gm":0.833,"mase_gm":1.2451,"cov95":0.9507},"P2_Mobility_Traffic":{"n":20,"rel_wis_gm":0.8608,"mase_gm":0.7688,"cov95":0.9607},"P3_Macro_Economics_Classic":{"n":23,"rel_wis_gm":0.9789,"mase_gm":0.9487,"cov95":0.9266},"P4_Retail_Supply_Health":{"n":53,"rel_wis_gm":0.8941,"mase_gm":0.838,"cov95":0.9558},"P5_Cloud_IoT_Web":{"n":25,"rel_wis_gm":0.915,"mase_gm":0.6227,"cov95":0.963},"P7_MultiAsset_Finance":{"n":36,"rel_wis_gm":1.1043,"mase_gm":0.8096,"cov95":0.9406}}},"ctsfm_base_v5_ood":{"n_datasets":185,"faults":0,"mase_pil_gm":0.7898,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7682,"cov95":0.8844,"pct_off5pp_95":45.9,"cov80":0.712,"pct_off5pp_80":77.3},"CQR":{"rel_wis_pil_gm":0.7485,"cov95":0.9416,"pct_off5pp_95":24.3,"cov80":0.7811,"pct_off5pp_80":49.2},"ScaledCQR":{"rel_wis_pil_gm":0.7887,"cov95":0.9432,"pct_off5pp_95":27.0,"cov80":0.7932,"pct_off5pp_80":53.5},"ACI_CQR":{"rel_wis_pil_gm":0.8188,"cov95":0.9528,"pct_off5pp_95":11.4,"cov80":0.8124,"pct_off5pp_80":27.6}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":28,"rel_wis_gm":0.783,"mase_gm":1.1534,"cov95":0.9469},"P2_Mobility_Traffic":{"n":20,"rel_wis_gm":0.7709,"mase_gm":0.7583,"cov95":0.964},"P3_Macro_Economics_Classic":{"n":23,"rel_wis_gm":0.8327,"mase_gm":0.9004,"cov95":0.9161},"P4_Retail_Supply_Health":{"n":53,"rel_wis_gm":0.7418,"mase_gm":0.7912,"cov95":0.9466},"P5_Cloud_IoT_Web":{"n":25,"rel_wis_gm":0.7126,"mase_gm":0.5298,"cov95":0.9482},"P7_MultiAsset_Finance":{"n":36,"rel_wis_gm":0.9062,"mase_gm":0.7355,"cov95":0.9376}}},"chronos_2":{"n_datasets":185,"faults":0,"mase_pil_gm":0.8146,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7791,"cov95":0.9719,"pct_off5pp_95":29.7,"cov80":0.8066,"pct_off5pp_80":61.1},"CQR":{"rel_wis_pil_gm":0.7698,"cov95":0.9449,"pct_off5pp_95":17.3,"cov80":0.7926,"pct_off5pp_80":43.8},"ScaledCQR":{"rel_wis_pil_gm":0.7916,"cov95":0.9488,"pct_off5pp_95":13.5,"cov80":0.8023,"pct_off5pp_80":44.3},"ACI_CQR":{"rel_wis_pil_gm":0.8334,"cov95":0.9528,"pct_off5pp_95":7.0,"cov80":0.8089,"pct_off5pp_80":21.6}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":28,"rel_wis_gm":0.872,"mase_gm":1.4139,"cov95":0.9535},"P2_Mobility_Traffic":{"n":20,"rel_wis_gm":0.7056,"mase_gm":0.6985,"cov95":0.961},"P3_Macro_Economics_Classic":{"n":23,"rel_wis_gm":0.9164,"mase_gm":1.0383,"cov95":0.942},"P4_Retail_Supply_Health":{"n":53,"rel_wis_gm":0.801,"mase_gm":0.851,"cov95":0.9475},"P5_Cloud_IoT_Web":{"n":25,"rel_wis_gm":0.5535,"mase_gm":0.43,"cov95":0.9478},"P7_MultiAsset_Finance":{"n":36,"rel_wis_gm":0.9842,"mase_gm":0.7788,"cov95":0.9451}}},"chronos_bolt_base":{"n_datasets":185,"faults":0,"mase_pil_gm":0.9855,"wrappers":{"Raw":{"rel_wis_pil_gm":0.9575,"cov95":0.9463,"pct_off5pp_95":33.0,"cov80":0.8421,"pct_off5pp_80":63.8},"CQR":{"rel_wis_pil_gm":0.9283,"cov95":0.9446,"pct_off5pp_95":22.2,"cov80":0.7933,"pct_off5pp_80":41.6},"ScaledCQR":{"rel_wis_pil_gm":0.9442,"cov95":0.9492,"pct_off5pp_95":17.8,"cov80":0.8057,"pct_off5pp_80":48.6},"ACI_CQR":{"rel_wis_pil_gm":0.9775,"cov95":0.954,"pct_off5pp_95":6.5,"cov80":0.8097,"pct_off5pp_80":18.9}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":28,"rel_wis_gm":0.91,"mase_gm":1.448,"cov95":0.9496},"P2_Mobility_Traffic":{"n":20,"rel_wis_gm":0.86,"mase_gm":0.8745,"cov95":0.9695},"P3_Macro_Economics_Classic":{"n":23,"rel_wis_gm":1.049,"mase_gm":1.1914,"cov95":0.9426},"P4_Retail_Supply_Health":{"n":53,"rel_wis_gm":0.948,"mase_gm":1.0338,"cov95":0.9493},"P5_Cloud_IoT_Web":{"n":25,"rel_wis_gm":0.8253,"mase_gm":0.6574,"cov95":0.9452},"P7_MultiAsset_Finance":{"n":36,"rel_wis_gm":1.1034,"mase_gm":0.8934,"cov95":0.9445}}}},"n_postcutoff_total":672,"all_743":{"timesfm_3_0":{"n_datasets":743,"faults":0,"mase_pil_gm":0.5581,"wrappers":{"Raw":{"rel_wis_pil_gm":0.5762,"cov95":0.9242,"pct_off5pp_95":26.6,"cov80":0.801,"pct_off5pp_80":47.2},"CQR":{"rel_wis_pil_gm":0.5803,"cov95":0.952,"pct_off5pp_95":10.1,"cov80":0.7973,"pct_off5pp_80":38.9},"ScaledCQR":{"rel_wis_pil_gm":0.5928,"cov95":0.9549,"pct_off5pp_95":9.2,"cov80":0.8047,"pct_off5pp_80":35.9},"ACI_CQR":{"rel_wis_pil_gm":0.6161,"cov95":0.9541,"pct_off5pp_95":3.9,"cov80":0.8068,"pct_off5pp_80":12.4}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":135,"rel_wis_gm":0.5584,"mase_gm":0.6129,"cov95":0.9534},"P2_Mobility_Traffic":{"n":95,"rel_wis_gm":0.6196,"mase_gm":0.5574,"cov95":0.9572},"P3_Macro_Economics_Classic":{"n":61,"rel_wis_gm":0.5163,"mase_gm":0.5075,"cov95":0.9558},"P4_Retail_Supply_Health":{"n":94,"rel_wis_gm":0.6149,"mase_gm":0.7539,"cov95":0.9571},"P5_Cloud_IoT_Web":{"n":56,"rel_wis_gm":0.5195,"mase_gm":0.4011,"cov95":0.9582},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.5292,"mase_gm":0.3659,"cov95":0.9557},"P7_MultiAsset_Finance":{"n":148,"rel_wis_gm":0.8523,"mase_gm":0.8797,"cov95":0.9511}}},"chronos_3_base":{"n_datasets":743,"faults":1,"mase_pil_gm":0.5158,"wrappers":{"Raw":{"rel_wis_pil_gm":0.5943,"cov95":0.9908,"pct_off5pp_95":62.0,"cov80":0.8369,"pct_off5pp_80":45.8},"CQR":{"rel_wis_pil_gm":0.5718,"cov95":0.9443,"pct_off5pp_95":18.6,"cov80":0.8129,"pct_off5pp_80":40.4},"ScaledCQR":{"rel_wis_pil_gm":0.5751,"cov95":0.951,"pct_off5pp_95":16.0,"cov80":0.815,"pct_off5pp_80":38.2},"ACI_CQR":{"rel_wis_pil_gm":0.5942,"cov95":0.9545,"pct_off5pp_95":8.7,"cov80":0.8158,"pct_off5pp_80":13.2}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":135,"rel_wis_gm":0.5494,"mase_gm":0.5989,"cov95":0.952},"P2_Mobility_Traffic":{"n":95,"rel_wis_gm":0.5617,"mase_gm":0.5002,"cov95":0.9608},"P3_Macro_Economics_Classic":{"n":61,"rel_wis_gm":0.5467,"mase_gm":0.4913,"cov95":0.9438},"P4_Retail_Supply_Health":{"n":94,"rel_wis_gm":0.5616,"mase_gm":0.6343,"cov95":0.9366},"P5_Cloud_IoT_Web":{"n":56,"rel_wis_gm":0.4849,"mase_gm":0.3413,"cov95":0.9568},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.5252,"mase_gm":0.3413,"cov95":0.9522},"P7_MultiAsset_Finance":{"n":148,"rel_wis_gm":0.8618,"mase_gm":0.8937,"cov95":0.9523}}},"t0_gamma":{"n_datasets":743,"faults":0,"mase_pil_gm":0.5713,"wrappers":{"Raw":{"rel_wis_pil_gm":0.589,"cov95":0.9657,"pct_off5pp_95":13.3,"cov80":0.7929,"pct_off5pp_80":41.5},"CQR":{"rel_wis_pil_gm":0.5916,"cov95":0.9472,"pct_off5pp_95":10.8,"cov80":0.794,"pct_off5pp_80":37.7},"ScaledCQR":{"rel_wis_pil_gm":0.599,"cov95":0.9508,"pct_off5pp_95":9.8,"cov80":0.8005,"pct_off5pp_80":35.3},"ACI_CQR":{"rel_wis_pil_gm":0.6221,"cov95":0.9522,"pct_off5pp_95":4.0,"cov80":0.8036,"pct_off5pp_80":9.3}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":135,"rel_wis_gm":0.5563,"mase_gm":0.6188,"cov95":0.9535},"P2_Mobility_Traffic":{"n":95,"rel_wis_gm":0.565,"mase_gm":0.527,"cov95":0.9526},"P3_Macro_Economics_Classic":{"n":61,"rel_wis_gm":0.6041,"mase_gm":0.6051,"cov95":0.9531},"P4_Retail_Supply_Health":{"n":94,"rel_wis_gm":0.5978,"mase_gm":0.7571,"cov95":0.9471},"P5_Cloud_IoT_Web":{"n":56,"rel_wis_gm":0.5037,"mase_gm":0.3807,"cov95":0.9492},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.5622,"mase_gm":0.3883,"cov95":0.9512},"P7_MultiAsset_Finance":{"n":148,"rel_wis_gm":0.8612,"mase_gm":0.8988,"cov95":0.9487}}},"tirex_35m":{"n_datasets":743,"faults":0,"mase_pil_gm":0.5962,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6129,"cov95":0.9254,"pct_off5pp_95":25.4,"cov80":0.802,"pct_off5pp_80":45.1},"CQR":{"rel_wis_pil_gm":0.6146,"cov95":0.9492,"pct_off5pp_95":10.4,"cov80":0.7954,"pct_off5pp_80":36.3},"ScaledCQR":{"rel_wis_pil_gm":0.6291,"cov95":0.9528,"pct_off5pp_95":9.4,"cov80":0.8014,"pct_off5pp_80":34.9},"ACI_CQR":{"rel_wis_pil_gm":0.6577,"cov95":0.9526,"pct_off5pp_95":4.0,"cov80":0.8047,"pct_off5pp_80":10.8}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":135,"rel_wis_gm":0.5996,"mase_gm":0.6675,"cov95":0.9512},"P2_Mobility_Traffic":{"n":95,"rel_wis_gm":0.6336,"mase_gm":0.5717,"cov95":0.954},"P3_Macro_Economics_Classic":{"n":61,"rel_wis_gm":0.6352,"mase_gm":0.6248,"cov95":0.9576},"P4_Retail_Supply_Health":{"n":94,"rel_wis_gm":0.659,"mase_gm":0.8185,"cov95":0.9517},"P5_Cloud_IoT_Web":{"n":56,"rel_wis_gm":0.5235,"mase_gm":0.3997,"cov95":0.9574},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.5358,"mase_gm":0.3767,"cov95":0.9536},"P7_MultiAsset_Finance":{"n":148,"rel_wis_gm":0.8738,"mase_gm":0.9117,"cov95":0.9498}}},"chronos_2":{"n_datasets":743,"faults":0,"mase_pil_gm":0.6322,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6664,"cov95":0.9672,"pct_off5pp_95":18.7,"cov80":0.7929,"pct_off5pp_80":54.2},"CQR":{"rel_wis_pil_gm":0.6614,"cov95":0.9432,"pct_off5pp_95":14.0,"cov80":0.7928,"pct_off5pp_80":38.4},"ScaledCQR":{"rel_wis_pil_gm":0.6716,"cov95":0.9494,"pct_off5pp_95":11.3,"cov80":0.7983,"pct_off5pp_80":40.2},"ACI_CQR":{"rel_wis_pil_gm":0.7058,"cov95":0.9524,"pct_off5pp_95":5.0,"cov80":0.8041,"pct_off5pp_80":14.3}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":135,"rel_wis_gm":0.6388,"mase_gm":0.7134,"cov95":0.9488},"P2_Mobility_Traffic":{"n":95,"rel_wis_gm":0.6187,"mase_gm":0.5783,"cov95":0.9574},"P3_Macro_Economics_Classic":{"n":61,"rel_wis_gm":0.6953,"mase_gm":0.6563,"cov95":0.9489},"P4_Retail_Supply_Health":{"n":94,"rel_wis_gm":0.731,"mase_gm":0.9053,"cov95":0.943},"P5_Cloud_IoT_Web":{"n":56,"rel_wis_gm":0.5897,"mase_gm":0.4479,"cov95":0.949},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.5823,"mase_gm":0.3943,"cov95":0.9506},"P7_MultiAsset_Finance":{"n":148,"rel_wis_gm":0.8929,"mase_gm":0.9325,"cov95":0.9478}}},"chronos_bolt_base":{"n_datasets":743,"faults":0,"mase_pil_gm":0.7478,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7844,"cov95":0.9389,"pct_off5pp_95":29.6,"cov80":0.8326,"pct_off5pp_80":59.1},"CQR":{"rel_wis_pil_gm":0.7693,"cov95":0.948,"pct_off5pp_95":14.1,"cov80":0.7938,"pct_off5pp_80":35.9},"ScaledCQR":{"rel_wis_pil_gm":0.7743,"cov95":0.9533,"pct_off5pp_95":11.3,"cov80":0.8029,"pct_off5pp_80":38.5},"ACI_CQR":{"rel_wis_pil_gm":0.8042,"cov95":0.9538,"pct_off5pp_95":5.0,"cov80":0.8063,"pct_off5pp_80":12.0}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":135,"rel_wis_gm":0.6908,"mase_gm":0.7718,"cov95":0.9513},"P2_Mobility_Traffic":{"n":95,"rel_wis_gm":0.7086,"mase_gm":0.6612,"cov95":0.9596},"P3_Macro_Economics_Classic":{"n":61,"rel_wis_gm":0.8277,"mase_gm":0.8109,"cov95":0.9545},"P4_Retail_Supply_Health":{"n":94,"rel_wis_gm":0.8393,"mase_gm":1.0945,"cov95":0.9503},"P5_Cloud_IoT_Web":{"n":56,"rel_wis_gm":0.7724,"mase_gm":0.5949,"cov95":0.9516},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.6775,"mase_gm":0.491,"cov95":0.9568},"P7_MultiAsset_Finance":{"n":148,"rel_wis_gm":0.9379,"mase_gm":0.9884,"cov95":0.9493}}},"ctsfm_large_v9_ood":{"n_datasets":743,"faults":0,"mase_pil_gm":0.6585,"wrappers":{"Raw":{"rel_wis_pil_gm":0.691,"cov95":0.9236,"pct_off5pp_95":29.2,"cov80":0.7742,"pct_off5pp_80":62.4},"CQR":{"rel_wis_pil_gm":0.6828,"cov95":0.951,"pct_off5pp_95":13.9,"cov80":0.8081,"pct_off5pp_80":43.3},"ScaledCQR":{"rel_wis_pil_gm":0.7349,"cov95":0.953,"pct_off5pp_95":13.6,"cov80":0.8117,"pct_off5pp_80":44.7},"ACI_CQR":{"rel_wis_pil_gm":0.7639,"cov95":0.9551,"pct_off5pp_95":6.6,"cov80":0.815,"pct_off5pp_80":19.4}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":135,"rel_wis_gm":0.7013,"mase_gm":0.7307,"cov95":0.9516},"P2_Mobility_Traffic":{"n":95,"rel_wis_gm":0.7873,"mase_gm":0.6704,"cov95":0.9649},"P3_Macro_Economics_Classic":{"n":61,"rel_wis_gm":0.6734,"mase_gm":0.6262,"cov95":0.949},"P4_Retail_Supply_Health":{"n":94,"rel_wis_gm":0.7221,"mase_gm":0.8402,"cov95":0.9518},"P5_Cloud_IoT_Web":{"n":56,"rel_wis_gm":0.699,"mase_gm":0.5119,"cov95":0.9532},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.6182,"mase_gm":0.421,"cov95":0.96},"P7_MultiAsset_Finance":{"n":148,"rel_wis_gm":0.9974,"mase_gm":0.9664,"cov95":0.9414}}},"ctsfm_large_v8_ood":{"n_datasets":743,"faults":0,"mase_pil_gm":0.6568,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6966,"cov95":0.9527,"pct_off5pp_95":30.4,"cov80":0.8126,"pct_off5pp_80":64.1},"CQR":{"rel_wis_pil_gm":0.6836,"cov95":0.9511,"pct_off5pp_95":15.1,"cov80":0.8088,"pct_off5pp_80":45.5},"ScaledCQR":{"rel_wis_pil_gm":0.7403,"cov95":0.9533,"pct_off5pp_95":13.9,"cov80":0.8142,"pct_off5pp_80":45.0},"ACI_CQR":{"rel_wis_pil_gm":0.7689,"cov95":0.9553,"pct_off5pp_95":7.0,"cov80":0.8163,"pct_off5pp_80":21.1}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":135,"rel_wis_gm":0.7082,"mase_gm":0.7326,"cov95":0.9502},"P2_Mobility_Traffic":{"n":95,"rel_wis_gm":0.7882,"mase_gm":0.6715,"cov95":0.9692},"P3_Macro_Economics_Classic":{"n":61,"rel_wis_gm":0.6786,"mase_gm":0.6248,"cov95":0.9506},"P4_Retail_Supply_Health":{"n":94,"rel_wis_gm":0.7318,"mase_gm":0.8455,"cov95":0.9497},"P5_Cloud_IoT_Web":{"n":56,"rel_wis_gm":0.7015,"mase_gm":0.5078,"cov95":0.9548},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.6261,"mase_gm":0.4205,"cov95":0.9596},"P7_MultiAsset_Finance":{"n":148,"rel_wis_gm":1.001,"mase_gm":0.9503,"cov95":0.9421}}}},"postcutoff_407":{"timesfm_3_0":{"n_datasets":407,"faults":0,"mase_pil_gm":0.6248,"wrappers":{"Raw":{"rel_wis_pil_gm":0.62,"cov95":0.9249,"pct_off5pp_95":25.8,"cov80":0.7995,"pct_off5pp_80":49.1},"CQR":{"rel_wis_pil_gm":0.625,"cov95":0.953,"pct_off5pp_95":10.3,"cov80":0.7975,"pct_off5pp_80":38.6},"ScaledCQR":{"rel_wis_pil_gm":0.6433,"cov95":0.9562,"pct_off5pp_95":11.1,"cov80":0.805,"pct_off5pp_80":36.4},"ACI_CQR":{"rel_wis_pil_gm":0.6699,"cov95":0.9546,"pct_off5pp_95":3.9,"cov80":0.8063,"pct_off5pp_80":12.3}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":55,"rel_wis_gm":0.5536,"mase_gm":0.673,"cov95":0.9551},"P2_Mobility_Traffic":{"n":59,"rel_wis_gm":0.6178,"mase_gm":0.5701,"cov95":0.9608},"P3_Macro_Economics_Classic":{"n":30,"rel_wis_gm":0.7805,"mase_gm":0.7888,"cov95":0.9497},"P4_Retail_Supply_Health":{"n":73,"rel_wis_gm":0.6314,"mase_gm":0.7882,"cov95":0.9566},"P5_Cloud_IoT_Web":{"n":36,"rel_wis_gm":0.4487,"mase_gm":0.3682,"cov95":0.958},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.6347,"mase_gm":0.4167,"cov95":0.9587},"P7_MultiAsset_Finance":{"n":94,"rel_wis_gm":0.9499,"mase_gm":1.015,"cov95":0.9534}}},"chronos_3_base":{"n_datasets":407,"faults":1,"mase_pil_gm":0.5674,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6225,"cov95":0.9897,"pct_off5pp_95":63.9,"cov80":0.841,"pct_off5pp_80":48.4},"CQR":{"rel_wis_pil_gm":0.6025,"cov95":0.9485,"pct_off5pp_95":18.4,"cov80":0.8135,"pct_off5pp_80":43.2},"ScaledCQR":{"rel_wis_pil_gm":0.6072,"cov95":0.9514,"pct_off5pp_95":16.2,"cov80":0.8162,"pct_off5pp_80":41.3},"ACI_CQR":{"rel_wis_pil_gm":0.6288,"cov95":0.9537,"pct_off5pp_95":8.1,"cov80":0.8171,"pct_off5pp_80":15.2}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":55,"rel_wis_gm":0.5745,"mase_gm":0.6978,"cov95":0.9452},"P2_Mobility_Traffic":{"n":59,"rel_wis_gm":0.5549,"mase_gm":0.499,"cov95":0.9652},"P3_Macro_Economics_Classic":{"n":30,"rel_wis_gm":0.7865,"mase_gm":0.7778,"cov95":0.9519},"P4_Retail_Supply_Health":{"n":73,"rel_wis_gm":0.5523,"mase_gm":0.6251,"cov95":0.9331},"P5_Cloud_IoT_Web":{"n":36,"rel_wis_gm":0.3898,"mase_gm":0.2842,"cov95":0.9569},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.5937,"mase_gm":0.3855,"cov95":0.9579},"P7_MultiAsset_Finance":{"n":94,"rel_wis_gm":0.9497,"mase_gm":1.0205,"cov95":0.9542}}},"t0_gamma":{"n_datasets":407,"faults":0,"mase_pil_gm":0.6221,"wrappers":{"Raw":{"rel_wis_pil_gm":0.621,"cov95":0.9647,"pct_off5pp_95":13.5,"cov80":0.7901,"pct_off5pp_80":39.8},"CQR":{"rel_wis_pil_gm":0.6237,"cov95":0.947,"pct_off5pp_95":10.3,"cov80":0.7915,"pct_off5pp_80":37.3},"ScaledCQR":{"rel_wis_pil_gm":0.6362,"cov95":0.952,"pct_off5pp_95":9.6,"cov80":0.8009,"pct_off5pp_80":34.4},"ACI_CQR":{"rel_wis_pil_gm":0.6625,"cov95":0.9524,"pct_off5pp_95":3.9,"cov80":0.8033,"pct_off5pp_80":9.1}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":55,"rel_wis_gm":0.5832,"mase_gm":0.7209,"cov95":0.9575},"P2_Mobility_Traffic":{"n":59,"rel_wis_gm":0.5726,"mase_gm":0.5434,"cov95":0.957},"P3_Macro_Economics_Classic":{"n":30,"rel_wis_gm":0.8041,"mase_gm":0.8258,"cov95":0.9575},"P4_Retail_Supply_Health":{"n":73,"rel_wis_gm":0.6,"mase_gm":0.7789,"cov95":0.9451},"P5_Cloud_IoT_Web":{"n":36,"rel_wis_gm":0.4233,"mase_gm":0.3344,"cov95":0.9507},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.6535,"mase_gm":0.4184,"cov95":0.9489},"P7_MultiAsset_Finance":{"n":94,"rel_wis_gm":0.9464,"mase_gm":1.0233,"cov95":0.9517}}},"tirex_35m":{"n_datasets":407,"faults":0,"mase_pil_gm":0.6498,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6422,"cov95":0.9297,"pct_off5pp_95":21.4,"cov80":0.8064,"pct_off5pp_80":44.0},"CQR":{"rel_wis_pil_gm":0.6463,"cov95":0.9484,"pct_off5pp_95":10.6,"cov80":0.7938,"pct_off5pp_80":35.6},"ScaledCQR":{"rel_wis_pil_gm":0.6638,"cov95":0.9531,"pct_off5pp_95":9.3,"cov80":0.8022,"pct_off5pp_80":35.1},"ACI_CQR":{"rel_wis_pil_gm":0.6956,"cov95":0.9527,"pct_off5pp_95":3.7,"cov80":0.803,"pct_off5pp_80":11.3}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":55,"rel_wis_gm":0.6218,"mase_gm":0.7646,"cov95":0.95},"P2_Mobility_Traffic":{"n":59,"rel_wis_gm":0.6249,"mase_gm":0.5831,"cov95":0.9566},"P3_Macro_Economics_Classic":{"n":30,"rel_wis_gm":0.8078,"mase_gm":0.8302,"cov95":0.9536},"P4_Retail_Supply_Health":{"n":73,"rel_wis_gm":0.6582,"mase_gm":0.8403,"cov95":0.9527},"P5_Cloud_IoT_Web":{"n":36,"rel_wis_gm":0.4507,"mase_gm":0.3582,"cov95":0.9548},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.6316,"mase_gm":0.4209,"cov95":0.954},"P7_MultiAsset_Finance":{"n":94,"rel_wis_gm":0.9662,"mase_gm":1.0427,"cov95":0.9517}}},"chronos_2":{"n_datasets":407,"faults":0,"mase_pil_gm":0.6976,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7029,"cov95":0.9699,"pct_off5pp_95":19.9,"cov80":0.7972,"pct_off5pp_80":54.3},"CQR":{"rel_wis_pil_gm":0.6997,"cov95":0.9433,"pct_off5pp_95":12.8,"cov80":0.7945,"pct_off5pp_80":36.9},"ScaledCQR":{"rel_wis_pil_gm":0.7159,"cov95":0.95,"pct_off5pp_95":10.1,"cov80":0.8034,"pct_off5pp_80":39.6},"ACI_CQR":{"rel_wis_pil_gm":0.7534,"cov95":0.9523,"pct_off5pp_95":4.7,"cov80":0.8051,"pct_off5pp_80":15.2}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":55,"rel_wis_gm":0.6628,"mase_gm":0.8254,"cov95":0.9521},"P2_Mobility_Traffic":{"n":59,"rel_wis_gm":0.6212,"mase_gm":0.5874,"cov95":0.9576},"P3_Macro_Economics_Classic":{"n":30,"rel_wis_gm":0.9123,"mase_gm":0.9238,"cov95":0.9443},"P4_Retail_Supply_Health":{"n":73,"rel_wis_gm":0.7472,"mase_gm":0.9554,"cov95":0.9436},"P5_Cloud_IoT_Web":{"n":36,"rel_wis_gm":0.4973,"mase_gm":0.3985,"cov95":0.9526},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.6962,"mase_gm":0.4393,"cov95":0.9521},"P7_MultiAsset_Finance":{"n":94,"rel_wis_gm":0.9917,"mase_gm":1.0731,"cov95":0.9486}}},"chronos_bolt_base":{"n_datasets":407,"faults":0,"mase_pil_gm":0.8232,"wrappers":{"Raw":{"rel_wis_pil_gm":0.8254,"cov95":0.9426,"pct_off5pp_95":24.3,"cov80":0.8338,"pct_off5pp_80":56.5},"CQR":{"rel_wis_pil_gm":0.8119,"cov95":0.947,"pct_off5pp_95":13.8,"cov80":0.7932,"pct_off5pp_80":35.9},"ScaledCQR":{"rel_wis_pil_gm":0.8203,"cov95":0.9518,"pct_off5pp_95":12.3,"cov80":0.805,"pct_off5pp_80":39.8},"ACI_CQR":{"rel_wis_pil_gm":0.853,"cov95":0.9531,"pct_off5pp_95":4.2,"cov80":0.8057,"pct_off5pp_80":12.5}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":55,"rel_wis_gm":0.7163,"mase_gm":0.8926,"cov95":0.9515},"P2_Mobility_Traffic":{"n":59,"rel_wis_gm":0.7085,"mase_gm":0.6766,"cov95":0.9613},"P3_Macro_Economics_Classic":{"n":30,"rel_wis_gm":1.021,"mase_gm":1.0353,"cov95":0.9459},"P4_Retail_Supply_Health":{"n":73,"rel_wis_gm":0.8549,"mase_gm":1.1583,"cov95":0.9472},"P5_Cloud_IoT_Web":{"n":36,"rel_wis_gm":0.6918,"mase_gm":0.5665,"cov95":0.9456},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.7699,"mase_gm":0.5392,"cov95":0.9575},"P7_MultiAsset_Finance":{"n":94,"rel_wis_gm":1.0596,"mase_gm":1.158,"cov95":0.9504}}},"ctsfm_large_v9_ood":{"n_datasets":407,"faults":0,"mase_pil_gm":0.717,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7284,"cov95":0.9179,"pct_off5pp_95":31.0,"cov80":0.7658,"pct_off5pp_80":67.1},"CQR":{"rel_wis_pil_gm":0.7195,"cov95":0.9489,"pct_off5pp_95":13.8,"cov80":0.807,"pct_off5pp_80":45.0},"ScaledCQR":{"rel_wis_pil_gm":0.7746,"cov95":0.9496,"pct_off5pp_95":14.5,"cov80":0.8106,"pct_off5pp_80":46.4},"ACI_CQR":{"rel_wis_pil_gm":0.8114,"cov95":0.9537,"pct_off5pp_95":6.1,"cov80":0.8149,"pct_off5pp_80":24.1}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":55,"rel_wis_gm":0.7087,"mase_gm":0.8345,"cov95":0.9455},"P2_Mobility_Traffic":{"n":59,"rel_wis_gm":0.7743,"mase_gm":0.6763,"cov95":0.9629},"P3_Macro_Economics_Classic":{"n":30,"rel_wis_gm":0.9229,"mase_gm":0.8168,"cov95":0.9325},"P4_Retail_Supply_Health":{"n":73,"rel_wis_gm":0.7143,"mase_gm":0.8362,"cov95":0.9496},"P5_Cloud_IoT_Web":{"n":36,"rel_wis_gm":0.6116,"mase_gm":0.4857,"cov95":0.9478},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.7007,"mase_gm":0.4625,"cov95":0.9618},"P7_MultiAsset_Finance":{"n":94,"rel_wis_gm":1.0793,"mase_gm":1.1246,"cov95":0.9422}}},"ctsfm_large_v8_ood":{"n_datasets":407,"faults":0,"mase_pil_gm":0.7156,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7326,"cov95":0.9504,"pct_off5pp_95":32.7,"cov80":0.8087,"pct_off5pp_80":66.1},"CQR":{"rel_wis_pil_gm":0.7206,"cov95":0.9493,"pct_off5pp_95":14.7,"cov80":0.8071,"pct_off5pp_80":45.5},"ScaledCQR":{"rel_wis_pil_gm":0.7813,"cov95":0.9499,"pct_off5pp_95":14.7,"cov80":0.8118,"pct_off5pp_80":45.0},"ACI_CQR":{"rel_wis_pil_gm":0.8176,"cov95":0.954,"pct_off5pp_95":6.4,"cov80":0.8156,"pct_off5pp_80":23.1}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":55,"rel_wis_gm":0.7121,"mase_gm":0.8373,"cov95":0.9447},"P2_Mobility_Traffic":{"n":59,"rel_wis_gm":0.7746,"mase_gm":0.681,"cov95":0.9674},"P3_Macro_Economics_Classic":{"n":30,"rel_wis_gm":0.9368,"mase_gm":0.8123,"cov95":0.9327},"P4_Retail_Supply_Health":{"n":73,"rel_wis_gm":0.7253,"mase_gm":0.8425,"cov95":0.9481},"P5_Cloud_IoT_Web":{"n":36,"rel_wis_gm":0.6153,"mase_gm":0.4844,"cov95":0.9519},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.7138,"mase_gm":0.4612,"cov95":0.9602},"P7_MultiAsset_Finance":{"n":94,"rel_wis_gm":1.0794,"mase_gm":1.1023,"cov95":0.9414}}}},"all_1008":{"timesfm_3_0":{"n_datasets":1008,"faults":0,"mase_pil_gm":0.6019,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6125,"cov95":0.9248,"pct_off5pp_95":25.6,"cov80":0.8012,"pct_off5pp_80":45.8},"CQR":{"rel_wis_pil_gm":0.6188,"cov95":0.952,"pct_off5pp_95":8.9,"cov80":0.7991,"pct_off5pp_80":35.9},"ScaledCQR":{"rel_wis_pil_gm":0.6366,"cov95":0.9549,"pct_off5pp_95":8.1,"cov80":0.8061,"pct_off5pp_80":34.3},"ACI_CQR":{"rel_wis_pil_gm":0.6622,"cov95":0.9538,"pct_off5pp_95":3.1,"cov80":0.8076,"pct_off5pp_80":11.2}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":197,"rel_wis_gm":0.6139,"mase_gm":0.6505,"cov95":0.9537},"P2_Mobility_Traffic":{"n":106,"rel_wis_gm":0.6275,"mase_gm":0.5813,"cov95":0.957},"P3_Macro_Economics_Classic":{"n":116,"rel_wis_gm":0.67,"mase_gm":0.6264,"cov95":0.9555},"P4_Retail_Supply_Health":{"n":117,"rel_wis_gm":0.6354,"mase_gm":0.7484,"cov95":0.9555},"P5_Cloud_IoT_Web":{"n":114,"rel_wis_gm":0.5588,"mase_gm":0.4558,"cov95":0.9542},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.5292,"mase_gm":0.3659,"cov95":0.9557},"P7_MultiAsset_Finance":{"n":204,"rel_wis_gm":0.8739,"mase_gm":0.9679,"cov95":0.9542}}},"chronos_3_base":{"n_datasets":1008,"faults":1,"mase_pil_gm":0.552,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6255,"cov95":0.991,"pct_off5pp_95":61.2,"cov80":0.837,"pct_off5pp_80":44.8},"CQR":{"rel_wis_pil_gm":0.6057,"cov95":0.9462,"pct_off5pp_95":17.4,"cov80":0.8125,"pct_off5pp_80":37.1},"ScaledCQR":{"rel_wis_pil_gm":0.6089,"cov95":0.952,"pct_off5pp_95":14.5,"cov80":0.8148,"pct_off5pp_80":36.4},"ACI_CQR":{"rel_wis_pil_gm":0.6302,"cov95":0.9546,"pct_off5pp_95":7.4,"cov80":0.8153,"pct_off5pp_80":12.5}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":197,"rel_wis_gm":0.5618,"mase_gm":0.6078,"cov95":0.951},"P2_Mobility_Traffic":{"n":106,"rel_wis_gm":0.57,"mase_gm":0.5242,"cov95":0.96},"P3_Macro_Economics_Classic":{"n":116,"rel_wis_gm":0.6938,"mase_gm":0.6045,"cov95":0.9487},"P4_Retail_Supply_Health":{"n":117,"rel_wis_gm":0.5671,"mase_gm":0.5943,"cov95":0.9399},"P5_Cloud_IoT_Web":{"n":114,"rel_wis_gm":0.5296,"mase_gm":0.412,"cov95":0.955},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.5252,"mase_gm":0.3413,"cov95":0.9522},"P7_MultiAsset_Finance":{"n":204,"rel_wis_gm":0.8854,"mase_gm":0.9701,"cov95":0.9557}}},"t0_gamma":{"n_datasets":1008,"faults":0,"mase_pil_gm":0.608,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6198,"cov95":0.9653,"pct_off5pp_95":12.5,"cov80":0.7921,"pct_off5pp_80":40.2},"CQR":{"rel_wis_pil_gm":0.6242,"cov95":0.9482,"pct_off5pp_95":10.1,"cov80":0.7965,"pct_off5pp_80":35.6},"ScaledCQR":{"rel_wis_pil_gm":0.6384,"cov95":0.9522,"pct_off5pp_95":8.9,"cov80":0.8029,"pct_off5pp_80":34.0},"ACI_CQR":{"rel_wis_pil_gm":0.6643,"cov95":0.9525,"pct_off5pp_95":3.6,"cov80":0.8048,"pct_off5pp_80":9.3}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":197,"rel_wis_gm":0.6038,"mase_gm":0.6464,"cov95":0.9535},"P2_Mobility_Traffic":{"n":106,"rel_wis_gm":0.5775,"mase_gm":0.552,"cov95":0.9534},"P3_Macro_Economics_Classic":{"n":116,"rel_wis_gm":0.7409,"mase_gm":0.6998,"cov95":0.9544},"P4_Retail_Supply_Health":{"n":117,"rel_wis_gm":0.6192,"mase_gm":0.7257,"cov95":0.9487},"P5_Cloud_IoT_Web":{"n":114,"rel_wis_gm":0.5435,"mase_gm":0.4422,"cov95":0.9505},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.5622,"mase_gm":0.3883,"cov95":0.9512},"P7_MultiAsset_Finance":{"n":204,"rel_wis_gm":0.8839,"mase_gm":0.987,"cov95":0.9527}}},"tirex_35m":{"n_datasets":1008,"faults":0,"mase_pil_gm":0.6324,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6388,"cov95":0.9242,"pct_off5pp_95":25.3,"cov80":0.7991,"pct_off5pp_80":42.0},"CQR":{"rel_wis_pil_gm":0.6431,"cov95":0.9494,"pct_off5pp_95":9.6,"cov80":0.7958,"pct_off5pp_80":34.8},"ScaledCQR":{"rel_wis_pil_gm":0.66,"cov95":0.9531,"pct_off5pp_95":8.9,"cov80":0.8018,"pct_off5pp_80":32.8},"ACI_CQR":{"rel_wis_pil_gm":0.6908,"cov95":0.9526,"pct_off5pp_95":3.8,"cov80":0.8047,"pct_off5pp_80":9.8}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":197,"rel_wis_gm":0.6398,"mase_gm":0.693,"cov95":0.9519},"P2_Mobility_Traffic":{"n":106,"rel_wis_gm":0.6392,"mase_gm":0.594,"cov95":0.9539},"P3_Macro_Economics_Classic":{"n":116,"rel_wis_gm":0.7444,"mase_gm":0.7047,"cov95":0.955},"P4_Retail_Supply_Health":{"n":117,"rel_wis_gm":0.6598,"mase_gm":0.7867,"cov95":0.9518},"P5_Cloud_IoT_Web":{"n":114,"rel_wis_gm":0.5686,"mase_gm":0.4719,"cov95":0.9532},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.5358,"mase_gm":0.3767,"cov95":0.9536},"P7_MultiAsset_Finance":{"n":204,"rel_wis_gm":0.8914,"mase_gm":0.9971,"cov95":0.953}}},"chronos_2":{"n_datasets":1008,"faults":0,"mase_pil_gm":0.6658,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6911,"cov95":0.9673,"pct_off5pp_95":17.7,"cov80":0.7938,"pct_off5pp_80":53.4},"CQR":{"rel_wis_pil_gm":0.6892,"cov95":0.9444,"pct_off5pp_95":13.9,"cov80":0.7953,"pct_off5pp_80":38.8},"ScaledCQR":{"rel_wis_pil_gm":0.7041,"cov95":0.9501,"pct_off5pp_95":11.1,"cov80":0.8009,"pct_off5pp_80":39.5},"ACI_CQR":{"rel_wis_pil_gm":0.7393,"cov95":0.9527,"pct_off5pp_95":4.5,"cov80":0.8051,"pct_off5pp_80":13.7}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":197,"rel_wis_gm":0.6642,"mase_gm":0.7189,"cov95":0.9502},"P2_Mobility_Traffic":{"n":106,"rel_wis_gm":0.6271,"mase_gm":0.6027,"cov95":0.9579},"P3_Macro_Economics_Classic":{"n":116,"rel_wis_gm":0.8313,"mase_gm":0.7653,"cov95":0.9504},"P4_Retail_Supply_Health":{"n":117,"rel_wis_gm":0.7568,"mase_gm":0.8797,"cov95":0.9455},"P5_Cloud_IoT_Web":{"n":114,"rel_wis_gm":0.6093,"mase_gm":0.4904,"cov95":0.9472},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.5823,"mase_gm":0.3943,"cov95":0.9506},"P7_MultiAsset_Finance":{"n":204,"rel_wis_gm":0.9226,"mase_gm":1.0287,"cov95":0.9497}}},"chronos_bolt_base":{"n_datasets":1008,"faults":0,"mase_pil_gm":0.7718,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7948,"cov95":0.938,"pct_off5pp_95":27.5,"cov80":0.8307,"pct_off5pp_80":57.4},"CQR":{"rel_wis_pil_gm":0.7837,"cov95":0.9483,"pct_off5pp_95":13.2,"cov80":0.7966,"pct_off5pp_80":35.8},"ScaledCQR":{"rel_wis_pil_gm":0.7924,"cov95":0.9534,"pct_off5pp_95":10.6,"cov80":0.8054,"pct_off5pp_80":37.4},"ACI_CQR":{"rel_wis_pil_gm":0.8226,"cov95":0.9538,"pct_off5pp_95":4.6,"cov80":0.8073,"pct_off5pp_80":12.1}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":197,"rel_wis_gm":0.7437,"mase_gm":0.808,"cov95":0.9528},"P2_Mobility_Traffic":{"n":106,"rel_wis_gm":0.7094,"mase_gm":0.6811,"cov95":0.9584},"P3_Macro_Economics_Classic":{"n":116,"rel_wis_gm":0.9533,"mase_gm":0.9101,"cov95":0.9513},"P4_Retail_Supply_Health":{"n":117,"rel_wis_gm":0.8622,"mase_gm":1.0628,"cov95":0.9516},"P5_Cloud_IoT_Web":{"n":114,"rel_wis_gm":0.6941,"mase_gm":0.5766,"cov95":0.9517},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.6775,"mase_gm":0.491,"cov95":0.9568},"P7_MultiAsset_Finance":{"n":204,"rel_wis_gm":0.9616,"mase_gm":1.0821,"cov95":0.952}}},"ctsfm_large_v9_ood":{"n_datasets":1008,"faults":0,"mase_pil_gm":0.6914,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7181,"cov95":0.9259,"pct_off5pp_95":27.5,"cov80":0.7765,"pct_off5pp_80":60.5},"CQR":{"rel_wis_pil_gm":0.7152,"cov95":0.951,"pct_off5pp_95":13.3,"cov80":0.8066,"pct_off5pp_80":42.4},"ScaledCQR":{"rel_wis_pil_gm":0.7761,"cov95":0.9531,"pct_off5pp_95":12.8,"cov80":0.8103,"pct_off5pp_80":43.6},"ACI_CQR":{"rel_wis_pil_gm":0.8057,"cov95":0.9552,"pct_off5pp_95":6.0,"cov80":0.8143,"pct_off5pp_80":18.0}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":197,"rel_wis_gm":0.768,"mase_gm":0.7766,"cov95":0.9523},"P2_Mobility_Traffic":{"n":106,"rel_wis_gm":0.7884,"mase_gm":0.6886,"cov95":0.9629},"P3_Macro_Economics_Classic":{"n":116,"rel_wis_gm":0.8143,"mase_gm":0.7173,"cov95":0.9499},"P4_Retail_Supply_Health":{"n":117,"rel_wis_gm":0.804,"mase_gm":0.8568,"cov95":0.9523},"P5_Cloud_IoT_Web":{"n":114,"rel_wis_gm":0.694,"mase_gm":0.5218,"cov95":0.9534},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.6182,"mase_gm":0.421,"cov95":0.96},"P7_MultiAsset_Finance":{"n":204,"rel_wis_gm":0.9974,"mase_gm":1.0464,"cov95":0.9455}}},"ctsfm_large_v8_ood":{"n_datasets":1008,"faults":0,"mase_pil_gm":0.6889,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7231,"cov95":0.9551,"pct_off5pp_95":29.4,"cov80":0.8158,"pct_off5pp_80":62.8},"CQR":{"rel_wis_pil_gm":0.7157,"cov95":0.9509,"pct_off5pp_95":14.6,"cov80":0.8072,"pct_off5pp_80":43.8},"ScaledCQR":{"rel_wis_pil_gm":0.7806,"cov95":0.9533,"pct_off5pp_95":13.2,"cov80":0.8125,"pct_off5pp_80":43.6},"ACI_CQR":{"rel_wis_pil_gm":0.8095,"cov95":0.9553,"pct_off5pp_95":6.2,"cov80":0.8154,"pct_off5pp_80":19.6}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":197,"rel_wis_gm":0.7751,"mase_gm":0.7772,"cov95":0.9515},"P2_Mobility_Traffic":{"n":106,"rel_wis_gm":0.7912,"mase_gm":0.69,"cov95":0.9664},"P3_Macro_Economics_Classic":{"n":116,"rel_wis_gm":0.8165,"mase_gm":0.7114,"cov95":0.9506},"P4_Retail_Supply_Health":{"n":117,"rel_wis_gm":0.8241,"mase_gm":0.8598,"cov95":0.9509},"P5_Cloud_IoT_Web":{"n":114,"rel_wis_gm":0.6862,"mase_gm":0.5189,"cov95":0.9549},"P6_HighFreq_BOOM":{"n":154,"rel_wis_gm":0.6261,"mase_gm":0.4205,"cov95":0.9596},"P7_MultiAsset_Finance":{"n":204,"rel_wis_gm":0.996,"mase_gm":1.0291,"cov95":0.9458}}}},"postcutoff_672":{"timesfm_3_0":{"n_datasets":672,"faults":0,"mase_pil_gm":0.6594,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6554,"cov95":0.9255,"pct_off5pp_95":24.6,"cov80":0.8004,"pct_off5pp_80":46.3},"CQR":{"rel_wis_pil_gm":0.6636,"cov95":0.9525,"pct_off5pp_95":8.5,"cov80":0.8002,"pct_off5pp_80":34.2},"ScaledCQR":{"rel_wis_pil_gm":0.6887,"cov95":0.9557,"pct_off5pp_95":8.8,"cov80":0.8069,"pct_off5pp_80":33.8},"ACI_CQR":{"rel_wis_pil_gm":0.7179,"cov95":0.954,"pct_off5pp_95":2.7,"cov80":0.8077,"pct_off5pp_80":10.6}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":117,"rel_wis_gm":0.6524,"mase_gm":0.7079,"cov95":0.9547},"P2_Mobility_Traffic":{"n":70,"rel_wis_gm":0.6299,"mase_gm":0.6054,"cov95":0.9599},"P3_Macro_Economics_Classic":{"n":85,"rel_wis_gm":0.8525,"mase_gm":0.7904,"cov95":0.9532},"P4_Retail_Supply_Health":{"n":96,"rel_wis_gm":0.6529,"mase_gm":0.773,"cov95":0.9548},"P5_Cloud_IoT_Web":{"n":94,"rel_wis_gm":0.5366,"mase_gm":0.4533,"cov95":0.9533},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.6347,"mase_gm":0.4167,"cov95":0.9587},"P7_MultiAsset_Finance":{"n":150,"rel_wis_gm":0.9437,"mase_gm":1.0957,"cov95":0.9567}}},"chronos_3_base":{"n_datasets":672,"faults":1,"mase_pil_gm":0.5946,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6557,"cov95":0.9904,"pct_off5pp_95":61.9,"cov80":0.8395,"pct_off5pp_80":46.0},"CQR":{"rel_wis_pil_gm":0.6381,"cov95":0.9497,"pct_off5pp_95":16.7,"cov80":0.8127,"pct_off5pp_80":37.2},"ScaledCQR":{"rel_wis_pil_gm":0.6416,"cov95":0.9527,"pct_off5pp_95":13.8,"cov80":0.8154,"pct_off5pp_80":37.4},"ACI_CQR":{"rel_wis_pil_gm":0.6656,"cov95":0.9542,"pct_off5pp_95":6.4,"cov80":0.8159,"pct_off5pp_80":13.4}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":117,"rel_wis_gm":0.5826,"mase_gm":0.6597,"cov95":0.9471},"P2_Mobility_Traffic":{"n":70,"rel_wis_gm":0.5685,"mase_gm":0.536,"cov95":0.9632},"P3_Macro_Economics_Classic":{"n":85,"rel_wis_gm":0.8604,"mase_gm":0.7667,"cov95":0.9533},"P4_Retail_Supply_Health":{"n":96,"rel_wis_gm":0.5612,"mase_gm":0.5795,"cov95":0.938},"P5_Cloud_IoT_Web":{"n":94,"rel_wis_gm":0.4964,"mase_gm":0.3998,"cov95":0.9547},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.5937,"mase_gm":0.3855,"cov95":0.9579},"P7_MultiAsset_Finance":{"n":150,"rel_wis_gm":0.9502,"mase_gm":1.0858,"cov95":0.9582}}},"t0_gamma":{"n_datasets":672,"faults":0,"mase_pil_gm":0.6529,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6549,"cov95":0.9645,"pct_off5pp_95":12.2,"cov80":0.7901,"pct_off5pp_80":38.5},"CQR":{"rel_wis_pil_gm":0.6602,"cov95":0.9485,"pct_off5pp_95":9.5,"cov80":0.7962,"pct_off5pp_80":34.4},"ScaledCQR":{"rel_wis_pil_gm":0.6813,"cov95":0.9536,"pct_off5pp_95":8.3,"cov80":0.8043,"pct_off5pp_80":32.9},"ACI_CQR":{"rel_wis_pil_gm":0.7112,"cov95":0.9528,"pct_off5pp_95":3.3,"cov80":0.8053,"pct_off5pp_80":9.2}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":117,"rel_wis_gm":0.6529,"mase_gm":0.7155,"cov95":0.9554},"P2_Mobility_Traffic":{"n":70,"rel_wis_gm":0.5906,"mase_gm":0.5801,"cov95":0.9575},"P3_Macro_Economics_Classic":{"n":85,"rel_wis_gm":0.883,"mase_gm":0.8235,"cov95":0.9565},"P4_Retail_Supply_Health":{"n":96,"rel_wis_gm":0.6257,"mase_gm":0.7348,"cov95":0.9475},"P5_Cloud_IoT_Web":{"n":94,"rel_wis_gm":0.5168,"mase_gm":0.4344,"cov95":0.9514},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.6535,"mase_gm":0.4184,"cov95":0.9489},"P7_MultiAsset_Finance":{"n":150,"rel_wis_gm":0.9467,"mase_gm":1.1072,"cov95":0.956}}},"tirex_35m":{"n_datasets":672,"faults":0,"mase_pil_gm":0.6794,"wrappers":{"Raw":{"rel_wis_pil_gm":0.6703,"cov95":0.9261,"pct_off5pp_95":22.8,"cov80":0.8003,"pct_off5pp_80":39.7},"CQR":{"rel_wis_pil_gm":0.6776,"cov95":0.949,"pct_off5pp_95":9.4,"cov80":0.795,"pct_off5pp_80":33.6},"ScaledCQR":{"rel_wis_pil_gm":0.6979,"cov95":0.9534,"pct_off5pp_95":8.6,"cov80":0.8024,"pct_off5pp_80":32.0},"ACI_CQR":{"rel_wis_pil_gm":0.7325,"cov95":0.9526,"pct_off5pp_95":3.4,"cov80":0.8036,"pct_off5pp_80":9.7}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":117,"rel_wis_gm":0.6803,"mase_gm":0.758,"cov95":0.9518},"P2_Mobility_Traffic":{"n":70,"rel_wis_gm":0.6347,"mase_gm":0.6159,"cov95":0.9561},"P3_Macro_Economics_Classic":{"n":85,"rel_wis_gm":0.8585,"mase_gm":0.814,"cov95":0.9526},"P4_Retail_Supply_Health":{"n":96,"rel_wis_gm":0.6594,"mase_gm":0.7957,"cov95":0.9525},"P5_Cloud_IoT_Web":{"n":94,"rel_wis_gm":0.5464,"mase_gm":0.4687,"cov95":0.9513},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.6316,"mase_gm":0.4209,"cov95":0.954},"P7_MultiAsset_Finance":{"n":150,"rel_wis_gm":0.9562,"mase_gm":1.1202,"cov95":0.9553}}},"chronos_2":{"n_datasets":672,"faults":0,"mase_pil_gm":0.7178,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7276,"cov95":0.9691,"pct_off5pp_95":17.9,"cov80":0.7968,"pct_off5pp_80":53.0},"CQR":{"rel_wis_pil_gm":0.7281,"cov95":0.945,"pct_off5pp_95":13.1,"cov80":0.7975,"pct_off5pp_80":38.1},"ScaledCQR":{"rel_wis_pil_gm":0.7495,"cov95":0.9509,"pct_off5pp_95":10.3,"cov80":0.8053,"pct_off5pp_80":38.7},"ACI_CQR":{"rel_wis_pil_gm":0.7876,"cov95":0.9528,"pct_off5pp_95":4.0,"cov80":0.8063,"pct_off5pp_80":14.0}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":117,"rel_wis_gm":0.694,"mase_gm":0.7739,"cov95":0.9528},"P2_Mobility_Traffic":{"n":70,"rel_wis_gm":0.6337,"mase_gm":0.6238,"cov95":0.9583},"P3_Macro_Economics_Classic":{"n":85,"rel_wis_gm":0.9765,"mase_gm":0.9132,"cov95":0.9493},"P4_Retail_Supply_Health":{"n":96,"rel_wis_gm":0.7754,"mase_gm":0.9109,"cov95":0.9465},"P5_Cloud_IoT_Web":{"n":94,"rel_wis_gm":0.5748,"mase_gm":0.4781,"cov95":0.9482},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.6962,"mase_gm":0.4393,"cov95":0.9521},"P7_MultiAsset_Finance":{"n":150,"rel_wis_gm":0.9969,"mase_gm":1.1638,"cov95":0.9508}}},"chronos_bolt_base":{"n_datasets":672,"faults":0,"mase_pil_gm":0.8288,"wrappers":{"Raw":{"rel_wis_pil_gm":0.8297,"cov95":0.9397,"pct_off5pp_95":23.2,"cov80":0.8304,"pct_off5pp_80":55.1},"CQR":{"rel_wis_pil_gm":0.8224,"cov95":0.9479,"pct_off5pp_95":12.5,"cov80":0.7976,"pct_off5pp_80":35.7},"ScaledCQR":{"rel_wis_pil_gm":0.8344,"cov95":0.9526,"pct_off5pp_95":10.9,"cov80":0.808,"pct_off5pp_80":37.6},"ACI_CQR":{"rel_wis_pil_gm":0.8677,"cov95":0.9534,"pct_off5pp_95":3.9,"cov80":0.8074,"pct_off5pp_80":12.5}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":117,"rel_wis_gm":0.7956,"mase_gm":0.8927,"cov95":0.9539},"P2_Mobility_Traffic":{"n":70,"rel_wis_gm":0.7097,"mase_gm":0.7052,"cov95":0.9592},"P3_Macro_Economics_Classic":{"n":85,"rel_wis_gm":1.0809,"mase_gm":1.0347,"cov95":0.947},"P4_Retail_Supply_Health":{"n":96,"rel_wis_gm":0.8796,"mase_gm":1.1025,"cov95":0.9495},"P5_Cloud_IoT_Web":{"n":94,"rel_wis_gm":0.6505,"mase_gm":0.5621,"cov95":0.9494},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.7699,"mase_gm":0.5392,"cov95":0.9575},"P7_MultiAsset_Finance":{"n":150,"rel_wis_gm":1.0475,"mase_gm":1.2347,"cov95":0.9537}}},"ctsfm_large_v9_ood":{"n_datasets":672,"faults":0,"mase_pil_gm":0.7395,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7523,"cov95":0.9236,"pct_off5pp_95":27.7,"cov80":0.7725,"pct_off5pp_80":62.4},"CQR":{"rel_wis_pil_gm":0.7532,"cov95":0.9496,"pct_off5pp_95":12.9,"cov80":0.8052,"pct_off5pp_80":42.9},"ScaledCQR":{"rel_wis_pil_gm":0.8184,"cov95":0.9511,"pct_off5pp_95":12.9,"cov80":0.809,"pct_off5pp_80":44.0},"ACI_CQR":{"rel_wis_pil_gm":0.8535,"cov95":0.9544,"pct_off5pp_95":5.4,"cov80":0.8139,"pct_off5pp_80":20.1}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":117,"rel_wis_gm":0.8212,"mase_gm":0.8618,"cov95":0.95},"P2_Mobility_Traffic":{"n":70,"rel_wis_gm":0.778,"mase_gm":0.7033,"cov95":0.9602},"P3_Macro_Economics_Classic":{"n":85,"rel_wis_gm":0.9753,"mase_gm":0.8279,"cov95":0.9444},"P4_Retail_Supply_Health":{"n":96,"rel_wis_gm":0.8163,"mase_gm":0.8573,"cov95":0.9507},"P5_Cloud_IoT_Web":{"n":94,"rel_wis_gm":0.6584,"mase_gm":0.5135,"cov95":0.9514},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.7007,"mase_gm":0.4625,"cov95":0.9618},"P7_MultiAsset_Finance":{"n":150,"rel_wis_gm":1.0479,"mase_gm":1.1841,"cov95":0.9474}}},"ctsfm_large_v8_ood":{"n_datasets":672,"faults":0,"mase_pil_gm":0.7368,"wrappers":{"Raw":{"rel_wis_pil_gm":0.7561,"cov95":0.9549,"pct_off5pp_95":30.2,"cov80":0.8151,"pct_off5pp_80":63.4},"CQR":{"rel_wis_pil_gm":0.7535,"cov95":0.9497,"pct_off5pp_95":14.1,"cov80":0.8053,"pct_off5pp_80":43.0},"ScaledCQR":{"rel_wis_pil_gm":0.8234,"cov95":0.9513,"pct_off5pp_95":13.4,"cov80":0.8102,"pct_off5pp_80":42.9},"ACI_CQR":{"rel_wis_pil_gm":0.8576,"cov95":0.9544,"pct_off5pp_95":5.5,"cov80":0.8145,"pct_off5pp_80":20.1}},"by_pillar_scaled_cqr":{"P1_Energy_Grid_Weather":{"n":117,"rel_wis_gm":0.8267,"mase_gm":0.8618,"cov95":0.9497},"P2_Mobility_Traffic":{"n":70,"rel_wis_gm":0.7812,"mase_gm":0.7081,"cov95":0.9634},"P3_Macro_Economics_Classic":{"n":85,"rel_wis_gm":0.9787,"mase_gm":0.8182,"cov95":0.9443},"P4_Retail_Supply_Health":{"n":96,"rel_wis_gm":0.84,"mase_gm":0.8606,"cov95":0.95},"P5_Cloud_IoT_Web":{"n":94,"rel_wis_gm":0.6496,"mase_gm":0.512,"cov95":0.9538},"P6_HighFreq_BOOM":{"n":60,"rel_wis_gm":0.7138,"mase_gm":0.4612,"cov95":0.9602},"P7_MultiAsset_Finance":{"n":150,"rel_wis_gm":1.0424,"mase_gm":1.1622,"cov95":0.9466}}}}}}}
+{
+  "benchmark": "Unified CalibBench",
+  "version": "1.0",
+  "pillars": {
+    "pillar1_tabular_classification": {
+      "title": "Pillar 1 \u00b7 Tabular Classification Calibration (TabArena-v0.1)",
+      "source": "Manokhin & Gronhaug (2026), arXiv:2601.19944",
+      "source_url": "https://arxiv.org/abs/2601.19944",
+      "protocol": "21 classifiers (incl. TabPFN v2, TabICL, CatBoost, XGBoost, LightGBM, TabM, ModernNCA) \u00d7 5 post-hoc calibrators \u00d7 5-fold stratified CV on TabArena-v0.1 binary suite",
+      "headline": "Venn-Abers conformal calibration ranks #1 on both expected log-loss (-14.17%) and Brier score (-4.14%) with fewest extreme degradations, whereas Platt scaling is a 49.8% coin toss and Isotonic regression degrades log-loss on average.",
+      "calibrators": [
+        {
+          "method": "Venn-Abers (Conformal)",
+          "family": "Conformal",
+          "delta_logloss_pct": -14.17,
+          "win_logloss_pct": 63.2,
+          "delta_brier_pct": -4.14,
+          "win_brier_pct": 54.2,
+          "auc_note": "Preserved (fewest extremes)",
+          "notes": "#1 expected log-loss (-14.17%) & #1 Brier (-4.14%); fewest extreme degradations"
+        },
+        {
+          "method": "Beta Calibration",
+          "family": "Parametric",
+          "delta_logloss_pct": -13.7,
+          "win_logloss_pct": 67.1,
+          "delta_brier_pct": -3.91,
+          "win_brier_pct": 57.5,
+          "auc_note": "+0.062%",
+          "notes": "Most frequent log-loss (67.1%) & Brier (57.5%) wins; improves TabPFN v2"
+        },
+        {
+          "method": "Platt Scaling",
+          "family": "Parametric",
+          "delta_logloss_pct": -9.75,
+          "win_logloss_pct": 49.8,
+          "delta_brier_pct": null,
+          "win_brier_pct": null,
+          "auc_note": "<1% change",
+          "notes": "Coin toss on log-loss (49.8% win rate); hurts strong modern learners"
+        },
+        {
+          "method": "Isotonic Regression",
+          "family": "Nonparametric",
+          "delta_logloss_pct": null,
+          "win_logloss_pct": null,
+          "delta_brier_pct": -3.74,
+          "win_brier_pct": 52.5,
+          "auc_note": "<1% change",
+          "notes": "Slightly increases (degrades) expected log-loss; #3 on Brier (-3.74%)"
+        },
+        {
+          "method": "Pearsonify",
+          "family": "Heuristic",
+          "delta_logloss_pct": null,
+          "win_logloss_pct": null,
+          "delta_brier_pct": null,
+          "win_brier_pct": null,
+          "auc_note": "Degrades",
+          "notes": "Markedly degrades both log-loss and Brier score"
+        }
+      ],
+      "model_caveat": "Already well-calibrated strong models (TabICL, CatBoost, EBM) frequently rank ahead of held-out split-calibrated variants, motivating cross-conformal / CV+ Venn-Abers.",
+      "ctabfm_mini_v0_ood": {
+        "model": "CTabFM-Mini v0 (8.58M, 100% synthetic zero-leak SCM prior)",
+        "n_tasks": 10,
+        "raw_ece": 0.1015,
+        "venn_abers_ece": 0.0847,
+        "ece_reduction_pct": 16.6,
+        "lac_cov90": 0.9122,
+        "mean_auc": 0.7732
+      },
+      "ctabfm_base_v2_ood": {
+        "model": "CTabFM-Base v2 (51.96M, 50k steps, 4-family zero-leak prior)",
+        "n_tasks": 10,
+        "venn_abers_ece": 0.0799,
+        "lac_cov90": 0.9151,
+        "mean_auc": 0.8803,
+        "hgb_wins_or_ties": "7/10 zero-shot vs tuned HGB"
+      },
+      "ctabfm_base_v25_ood": {
+        "model": "CTabFM-Base v2.5 (51.96M, +24k steps, 6-family zero-leak SCM prior, K=16)",
+        "n_tasks": 10,
+        "venn_abers_ece": 0.0792,
+        "mean_auc": 0.8872,
+        "single_auc": 0.8857,
+        "p1_all11_auc": 0.8885,
+        "causality_q2q_fp32_diff": 0.0
+      }
+    },
+    "pillar2_tabular_regression": {
+      "pillar": "Pillar 2 \u2014 Tabular Regression Conformal Calibration",
+      "protocol": "5-fold CV (60% train / 20% cal / 20% test), HistGradientBoostingRegressor quantile base",
+      "n_datasets": 11,
+      "elapsed_sec": 1618.2,
+      "summary": {
+        "Raw_QGBDT": {
+          "n_datasets": 11,
+          "cov95": 0.8828,
+          "pct_off5pp_95": 72.7,
+          "cov90": 0.8147,
+          "pct_off5pp_90": 81.8,
+          "cov80": 0.708,
+          "pct_off5pp_80": 72.7,
+          "mean_is95_norm": 2.9253,
+          "rel_is95_vs_raw": 1.0,
+          "delta_is95_pct": 0.0,
+          "mean_is80_norm": 1.8037,
+          "wilcoxon_p_vs_raw_is95": 1.0,
+          "wins_vs_raw_is95": 0
+        },
+        "SplitCP": {
+          "n_datasets": 11,
+          "cov95": 0.9512,
+          "pct_off5pp_95": 0.0,
+          "cov90": 0.9006,
+          "pct_off5pp_90": 0.0,
+          "cov80": 0.804,
+          "pct_off5pp_80": 9.1,
+          "mean_is95_norm": 3.088,
+          "rel_is95_vs_raw": 1.0198,
+          "delta_is95_pct": 1.98,
+          "mean_is80_norm": 1.9549,
+          "wilcoxon_p_vs_raw_is95": 0.46484375,
+          "wins_vs_raw_is95": 4
+        },
+        "CQR": {
+          "n_datasets": 11,
+          "cov95": 0.9532,
+          "pct_off5pp_95": 0.0,
+          "cov90": 0.9024,
+          "pct_off5pp_90": 0.0,
+          "cov80": 0.8001,
+          "pct_off5pp_80": 0.0,
+          "mean_is95_norm": 2.7604,
+          "rel_is95_vs_raw": 0.9507,
+          "delta_is95_pct": -4.93,
+          "mean_is80_norm": 1.7538,
+          "wilcoxon_p_vs_raw_is95": 0.0009765625,
+          "wins_vs_raw_is95": 11
+        },
+        "ScaledCQR": {
+          "n_datasets": 11,
+          "cov95": 0.9535,
+          "pct_off5pp_95": 0.0,
+          "cov90": 0.9042,
+          "pct_off5pp_90": 0.0,
+          "cov80": 0.7995,
+          "pct_off5pp_80": 0.0,
+          "mean_is95_norm": 2.776,
+          "rel_is95_vs_raw": 0.9541,
+          "delta_is95_pct": -4.59,
+          "mean_is80_norm": 1.7662,
+          "wilcoxon_p_vs_raw_is95": 0.001953125,
+          "wins_vs_raw_is95": 10
+        }
+      },
+      "datasets": [
+        {
+          "dataset": "diabetes",
+          "domain": "Healthcare",
+          "n_rows": 442,
+          "n_features": 10,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.803,
+                "is_norm": 4.1389,
+                "width_norm": 2.0779
+              },
+              "90": {
+                "cov": 0.6922,
+                "is_norm": 3.507,
+                "width_norm": 1.7035
+              },
+              "80": {
+                "cov": 0.5518,
+                "is_norm": 2.935,
+                "width_norm": 1.3181
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.9615,
+                "is_norm": 3.6682,
+                "width_norm": 3.1805
+              },
+              "90": {
+                "cov": 0.9004,
+                "is_norm": 3.1985,
+                "width_norm": 2.6216
+              },
+              "80": {
+                "cov": 0.7693,
+                "is_norm": 2.7519,
+                "width_norm": 1.9244
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.9638,
+                "is_norm": 3.3507,
+                "width_norm": 2.9644
+              },
+              "90": {
+                "cov": 0.9004,
+                "is_norm": 2.8966,
+                "width_norm": 2.4601
+              },
+              "80": {
+                "cov": 0.7668,
+                "is_norm": 2.568,
+                "width_norm": 1.8716
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.9684,
+                "is_norm": 3.4226,
+                "width_norm": 3.0387
+              },
+              "90": {
+                "cov": 0.9095,
+                "is_norm": 2.9476,
+                "width_norm": 2.5449
+              },
+              "80": {
+                "cov": 0.7667,
+                "is_norm": 2.6578,
+                "width_norm": 1.9782
+              }
+            }
+          }
+        },
+        {
+          "dataset": "california_housing",
+          "domain": "Real Estate",
+          "n_rows": 6000,
+          "n_features": 9,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.8955,
+                "is_norm": 2.601,
+                "width_norm": 1.6189
+              },
+              "90": {
+                "cov": 0.8162,
+                "is_norm": 2.039,
+                "width_norm": 1.2451
+              },
+              "80": {
+                "cov": 0.7068,
+                "is_norm": 1.5866,
+                "width_norm": 0.9047
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.95,
+                "is_norm": 2.9801,
+                "width_norm": 1.9863
+              },
+              "90": {
+                "cov": 0.898,
+                "is_norm": 2.3033,
+                "width_norm": 1.3651
+              },
+              "80": {
+                "cov": 0.7923,
+                "is_norm": 1.7067,
+                "width_norm": 0.8839
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.951,
+                "is_norm": 2.5046,
+                "width_norm": 1.866
+              },
+              "90": {
+                "cov": 0.9,
+                "is_norm": 1.9924,
+                "width_norm": 1.4127
+              },
+              "80": {
+                "cov": 0.7977,
+                "is_norm": 1.569,
+                "width_norm": 1.0133
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.9533,
+                "is_norm": 2.4878,
+                "width_norm": 1.9017
+              },
+              "90": {
+                "cov": 0.9012,
+                "is_norm": 1.99,
+                "width_norm": 1.4546
+              },
+              "80": {
+                "cov": 0.797,
+                "is_norm": 1.5751,
+                "width_norm": 1.0511
+              }
+            }
+          }
+        },
+        {
+          "dataset": "abalone",
+          "domain": "Biology",
+          "n_rows": 4177,
+          "n_features": 8,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.8918,
+                "is_norm": 3.5444,
+                "width_norm": 2.0372
+              },
+              "90": {
+                "cov": 0.8341,
+                "is_norm": 2.8627,
+                "width_norm": 1.6544
+              },
+              "80": {
+                "cov": 0.7252,
+                "is_norm": 2.2502,
+                "width_norm": 1.2634
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.9447,
+                "is_norm": 4.2562,
+                "width_norm": 2.8687
+              },
+              "90": {
+                "cov": 0.8918,
+                "is_norm": 3.3665,
+                "width_norm": 2.0282
+              },
+              "80": {
+                "cov": 0.7931,
+                "is_norm": 2.5064,
+                "width_norm": 1.3387
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.9524,
+                "is_norm": 3.3932,
+                "width_norm": 2.5436
+              },
+              "90": {
+                "cov": 0.8994,
+                "is_norm": 2.7956,
+                "width_norm": 1.9329
+              },
+              "80": {
+                "cov": 0.796,
+                "is_norm": 2.2245,
+                "width_norm": 1.4296
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.9543,
+                "is_norm": 3.4004,
+                "width_norm": 2.6147
+              },
+              "90": {
+                "cov": 0.9014,
+                "is_norm": 2.7967,
+                "width_norm": 1.9779
+              },
+              "80": {
+                "cov": 0.7939,
+                "is_norm": 2.2313,
+                "width_norm": 1.4459
+              }
+            }
+          }
+        },
+        {
+          "dataset": "bike_sharing_demand",
+          "domain": "Mobility",
+          "n_rows": 6000,
+          "n_features": 12,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.8837,
+                "is_norm": 1.6217,
+                "width_norm": 1.1494
+              },
+              "90": {
+                "cov": 0.8188,
+                "is_norm": 1.2368,
+                "width_norm": 0.9083
+              },
+              "80": {
+                "cov": 0.7138,
+                "is_norm": 0.9416,
+                "width_norm": 0.6711
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.949,
+                "is_norm": 1.8568,
+                "width_norm": 1.2695
+              },
+              "90": {
+                "cov": 0.896,
+                "is_norm": 1.4623,
+                "width_norm": 0.894
+              },
+              "80": {
+                "cov": 0.7997,
+                "is_norm": 1.0918,
+                "width_norm": 0.567
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.9507,
+                "is_norm": 1.5658,
+                "width_norm": 1.288
+              },
+              "90": {
+                "cov": 0.9047,
+                "is_norm": 1.2147,
+                "width_norm": 0.9877
+              },
+              "80": {
+                "cov": 0.8022,
+                "is_norm": 0.9345,
+                "width_norm": 0.712
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.9497,
+                "is_norm": 1.5466,
+                "width_norm": 1.3363
+              },
+              "90": {
+                "cov": 0.8998,
+                "is_norm": 1.2163,
+                "width_norm": 1.0419
+              },
+              "80": {
+                "cov": 0.7902,
+                "is_norm": 0.9428,
+                "width_norm": 0.7623
+              }
+            }
+          }
+        },
+        {
+          "dataset": "red_wine_quality",
+          "domain": "Food/Chem",
+          "n_rows": 1599,
+          "n_features": 11,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.8737,
+                "is_norm": 4.226,
+                "width_norm": 2.2072
+              },
+              "90": {
+                "cov": 0.8374,
+                "is_norm": 3.2898,
+                "width_norm": 1.9771
+              },
+              "80": {
+                "cov": 0.7918,
+                "is_norm": 2.6459,
+                "width_norm": 1.7146
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.96,
+                "is_norm": 4.383,
+                "width_norm": 2.7942
+              },
+              "90": {
+                "cov": 0.9312,
+                "is_norm": 3.4427,
+                "width_norm": 2.5048
+              },
+              "80": {
+                "cov": 0.8974,
+                "is_norm": 2.9356,
+                "width_norm": 2.4236
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.955,
+                "is_norm": 4.0528,
+                "width_norm": 3.1704
+              },
+              "90": {
+                "cov": 0.9131,
+                "is_norm": 3.285,
+                "width_norm": 2.2255
+              },
+              "80": {
+                "cov": 0.8149,
+                "is_norm": 2.6433,
+                "width_norm": 1.745
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.9525,
+                "is_norm": 4.1568,
+                "width_norm": 3.2121
+              },
+              "90": {
+                "cov": 0.9125,
+                "is_norm": 3.2953,
+                "width_norm": 2.2233
+              },
+              "80": {
+                "cov": 0.8155,
+                "is_norm": 2.6439,
+                "width_norm": 1.7506
+              }
+            }
+          }
+        },
+        {
+          "dataset": "white_wine_quality",
+          "domain": "Food/Chem",
+          "n_rows": 6000,
+          "n_features": 21,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.9,
+                "is_norm": 1.6924,
+                "width_norm": 1.4562
+              },
+              "90": {
+                "cov": 0.7977,
+                "is_norm": 0.6081,
+                "width_norm": 0.3821
+              },
+              "80": {
+                "cov": 0.6902,
+                "is_norm": 0.4935,
+                "width_norm": 0.2982
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.9477,
+                "is_norm": 1.2855,
+                "width_norm": 0.7132
+              },
+              "90": {
+                "cov": 0.8998,
+                "is_norm": 0.9405,
+                "width_norm": 0.5002
+              },
+              "80": {
+                "cov": 0.798,
+                "is_norm": 0.6674,
+                "width_norm": 0.3221
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.9507,
+                "is_norm": 1.6715,
+                "width_norm": 1.5138
+              },
+              "90": {
+                "cov": 0.8968,
+                "is_norm": 0.5932,
+                "width_norm": 0.4325
+              },
+              "80": {
+                "cov": 0.7912,
+                "is_norm": 0.4867,
+                "width_norm": 0.3337
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.9513,
+                "is_norm": 1.6938,
+                "width_norm": 1.5415
+              },
+              "90": {
+                "cov": 0.8998,
+                "is_norm": 0.5991,
+                "width_norm": 0.4485
+              },
+              "80": {
+                "cov": 0.7968,
+                "is_norm": 0.4937,
+                "width_norm": 0.35
+              }
+            }
+          }
+        },
+        {
+          "dataset": "cpu_activity",
+          "domain": "Systems/Cloud",
+          "n_rows": 6000,
+          "n_features": 9,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.8917,
+                "is_norm": 3.0788,
+                "width_norm": 2.4511
+              },
+              "90": {
+                "cov": 0.8257,
+                "is_norm": 2.7515,
+                "width_norm": 2.1479
+              },
+              "80": {
+                "cov": 0.7145,
+                "is_norm": 2.3754,
+                "width_norm": 1.7443
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.9493,
+                "is_norm": 4.268,
+                "width_norm": 3.5066
+              },
+              "90": {
+                "cov": 0.8938,
+                "is_norm": 3.7273,
+                "width_norm": 2.8101
+              },
+              "80": {
+                "cov": 0.7953,
+                "is_norm": 3.0504,
+                "width_norm": 1.9115
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.9517,
+                "is_norm": 3.0181,
+                "width_norm": 2.6175
+              },
+              "90": {
+                "cov": 0.9002,
+                "is_norm": 2.7181,
+                "width_norm": 2.2615
+              },
+              "80": {
+                "cov": 0.8058,
+                "is_norm": 2.3588,
+                "width_norm": 1.839
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.9507,
+                "is_norm": 3.0172,
+                "width_norm": 2.6084
+              },
+              "90": {
+                "cov": 0.9032,
+                "is_norm": 2.7158,
+                "width_norm": 2.2672
+              },
+              "80": {
+                "cov": 0.8055,
+                "is_norm": 2.3584,
+                "width_norm": 1.8469
+              }
+            }
+          }
+        },
+        {
+          "dataset": "kin8nm",
+          "domain": "Robotics",
+          "n_rows": 6000,
+          "n_features": 14,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.9115,
+                "is_norm": 1.6925,
+                "width_norm": 1.4964
+              },
+              "90": {
+                "cov": 0.8663,
+                "is_norm": 1.2058,
+                "width_norm": 1.0421
+              },
+              "80": {
+                "cov": 0.7648,
+                "is_norm": 0.749,
+                "width_norm": 0.6056
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.9473,
+                "is_norm": 1.1468,
+                "width_norm": 0.6974
+              },
+              "90": {
+                "cov": 0.8965,
+                "is_norm": 0.8738,
+                "width_norm": 0.504
+              },
+              "80": {
+                "cov": 0.7968,
+                "is_norm": 0.6427,
+                "width_norm": 0.3306
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.954,
+                "is_norm": 1.677,
+                "width_norm": 1.5686
+              },
+              "90": {
+                "cov": 0.909,
+                "is_norm": 1.2016,
+                "width_norm": 1.0844
+              },
+              "80": {
+                "cov": 0.8083,
+                "is_norm": 0.7478,
+                "width_norm": 0.6284
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.954,
+                "is_norm": 1.6757,
+                "width_norm": 1.5674
+              },
+              "90": {
+                "cov": 0.9118,
+                "is_norm": 1.2015,
+                "width_norm": 1.0922
+              },
+              "80": {
+                "cov": 0.8103,
+                "is_norm": 0.7511,
+                "width_norm": 0.6386
+              }
+            }
+          }
+        },
+        {
+          "dataset": "superconductivity",
+          "domain": "Physics",
+          "n_rows": 6000,
+          "n_features": 8,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.8613,
+                "is_norm": 3.2733,
+                "width_norm": 2.1511
+              },
+              "90": {
+                "cov": 0.7887,
+                "is_norm": 2.6814,
+                "width_norm": 1.7349
+              },
+              "80": {
+                "cov": 0.6673,
+                "is_norm": 2.0894,
+                "width_norm": 1.2853
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.9492,
+                "is_norm": 2.6719,
+                "width_norm": 2.1378
+              },
+              "90": {
+                "cov": 0.8938,
+                "is_norm": 2.2968,
+                "width_norm": 1.7262
+              },
+              "80": {
+                "cov": 0.787,
+                "is_norm": 1.9128,
+                "width_norm": 1.289
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.9508,
+                "is_norm": 2.9415,
+                "width_norm": 2.5894
+              },
+              "90": {
+                "cov": 0.8992,
+                "is_norm": 2.4935,
+                "width_norm": 2.1045
+              },
+              "80": {
+                "cov": 0.8033,
+                "is_norm": 2.0031,
+                "width_norm": 1.5701
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.9507,
+                "is_norm": 2.9334,
+                "width_norm": 2.5978
+              },
+              "90": {
+                "cov": 0.9012,
+                "is_norm": 2.4882,
+                "width_norm": 2.1105
+              },
+              "80": {
+                "cov": 0.8005,
+                "is_norm": 2.0066,
+                "width_norm": 1.5874
+              }
+            }
+          }
+        },
+        {
+          "dataset": "house_16H",
+          "domain": "Real Estate",
+          "n_rows": 6000,
+          "n_features": 6,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.9112,
+                "is_norm": 4.5361,
+                "width_norm": 2.4814
+              },
+              "90": {
+                "cov": 0.8568,
+                "is_norm": 3.4327,
+                "width_norm": 1.9912
+              },
+              "80": {
+                "cov": 0.7558,
+                "is_norm": 2.6182,
+                "width_norm": 1.4818
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.9533,
+                "is_norm": 5.1554,
+                "width_norm": 3.0464
+              },
+              "90": {
+                "cov": 0.9025,
+                "is_norm": 3.8433,
+                "width_norm": 2.216
+              },
+              "80": {
+                "cov": 0.8047,
+                "is_norm": 2.826,
+                "width_norm": 1.5405
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.9512,
+                "is_norm": 4.4468,
+                "width_norm": 2.7875
+              },
+              "90": {
+                "cov": 0.9002,
+                "is_norm": 3.4022,
+                "width_norm": 2.1693
+              },
+              "80": {
+                "cov": 0.8075,
+                "is_norm": 2.6092,
+                "width_norm": 1.6091
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.9517,
+                "is_norm": 4.4695,
+                "width_norm": 2.8678
+              },
+              "90": {
+                "cov": 0.9028,
+                "is_norm": 3.4155,
+                "width_norm": 2.2271
+              },
+              "80": {
+                "cov": 0.8073,
+                "is_norm": 2.6197,
+                "width_norm": 1.6489
+              }
+            }
+          }
+        },
+        {
+          "dataset": "diamonds",
+          "domain": "Retail/Pricing",
+          "n_rows": 6000,
+          "n_features": 81,
+          "metrics": {
+            "Raw_QGBDT": {
+              "95": {
+                "cov": 0.8877,
+                "is_norm": 1.7733,
+                "width_norm": 1.4045
+              },
+              "90": {
+                "cov": 0.828,
+                "is_norm": 1.4449,
+                "width_norm": 1.1179
+              },
+              "80": {
+                "cov": 0.7063,
+                "is_norm": 1.1563,
+                "width_norm": 0.8282
+              }
+            },
+            "SplitCP": {
+              "95": {
+                "cov": 0.9517,
+                "is_norm": 2.2964,
+                "width_norm": 1.7258
+              },
+              "90": {
+                "cov": 0.9033,
+                "is_norm": 1.8693,
+                "width_norm": 1.2591
+              },
+              "80": {
+                "cov": 0.8103,
+                "is_norm": 1.4122,
+                "width_norm": 0.7705
+              }
+            },
+            "CQR": {
+              "95": {
+                "cov": 0.9535,
+                "is_norm": 1.7419,
+                "width_norm": 1.4881
+              },
+              "90": {
+                "cov": 0.9038,
+                "is_norm": 1.4302,
+                "width_norm": 1.1732
+              },
+              "80": {
+                "cov": 0.8072,
+                "is_norm": 1.1466,
+                "width_norm": 0.8821
+              }
+            },
+            "ScaledCQR": {
+              "95": {
+                "cov": 0.9517,
+                "is_norm": 1.7318,
+                "width_norm": 1.5085
+              },
+              "90": {
+                "cov": 0.9032,
+                "is_norm": 1.4262,
+                "width_norm": 1.2103
+              },
+              "80": {
+                "cov": 0.8105,
+                "is_norm": 1.148,
+                "width_norm": 0.9231
+              }
+            }
+          }
+        }
+      ],
+      "ctabfm_mini_v0_ood": {
+        "model": "CTabFM-Mini v0 (8.58M, 100% synthetic zero-leak SCM prior)",
+        "n_tasks": 9,
+        "raw_cov90": 0.8952,
+        "scaled_cqr_cov90": 0.9017,
+        "scaled_cqr_width": 2.7375,
+        "mean_nrmse": 0.9123
+      },
+      "ctabfm_base_v2_ood": {
+        "model": "CTabFM-Base v2 (51.96M, 50k steps, 4-family zero-leak prior)",
+        "n_tasks": 5,
+        "scaled_cqr_cov90": 0.9193,
+        "scaled_cqr_width": 2.1553,
+        "mean_nrmse": 0.6143,
+        "nrmse_vs_v1_pct": -6.3
+      },
+      "ctabfm_base_v25_ood": {
+        "model": "CTabFM-Base v2.5 (51.96M, +24k steps, 6-family zero-leak SCM prior, K=16)",
+        "n_tasks_core5": 5,
+        "n_tasks_all7": 7,
+        "scaled_cqr_cov90": 0.9261,
+        "mean_nrmse_all7": 0.5527,
+        "mean_nrmse_core5": 0.5168,
+        "causality_q2q_fp32_diff": 0.0
+      }
+    },
+    "pillar3_tsfm_summary": {
+      "title": "Pillar 3 \u00b7 Time-Series Foundation Models (FM-ConformalBench v1.3 \u00b7 1,008 Datasets)",
+      "n_ucfb_v1": 336,
+      "n_postcutoff_v2": 185,
+      "n_total": 1008,
+      "headline": "Across 1,008 unique canonical datasets (336 UCFB + 672 strict post-cutoff, zero BOOM duplication) and 8 strictly causal TSFMs (Google TimesFM-3.0, Amazon Chronos-3-Base with cross_learning=False, Forecasting Co. t0-gamma 256M, NX-AI TiRex-35M, Amazon Chronos-2 & Chronos-Bolt, and 100% zero-leak CTSFM-Large v9 / v8), raw TSFMs fail per-dataset 95% calibration on 12.5%\u201361.2% of datasets; strictly causal Online ACI-CQR cuts miscalibration by 71%\u201388% across all 8 architectures (to 3.1%\u20137.4%), while training-free CEP_C23_7P ranks #1 overall across all 1,008 datasets (0.6031 rel WIS, 0 faults) and all 672 strict post-cutoff datasets (0.6280 rel WIS).",
+      "postcutoff_v2": {
+        "timesfm_3_0": {
+          "n_datasets": 185,
+          "faults": 0,
+          "mase_pil_gm": 0.6943,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6567,
+              "cov95": 0.9271,
+              "pct_off5pp_95": 30.8,
+              "cov80": 0.8021,
+              "pct_off5pp_80": 54.1
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6632,
+              "cov95": 0.9531,
+              "pct_off5pp_95": 14.6,
+              "cov80": 0.8012,
+              "pct_off5pp_80": 41.1
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6911,
+              "cov95": 0.9568,
+              "pct_off5pp_95": 16.8,
+              "cov80": 0.807,
+              "pct_off5pp_80": 41.1
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7186,
+              "cov95": 0.9569,
+              "pct_off5pp_95": 8.1,
+              "cov80": 0.8105,
+              "pct_off5pp_80": 17.3
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 28,
+              "rel_wis_gm": 0.6916,
+              "mase_gm": 1.0745,
+              "cov95": 0.9551
+            },
+            "P2_Mobility_Traffic": {
+              "n": 20,
+              "rel_wis_gm": 0.6743,
+              "mase_gm": 0.6276,
+              "cov95": 0.971
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 23,
+              "rel_wis_gm": 0.7586,
+              "mase_gm": 0.8575,
+              "cov95": 0.9426
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 53,
+              "rel_wis_gm": 0.6627,
+              "mase_gm": 0.6817,
+              "cov95": 0.9643
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 25,
+              "rel_wis_gm": 0.5104,
+              "mase_gm": 0.4053,
+              "cov95": 0.9588
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 36,
+              "rel_wis_gm": 0.9105,
+              "mase_gm": 0.7009,
+              "cov95": 0.9467
+            }
+          }
+        },
+        "chronos_3_base": {
+          "n_datasets": 185,
+          "faults": 1,
+          "mase_pil_gm": 0.6175,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6608,
+              "cov95": 0.9875,
+              "pct_off5pp_95": 69.7,
+              "cov80": 0.8484,
+              "pct_off5pp_80": 57.3
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6354,
+              "cov95": 0.9515,
+              "pct_off5pp_95": 27.0,
+              "cov80": 0.8232,
+              "pct_off5pp_80": 54.6
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6436,
+              "cov95": 0.9461,
+              "pct_off5pp_95": 21.6,
+              "cov80": 0.8247,
+              "pct_off5pp_80": 53.5
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6634,
+              "cov95": 0.9508,
+              "pct_off5pp_95": 11.9,
+              "cov80": 0.8283,
+              "pct_off5pp_80": 24.3
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 28,
+              "rel_wis_gm": 0.8284,
+              "mase_gm": 1.2786,
+              "cov95": 0.9416
+            },
+            "P2_Mobility_Traffic": {
+              "n": 20,
+              "rel_wis_gm": 0.5437,
+              "mase_gm": 0.4725,
+              "cov95": 0.9698
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 23,
+              "rel_wis_gm": 0.7572,
+              "mase_gm": 0.8335,
+              "cov95": 0.9431
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 53,
+              "rel_wis_gm": 0.5687,
+              "mase_gm": 0.5493,
+              "cov95": 0.9298
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 25,
+              "rel_wis_gm": 0.4131,
+              "mase_gm": 0.2881,
+              "cov95": 0.96
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 36,
+              "rel_wis_gm": 0.8871,
+              "mase_gm": 0.6958,
+              "cov95": 0.9526
+            }
+          }
+        },
+        "t0_gamma": {
+          "n_datasets": 185,
+          "faults": 0,
+          "mase_pil_gm": 0.7006,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6628,
+              "cov95": 0.9606,
+              "pct_off5pp_95": 18.4,
+              "cov80": 0.785,
+              "pct_off5pp_80": 50.3
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6655,
+              "cov95": 0.9463,
+              "pct_off5pp_95": 9.7,
+              "cov80": 0.7896,
+              "pct_off5pp_80": 43.2
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6803,
+              "cov95": 0.9497,
+              "pct_off5pp_95": 12.4,
+              "cov80": 0.7998,
+              "pct_off5pp_80": 41.1
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7053,
+              "cov95": 0.9521,
+              "pct_off5pp_95": 7.0,
+              "cov80": 0.8065,
+              "pct_off5pp_80": 11.9
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 28,
+              "rel_wis_gm": 0.8157,
+              "mase_gm": 1.2918,
+              "cov95": 0.9511
+            },
+            "P2_Mobility_Traffic": {
+              "n": 20,
+              "rel_wis_gm": 0.6005,
+              "mase_gm": 0.6016,
+              "cov95": 0.9554
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 23,
+              "rel_wis_gm": 0.7863,
+              "mase_gm": 0.9079,
+              "cov95": 0.9556
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 53,
+              "rel_wis_gm": 0.6137,
+              "mase_gm": 0.651,
+              "cov95": 0.9468
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 25,
+              "rel_wis_gm": 0.4624,
+              "mase_gm": 0.3578,
+              "cov95": 0.947
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 36,
+              "rel_wis_gm": 0.9074,
+              "mase_gm": 0.7197,
+              "cov95": 0.9479
+            }
+          }
+        },
+        "tirex_35m": {
+          "n_datasets": 185,
+          "faults": 0,
+          "mase_pil_gm": 0.7425,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7001,
+              "cov95": 0.9329,
+              "pct_off5pp_95": 23.8,
+              "cov80": 0.8112,
+              "pct_off5pp_80": 53.0
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7038,
+              "cov95": 0.9465,
+              "pct_off5pp_95": 15.1,
+              "cov80": 0.7918,
+              "pct_off5pp_80": 39.5
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7258,
+              "cov95": 0.9531,
+              "pct_off5pp_95": 14.1,
+              "cov80": 0.8023,
+              "pct_off5pp_80": 41.1
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7567,
+              "cov95": 0.9547,
+              "pct_off5pp_95": 6.5,
+              "cov80": 0.8048,
+              "pct_off5pp_80": 15.1
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 28,
+              "rel_wis_gm": 0.8164,
+              "mase_gm": 1.3131,
+              "cov95": 0.9451
+            },
+            "P2_Mobility_Traffic": {
+              "n": 20,
+              "rel_wis_gm": 0.6855,
+              "mase_gm": 0.6635,
+              "cov95": 0.9585
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 23,
+              "rel_wis_gm": 0.791,
+              "mase_gm": 0.9148,
+              "cov95": 0.9514
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 53,
+              "rel_wis_gm": 0.6973,
+              "mase_gm": 0.7224,
+              "cov95": 0.9585
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 25,
+              "rel_wis_gm": 0.499,
+              "mase_gm": 0.3888,
+              "cov95": 0.9569
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 36,
+              "rel_wis_gm": 0.9491,
+              "mase_gm": 0.7485,
+              "cov95": 0.9468
+            }
+          }
+        },
+        "ctsfm_large_v6_ood": {
+          "n_datasets": 185,
+          "faults": 0,
+          "mase_pil_gm": 0.8524,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.8397,
+              "cov95": 0.8748,
+              "pct_off5pp_95": 48.1,
+              "cov80": 0.6994,
+              "pct_off5pp_80": 74.1
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.8224,
+              "cov95": 0.9489,
+              "pct_off5pp_95": 19.5,
+              "cov80": 0.8039,
+              "pct_off5pp_80": 48.6
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.9269,
+              "cov95": 0.95,
+              "pct_off5pp_95": 20.5,
+              "cov80": 0.8101,
+              "pct_off5pp_80": 48.6
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.9596,
+              "cov95": 0.9559,
+              "pct_off5pp_95": 10.8,
+              "cov80": 0.8197,
+              "pct_off5pp_80": 27.0
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 28,
+              "rel_wis_gm": 0.833,
+              "mase_gm": 1.2451,
+              "cov95": 0.9507
+            },
+            "P2_Mobility_Traffic": {
+              "n": 20,
+              "rel_wis_gm": 0.8608,
+              "mase_gm": 0.7688,
+              "cov95": 0.9607
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 23,
+              "rel_wis_gm": 0.9789,
+              "mase_gm": 0.9487,
+              "cov95": 0.9266
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 53,
+              "rel_wis_gm": 0.8941,
+              "mase_gm": 0.838,
+              "cov95": 0.9558
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 25,
+              "rel_wis_gm": 0.915,
+              "mase_gm": 0.6227,
+              "cov95": 0.963
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 36,
+              "rel_wis_gm": 1.1043,
+              "mase_gm": 0.8096,
+              "cov95": 0.9406
+            }
+          }
+        },
+        "ctsfm_base_v5_ood": {
+          "n_datasets": 185,
+          "faults": 0,
+          "mase_pil_gm": 0.7898,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7682,
+              "cov95": 0.8844,
+              "pct_off5pp_95": 45.9,
+              "cov80": 0.712,
+              "pct_off5pp_80": 77.3
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7485,
+              "cov95": 0.9416,
+              "pct_off5pp_95": 24.3,
+              "cov80": 0.7811,
+              "pct_off5pp_80": 49.2
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7887,
+              "cov95": 0.9432,
+              "pct_off5pp_95": 27.0,
+              "cov80": 0.7932,
+              "pct_off5pp_80": 53.5
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8188,
+              "cov95": 0.9528,
+              "pct_off5pp_95": 11.4,
+              "cov80": 0.8124,
+              "pct_off5pp_80": 27.6
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 28,
+              "rel_wis_gm": 0.783,
+              "mase_gm": 1.1534,
+              "cov95": 0.9469
+            },
+            "P2_Mobility_Traffic": {
+              "n": 20,
+              "rel_wis_gm": 0.7709,
+              "mase_gm": 0.7583,
+              "cov95": 0.964
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 23,
+              "rel_wis_gm": 0.8327,
+              "mase_gm": 0.9004,
+              "cov95": 0.9161
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 53,
+              "rel_wis_gm": 0.7418,
+              "mase_gm": 0.7912,
+              "cov95": 0.9466
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 25,
+              "rel_wis_gm": 0.7126,
+              "mase_gm": 0.5298,
+              "cov95": 0.9482
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 36,
+              "rel_wis_gm": 0.9062,
+              "mase_gm": 0.7355,
+              "cov95": 0.9376
+            }
+          }
+        },
+        "chronos_2": {
+          "n_datasets": 185,
+          "faults": 0,
+          "mase_pil_gm": 0.8146,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7791,
+              "cov95": 0.9719,
+              "pct_off5pp_95": 29.7,
+              "cov80": 0.8066,
+              "pct_off5pp_80": 61.1
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7698,
+              "cov95": 0.9449,
+              "pct_off5pp_95": 17.3,
+              "cov80": 0.7926,
+              "pct_off5pp_80": 43.8
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7916,
+              "cov95": 0.9488,
+              "pct_off5pp_95": 13.5,
+              "cov80": 0.8023,
+              "pct_off5pp_80": 44.3
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8334,
+              "cov95": 0.9528,
+              "pct_off5pp_95": 7.0,
+              "cov80": 0.8089,
+              "pct_off5pp_80": 21.6
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 28,
+              "rel_wis_gm": 0.872,
+              "mase_gm": 1.4139,
+              "cov95": 0.9535
+            },
+            "P2_Mobility_Traffic": {
+              "n": 20,
+              "rel_wis_gm": 0.7056,
+              "mase_gm": 0.6985,
+              "cov95": 0.961
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 23,
+              "rel_wis_gm": 0.9164,
+              "mase_gm": 1.0383,
+              "cov95": 0.942
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 53,
+              "rel_wis_gm": 0.801,
+              "mase_gm": 0.851,
+              "cov95": 0.9475
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 25,
+              "rel_wis_gm": 0.5535,
+              "mase_gm": 0.43,
+              "cov95": 0.9478
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 36,
+              "rel_wis_gm": 0.9842,
+              "mase_gm": 0.7788,
+              "cov95": 0.9451
+            }
+          }
+        },
+        "chronos_bolt_base": {
+          "n_datasets": 185,
+          "faults": 0,
+          "mase_pil_gm": 0.9855,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.9575,
+              "cov95": 0.9463,
+              "pct_off5pp_95": 33.0,
+              "cov80": 0.8421,
+              "pct_off5pp_80": 63.8
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.9283,
+              "cov95": 0.9446,
+              "pct_off5pp_95": 22.2,
+              "cov80": 0.7933,
+              "pct_off5pp_80": 41.6
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.9442,
+              "cov95": 0.9492,
+              "pct_off5pp_95": 17.8,
+              "cov80": 0.8057,
+              "pct_off5pp_80": 48.6
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.9775,
+              "cov95": 0.954,
+              "pct_off5pp_95": 6.5,
+              "cov80": 0.8097,
+              "pct_off5pp_80": 18.9
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 28,
+              "rel_wis_gm": 0.91,
+              "mase_gm": 1.448,
+              "cov95": 0.9496
+            },
+            "P2_Mobility_Traffic": {
+              "n": 20,
+              "rel_wis_gm": 0.86,
+              "mase_gm": 0.8745,
+              "cov95": 0.9695
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 23,
+              "rel_wis_gm": 1.049,
+              "mase_gm": 1.1914,
+              "cov95": 0.9426
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 53,
+              "rel_wis_gm": 0.948,
+              "mase_gm": 1.0338,
+              "cov95": 0.9493
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 25,
+              "rel_wis_gm": 0.8253,
+              "mase_gm": 0.6574,
+              "cov95": 0.9452
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 36,
+              "rel_wis_gm": 1.1034,
+              "mase_gm": 0.8934,
+              "cov95": 0.9445
+            }
+          }
+        }
+      },
+      "n_postcutoff_total": 672,
+      "all_743": {
+        "timesfm_3_0": {
+          "n_datasets": 743,
+          "faults": 0,
+          "mase_pil_gm": 0.5581,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.5762,
+              "cov95": 0.9242,
+              "pct_off5pp_95": 26.6,
+              "cov80": 0.801,
+              "pct_off5pp_80": 47.2
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.5803,
+              "cov95": 0.952,
+              "pct_off5pp_95": 10.1,
+              "cov80": 0.7973,
+              "pct_off5pp_80": 38.9
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.5928,
+              "cov95": 0.9549,
+              "pct_off5pp_95": 9.2,
+              "cov80": 0.8047,
+              "pct_off5pp_80": 35.9
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6161,
+              "cov95": 0.9541,
+              "pct_off5pp_95": 3.9,
+              "cov80": 0.8068,
+              "pct_off5pp_80": 12.4
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 135,
+              "rel_wis_gm": 0.5584,
+              "mase_gm": 0.6129,
+              "cov95": 0.9534
+            },
+            "P2_Mobility_Traffic": {
+              "n": 95,
+              "rel_wis_gm": 0.6196,
+              "mase_gm": 0.5574,
+              "cov95": 0.9572
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 61,
+              "rel_wis_gm": 0.5163,
+              "mase_gm": 0.5075,
+              "cov95": 0.9558
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 94,
+              "rel_wis_gm": 0.6149,
+              "mase_gm": 0.7539,
+              "cov95": 0.9571
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 56,
+              "rel_wis_gm": 0.5195,
+              "mase_gm": 0.4011,
+              "cov95": 0.9582
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5292,
+              "mase_gm": 0.3659,
+              "cov95": 0.9557
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 148,
+              "rel_wis_gm": 0.8523,
+              "mase_gm": 0.8797,
+              "cov95": 0.9511
+            }
+          }
+        },
+        "chronos_3_base": {
+          "n_datasets": 743,
+          "faults": 1,
+          "mase_pil_gm": 0.5158,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.5943,
+              "cov95": 0.9908,
+              "pct_off5pp_95": 62.0,
+              "cov80": 0.8369,
+              "pct_off5pp_80": 45.8
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.5718,
+              "cov95": 0.9443,
+              "pct_off5pp_95": 18.6,
+              "cov80": 0.8129,
+              "pct_off5pp_80": 40.4
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.5751,
+              "cov95": 0.951,
+              "pct_off5pp_95": 16.0,
+              "cov80": 0.815,
+              "pct_off5pp_80": 38.2
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.5942,
+              "cov95": 0.9545,
+              "pct_off5pp_95": 8.7,
+              "cov80": 0.8158,
+              "pct_off5pp_80": 13.2
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 135,
+              "rel_wis_gm": 0.5494,
+              "mase_gm": 0.5989,
+              "cov95": 0.952
+            },
+            "P2_Mobility_Traffic": {
+              "n": 95,
+              "rel_wis_gm": 0.5617,
+              "mase_gm": 0.5002,
+              "cov95": 0.9608
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 61,
+              "rel_wis_gm": 0.5467,
+              "mase_gm": 0.4913,
+              "cov95": 0.9438
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 94,
+              "rel_wis_gm": 0.5616,
+              "mase_gm": 0.6343,
+              "cov95": 0.9366
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 56,
+              "rel_wis_gm": 0.4849,
+              "mase_gm": 0.3413,
+              "cov95": 0.9568
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5252,
+              "mase_gm": 0.3413,
+              "cov95": 0.9522
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 148,
+              "rel_wis_gm": 0.8618,
+              "mase_gm": 0.8937,
+              "cov95": 0.9523
+            }
+          }
+        },
+        "t0_gamma": {
+          "n_datasets": 743,
+          "faults": 0,
+          "mase_pil_gm": 0.5713,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.589,
+              "cov95": 0.9657,
+              "pct_off5pp_95": 13.3,
+              "cov80": 0.7929,
+              "pct_off5pp_80": 41.5
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.5916,
+              "cov95": 0.9472,
+              "pct_off5pp_95": 10.8,
+              "cov80": 0.794,
+              "pct_off5pp_80": 37.7
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.599,
+              "cov95": 0.9508,
+              "pct_off5pp_95": 9.8,
+              "cov80": 0.8005,
+              "pct_off5pp_80": 35.3
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6221,
+              "cov95": 0.9522,
+              "pct_off5pp_95": 4.0,
+              "cov80": 0.8036,
+              "pct_off5pp_80": 9.3
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 135,
+              "rel_wis_gm": 0.5563,
+              "mase_gm": 0.6188,
+              "cov95": 0.9535
+            },
+            "P2_Mobility_Traffic": {
+              "n": 95,
+              "rel_wis_gm": 0.565,
+              "mase_gm": 0.527,
+              "cov95": 0.9526
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 61,
+              "rel_wis_gm": 0.6041,
+              "mase_gm": 0.6051,
+              "cov95": 0.9531
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 94,
+              "rel_wis_gm": 0.5978,
+              "mase_gm": 0.7571,
+              "cov95": 0.9471
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 56,
+              "rel_wis_gm": 0.5037,
+              "mase_gm": 0.3807,
+              "cov95": 0.9492
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5622,
+              "mase_gm": 0.3883,
+              "cov95": 0.9512
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 148,
+              "rel_wis_gm": 0.8612,
+              "mase_gm": 0.8988,
+              "cov95": 0.9487
+            }
+          }
+        },
+        "tirex_35m": {
+          "n_datasets": 743,
+          "faults": 0,
+          "mase_pil_gm": 0.5962,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6129,
+              "cov95": 0.9254,
+              "pct_off5pp_95": 25.4,
+              "cov80": 0.802,
+              "pct_off5pp_80": 45.1
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6146,
+              "cov95": 0.9492,
+              "pct_off5pp_95": 10.4,
+              "cov80": 0.7954,
+              "pct_off5pp_80": 36.3
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6291,
+              "cov95": 0.9528,
+              "pct_off5pp_95": 9.4,
+              "cov80": 0.8014,
+              "pct_off5pp_80": 34.9
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6577,
+              "cov95": 0.9526,
+              "pct_off5pp_95": 4.0,
+              "cov80": 0.8047,
+              "pct_off5pp_80": 10.8
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 135,
+              "rel_wis_gm": 0.5996,
+              "mase_gm": 0.6675,
+              "cov95": 0.9512
+            },
+            "P2_Mobility_Traffic": {
+              "n": 95,
+              "rel_wis_gm": 0.6336,
+              "mase_gm": 0.5717,
+              "cov95": 0.954
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 61,
+              "rel_wis_gm": 0.6352,
+              "mase_gm": 0.6248,
+              "cov95": 0.9576
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 94,
+              "rel_wis_gm": 0.659,
+              "mase_gm": 0.8185,
+              "cov95": 0.9517
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 56,
+              "rel_wis_gm": 0.5235,
+              "mase_gm": 0.3997,
+              "cov95": 0.9574
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5358,
+              "mase_gm": 0.3767,
+              "cov95": 0.9536
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 148,
+              "rel_wis_gm": 0.8738,
+              "mase_gm": 0.9117,
+              "cov95": 0.9498
+            }
+          }
+        },
+        "chronos_2": {
+          "n_datasets": 743,
+          "faults": 0,
+          "mase_pil_gm": 0.6322,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6664,
+              "cov95": 0.9672,
+              "pct_off5pp_95": 18.7,
+              "cov80": 0.7929,
+              "pct_off5pp_80": 54.2
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6614,
+              "cov95": 0.9432,
+              "pct_off5pp_95": 14.0,
+              "cov80": 0.7928,
+              "pct_off5pp_80": 38.4
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6716,
+              "cov95": 0.9494,
+              "pct_off5pp_95": 11.3,
+              "cov80": 0.7983,
+              "pct_off5pp_80": 40.2
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7058,
+              "cov95": 0.9524,
+              "pct_off5pp_95": 5.0,
+              "cov80": 0.8041,
+              "pct_off5pp_80": 14.3
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 135,
+              "rel_wis_gm": 0.6388,
+              "mase_gm": 0.7134,
+              "cov95": 0.9488
+            },
+            "P2_Mobility_Traffic": {
+              "n": 95,
+              "rel_wis_gm": 0.6187,
+              "mase_gm": 0.5783,
+              "cov95": 0.9574
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 61,
+              "rel_wis_gm": 0.6953,
+              "mase_gm": 0.6563,
+              "cov95": 0.9489
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 94,
+              "rel_wis_gm": 0.731,
+              "mase_gm": 0.9053,
+              "cov95": 0.943
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 56,
+              "rel_wis_gm": 0.5897,
+              "mase_gm": 0.4479,
+              "cov95": 0.949
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5823,
+              "mase_gm": 0.3943,
+              "cov95": 0.9506
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 148,
+              "rel_wis_gm": 0.8929,
+              "mase_gm": 0.9325,
+              "cov95": 0.9478
+            }
+          }
+        },
+        "chronos_bolt_base": {
+          "n_datasets": 743,
+          "faults": 0,
+          "mase_pil_gm": 0.7478,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7844,
+              "cov95": 0.9389,
+              "pct_off5pp_95": 29.6,
+              "cov80": 0.8326,
+              "pct_off5pp_80": 59.1
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7693,
+              "cov95": 0.948,
+              "pct_off5pp_95": 14.1,
+              "cov80": 0.7938,
+              "pct_off5pp_80": 35.9
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7743,
+              "cov95": 0.9533,
+              "pct_off5pp_95": 11.3,
+              "cov80": 0.8029,
+              "pct_off5pp_80": 38.5
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8042,
+              "cov95": 0.9538,
+              "pct_off5pp_95": 5.0,
+              "cov80": 0.8063,
+              "pct_off5pp_80": 12.0
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 135,
+              "rel_wis_gm": 0.6908,
+              "mase_gm": 0.7718,
+              "cov95": 0.9513
+            },
+            "P2_Mobility_Traffic": {
+              "n": 95,
+              "rel_wis_gm": 0.7086,
+              "mase_gm": 0.6612,
+              "cov95": 0.9596
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 61,
+              "rel_wis_gm": 0.8277,
+              "mase_gm": 0.8109,
+              "cov95": 0.9545
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 94,
+              "rel_wis_gm": 0.8393,
+              "mase_gm": 1.0945,
+              "cov95": 0.9503
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 56,
+              "rel_wis_gm": 0.7724,
+              "mase_gm": 0.5949,
+              "cov95": 0.9516
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.6775,
+              "mase_gm": 0.491,
+              "cov95": 0.9568
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 148,
+              "rel_wis_gm": 0.9379,
+              "mase_gm": 0.9884,
+              "cov95": 0.9493
+            }
+          }
+        },
+        "ctsfm_large_v9_ood": {
+          "n_datasets": 743,
+          "faults": 0,
+          "mase_pil_gm": 0.6585,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.691,
+              "cov95": 0.9236,
+              "pct_off5pp_95": 29.2,
+              "cov80": 0.7742,
+              "pct_off5pp_80": 62.4
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6828,
+              "cov95": 0.951,
+              "pct_off5pp_95": 13.9,
+              "cov80": 0.8081,
+              "pct_off5pp_80": 43.3
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7349,
+              "cov95": 0.953,
+              "pct_off5pp_95": 13.6,
+              "cov80": 0.8117,
+              "pct_off5pp_80": 44.7
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7639,
+              "cov95": 0.9551,
+              "pct_off5pp_95": 6.6,
+              "cov80": 0.815,
+              "pct_off5pp_80": 19.4
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 135,
+              "rel_wis_gm": 0.7013,
+              "mase_gm": 0.7307,
+              "cov95": 0.9516
+            },
+            "P2_Mobility_Traffic": {
+              "n": 95,
+              "rel_wis_gm": 0.7873,
+              "mase_gm": 0.6704,
+              "cov95": 0.9649
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 61,
+              "rel_wis_gm": 0.6734,
+              "mase_gm": 0.6262,
+              "cov95": 0.949
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 94,
+              "rel_wis_gm": 0.7221,
+              "mase_gm": 0.8402,
+              "cov95": 0.9518
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 56,
+              "rel_wis_gm": 0.699,
+              "mase_gm": 0.5119,
+              "cov95": 0.9532
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.6182,
+              "mase_gm": 0.421,
+              "cov95": 0.96
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 148,
+              "rel_wis_gm": 0.9974,
+              "mase_gm": 0.9664,
+              "cov95": 0.9414
+            }
+          }
+        },
+        "ctsfm_large_v8_ood": {
+          "n_datasets": 743,
+          "faults": 0,
+          "mase_pil_gm": 0.6568,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6966,
+              "cov95": 0.9527,
+              "pct_off5pp_95": 30.4,
+              "cov80": 0.8126,
+              "pct_off5pp_80": 64.1
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6836,
+              "cov95": 0.9511,
+              "pct_off5pp_95": 15.1,
+              "cov80": 0.8088,
+              "pct_off5pp_80": 45.5
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7403,
+              "cov95": 0.9533,
+              "pct_off5pp_95": 13.9,
+              "cov80": 0.8142,
+              "pct_off5pp_80": 45.0
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7689,
+              "cov95": 0.9553,
+              "pct_off5pp_95": 7.0,
+              "cov80": 0.8163,
+              "pct_off5pp_80": 21.1
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 135,
+              "rel_wis_gm": 0.7082,
+              "mase_gm": 0.7326,
+              "cov95": 0.9502
+            },
+            "P2_Mobility_Traffic": {
+              "n": 95,
+              "rel_wis_gm": 0.7882,
+              "mase_gm": 0.6715,
+              "cov95": 0.9692
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 61,
+              "rel_wis_gm": 0.6786,
+              "mase_gm": 0.6248,
+              "cov95": 0.9506
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 94,
+              "rel_wis_gm": 0.7318,
+              "mase_gm": 0.8455,
+              "cov95": 0.9497
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 56,
+              "rel_wis_gm": 0.7015,
+              "mase_gm": 0.5078,
+              "cov95": 0.9548
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.6261,
+              "mase_gm": 0.4205,
+              "cov95": 0.9596
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 148,
+              "rel_wis_gm": 1.001,
+              "mase_gm": 0.9503,
+              "cov95": 0.9421
+            }
+          }
+        }
+      },
+      "postcutoff_407": {
+        "timesfm_3_0": {
+          "n_datasets": 407,
+          "faults": 0,
+          "mase_pil_gm": 0.6248,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.62,
+              "cov95": 0.9249,
+              "pct_off5pp_95": 25.8,
+              "cov80": 0.7995,
+              "pct_off5pp_80": 49.1
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.625,
+              "cov95": 0.953,
+              "pct_off5pp_95": 10.3,
+              "cov80": 0.7975,
+              "pct_off5pp_80": 38.6
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6433,
+              "cov95": 0.9562,
+              "pct_off5pp_95": 11.1,
+              "cov80": 0.805,
+              "pct_off5pp_80": 36.4
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6699,
+              "cov95": 0.9546,
+              "pct_off5pp_95": 3.9,
+              "cov80": 0.8063,
+              "pct_off5pp_80": 12.3
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 55,
+              "rel_wis_gm": 0.5536,
+              "mase_gm": 0.673,
+              "cov95": 0.9551
+            },
+            "P2_Mobility_Traffic": {
+              "n": 59,
+              "rel_wis_gm": 0.6178,
+              "mase_gm": 0.5701,
+              "cov95": 0.9608
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 30,
+              "rel_wis_gm": 0.7805,
+              "mase_gm": 0.7888,
+              "cov95": 0.9497
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 73,
+              "rel_wis_gm": 0.6314,
+              "mase_gm": 0.7882,
+              "cov95": 0.9566
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 36,
+              "rel_wis_gm": 0.4487,
+              "mase_gm": 0.3682,
+              "cov95": 0.958
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.6347,
+              "mase_gm": 0.4167,
+              "cov95": 0.9587
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 94,
+              "rel_wis_gm": 0.9499,
+              "mase_gm": 1.015,
+              "cov95": 0.9534
+            }
+          }
+        },
+        "chronos_3_base": {
+          "n_datasets": 407,
+          "faults": 1,
+          "mase_pil_gm": 0.5674,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6225,
+              "cov95": 0.9897,
+              "pct_off5pp_95": 63.9,
+              "cov80": 0.841,
+              "pct_off5pp_80": 48.4
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6025,
+              "cov95": 0.9485,
+              "pct_off5pp_95": 18.4,
+              "cov80": 0.8135,
+              "pct_off5pp_80": 43.2
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6072,
+              "cov95": 0.9514,
+              "pct_off5pp_95": 16.2,
+              "cov80": 0.8162,
+              "pct_off5pp_80": 41.3
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6288,
+              "cov95": 0.9537,
+              "pct_off5pp_95": 8.1,
+              "cov80": 0.8171,
+              "pct_off5pp_80": 15.2
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 55,
+              "rel_wis_gm": 0.5745,
+              "mase_gm": 0.6978,
+              "cov95": 0.9452
+            },
+            "P2_Mobility_Traffic": {
+              "n": 59,
+              "rel_wis_gm": 0.5549,
+              "mase_gm": 0.499,
+              "cov95": 0.9652
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 30,
+              "rel_wis_gm": 0.7865,
+              "mase_gm": 0.7778,
+              "cov95": 0.9519
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 73,
+              "rel_wis_gm": 0.5523,
+              "mase_gm": 0.6251,
+              "cov95": 0.9331
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 36,
+              "rel_wis_gm": 0.3898,
+              "mase_gm": 0.2842,
+              "cov95": 0.9569
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.5937,
+              "mase_gm": 0.3855,
+              "cov95": 0.9579
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 94,
+              "rel_wis_gm": 0.9497,
+              "mase_gm": 1.0205,
+              "cov95": 0.9542
+            }
+          }
+        },
+        "t0_gamma": {
+          "n_datasets": 407,
+          "faults": 0,
+          "mase_pil_gm": 0.6221,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.621,
+              "cov95": 0.9647,
+              "pct_off5pp_95": 13.5,
+              "cov80": 0.7901,
+              "pct_off5pp_80": 39.8
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6237,
+              "cov95": 0.947,
+              "pct_off5pp_95": 10.3,
+              "cov80": 0.7915,
+              "pct_off5pp_80": 37.3
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6362,
+              "cov95": 0.952,
+              "pct_off5pp_95": 9.6,
+              "cov80": 0.8009,
+              "pct_off5pp_80": 34.4
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6625,
+              "cov95": 0.9524,
+              "pct_off5pp_95": 3.9,
+              "cov80": 0.8033,
+              "pct_off5pp_80": 9.1
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 55,
+              "rel_wis_gm": 0.5832,
+              "mase_gm": 0.7209,
+              "cov95": 0.9575
+            },
+            "P2_Mobility_Traffic": {
+              "n": 59,
+              "rel_wis_gm": 0.5726,
+              "mase_gm": 0.5434,
+              "cov95": 0.957
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 30,
+              "rel_wis_gm": 0.8041,
+              "mase_gm": 0.8258,
+              "cov95": 0.9575
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 73,
+              "rel_wis_gm": 0.6,
+              "mase_gm": 0.7789,
+              "cov95": 0.9451
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 36,
+              "rel_wis_gm": 0.4233,
+              "mase_gm": 0.3344,
+              "cov95": 0.9507
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.6535,
+              "mase_gm": 0.4184,
+              "cov95": 0.9489
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 94,
+              "rel_wis_gm": 0.9464,
+              "mase_gm": 1.0233,
+              "cov95": 0.9517
+            }
+          }
+        },
+        "tirex_35m": {
+          "n_datasets": 407,
+          "faults": 0,
+          "mase_pil_gm": 0.6498,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6422,
+              "cov95": 0.9297,
+              "pct_off5pp_95": 21.4,
+              "cov80": 0.8064,
+              "pct_off5pp_80": 44.0
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6463,
+              "cov95": 0.9484,
+              "pct_off5pp_95": 10.6,
+              "cov80": 0.7938,
+              "pct_off5pp_80": 35.6
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6638,
+              "cov95": 0.9531,
+              "pct_off5pp_95": 9.3,
+              "cov80": 0.8022,
+              "pct_off5pp_80": 35.1
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6956,
+              "cov95": 0.9527,
+              "pct_off5pp_95": 3.7,
+              "cov80": 0.803,
+              "pct_off5pp_80": 11.3
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 55,
+              "rel_wis_gm": 0.6218,
+              "mase_gm": 0.7646,
+              "cov95": 0.95
+            },
+            "P2_Mobility_Traffic": {
+              "n": 59,
+              "rel_wis_gm": 0.6249,
+              "mase_gm": 0.5831,
+              "cov95": 0.9566
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 30,
+              "rel_wis_gm": 0.8078,
+              "mase_gm": 0.8302,
+              "cov95": 0.9536
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 73,
+              "rel_wis_gm": 0.6582,
+              "mase_gm": 0.8403,
+              "cov95": 0.9527
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 36,
+              "rel_wis_gm": 0.4507,
+              "mase_gm": 0.3582,
+              "cov95": 0.9548
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.6316,
+              "mase_gm": 0.4209,
+              "cov95": 0.954
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 94,
+              "rel_wis_gm": 0.9662,
+              "mase_gm": 1.0427,
+              "cov95": 0.9517
+            }
+          }
+        },
+        "chronos_2": {
+          "n_datasets": 407,
+          "faults": 0,
+          "mase_pil_gm": 0.6976,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7029,
+              "cov95": 0.9699,
+              "pct_off5pp_95": 19.9,
+              "cov80": 0.7972,
+              "pct_off5pp_80": 54.3
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6997,
+              "cov95": 0.9433,
+              "pct_off5pp_95": 12.8,
+              "cov80": 0.7945,
+              "pct_off5pp_80": 36.9
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7159,
+              "cov95": 0.95,
+              "pct_off5pp_95": 10.1,
+              "cov80": 0.8034,
+              "pct_off5pp_80": 39.6
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7534,
+              "cov95": 0.9523,
+              "pct_off5pp_95": 4.7,
+              "cov80": 0.8051,
+              "pct_off5pp_80": 15.2
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 55,
+              "rel_wis_gm": 0.6628,
+              "mase_gm": 0.8254,
+              "cov95": 0.9521
+            },
+            "P2_Mobility_Traffic": {
+              "n": 59,
+              "rel_wis_gm": 0.6212,
+              "mase_gm": 0.5874,
+              "cov95": 0.9576
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 30,
+              "rel_wis_gm": 0.9123,
+              "mase_gm": 0.9238,
+              "cov95": 0.9443
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 73,
+              "rel_wis_gm": 0.7472,
+              "mase_gm": 0.9554,
+              "cov95": 0.9436
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 36,
+              "rel_wis_gm": 0.4973,
+              "mase_gm": 0.3985,
+              "cov95": 0.9526
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.6962,
+              "mase_gm": 0.4393,
+              "cov95": 0.9521
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 94,
+              "rel_wis_gm": 0.9917,
+              "mase_gm": 1.0731,
+              "cov95": 0.9486
+            }
+          }
+        },
+        "chronos_bolt_base": {
+          "n_datasets": 407,
+          "faults": 0,
+          "mase_pil_gm": 0.8232,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.8254,
+              "cov95": 0.9426,
+              "pct_off5pp_95": 24.3,
+              "cov80": 0.8338,
+              "pct_off5pp_80": 56.5
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.8119,
+              "cov95": 0.947,
+              "pct_off5pp_95": 13.8,
+              "cov80": 0.7932,
+              "pct_off5pp_80": 35.9
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.8203,
+              "cov95": 0.9518,
+              "pct_off5pp_95": 12.3,
+              "cov80": 0.805,
+              "pct_off5pp_80": 39.8
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.853,
+              "cov95": 0.9531,
+              "pct_off5pp_95": 4.2,
+              "cov80": 0.8057,
+              "pct_off5pp_80": 12.5
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 55,
+              "rel_wis_gm": 0.7163,
+              "mase_gm": 0.8926,
+              "cov95": 0.9515
+            },
+            "P2_Mobility_Traffic": {
+              "n": 59,
+              "rel_wis_gm": 0.7085,
+              "mase_gm": 0.6766,
+              "cov95": 0.9613
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 30,
+              "rel_wis_gm": 1.021,
+              "mase_gm": 1.0353,
+              "cov95": 0.9459
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 73,
+              "rel_wis_gm": 0.8549,
+              "mase_gm": 1.1583,
+              "cov95": 0.9472
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 36,
+              "rel_wis_gm": 0.6918,
+              "mase_gm": 0.5665,
+              "cov95": 0.9456
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.7699,
+              "mase_gm": 0.5392,
+              "cov95": 0.9575
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 94,
+              "rel_wis_gm": 1.0596,
+              "mase_gm": 1.158,
+              "cov95": 0.9504
+            }
+          }
+        },
+        "ctsfm_large_v9_ood": {
+          "n_datasets": 407,
+          "faults": 0,
+          "mase_pil_gm": 0.717,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7284,
+              "cov95": 0.9179,
+              "pct_off5pp_95": 31.0,
+              "cov80": 0.7658,
+              "pct_off5pp_80": 67.1
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7195,
+              "cov95": 0.9489,
+              "pct_off5pp_95": 13.8,
+              "cov80": 0.807,
+              "pct_off5pp_80": 45.0
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7746,
+              "cov95": 0.9496,
+              "pct_off5pp_95": 14.5,
+              "cov80": 0.8106,
+              "pct_off5pp_80": 46.4
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8114,
+              "cov95": 0.9537,
+              "pct_off5pp_95": 6.1,
+              "cov80": 0.8149,
+              "pct_off5pp_80": 24.1
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 55,
+              "rel_wis_gm": 0.7087,
+              "mase_gm": 0.8345,
+              "cov95": 0.9455
+            },
+            "P2_Mobility_Traffic": {
+              "n": 59,
+              "rel_wis_gm": 0.7743,
+              "mase_gm": 0.6763,
+              "cov95": 0.9629
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 30,
+              "rel_wis_gm": 0.9229,
+              "mase_gm": 0.8168,
+              "cov95": 0.9325
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 73,
+              "rel_wis_gm": 0.7143,
+              "mase_gm": 0.8362,
+              "cov95": 0.9496
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 36,
+              "rel_wis_gm": 0.6116,
+              "mase_gm": 0.4857,
+              "cov95": 0.9478
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.7007,
+              "mase_gm": 0.4625,
+              "cov95": 0.9618
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 94,
+              "rel_wis_gm": 1.0793,
+              "mase_gm": 1.1246,
+              "cov95": 0.9422
+            }
+          }
+        },
+        "ctsfm_large_v8_ood": {
+          "n_datasets": 407,
+          "faults": 0,
+          "mase_pil_gm": 0.7156,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7326,
+              "cov95": 0.9504,
+              "pct_off5pp_95": 32.7,
+              "cov80": 0.8087,
+              "pct_off5pp_80": 66.1
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7206,
+              "cov95": 0.9493,
+              "pct_off5pp_95": 14.7,
+              "cov80": 0.8071,
+              "pct_off5pp_80": 45.5
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7813,
+              "cov95": 0.9499,
+              "pct_off5pp_95": 14.7,
+              "cov80": 0.8118,
+              "pct_off5pp_80": 45.0
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8176,
+              "cov95": 0.954,
+              "pct_off5pp_95": 6.4,
+              "cov80": 0.8156,
+              "pct_off5pp_80": 23.1
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 55,
+              "rel_wis_gm": 0.7121,
+              "mase_gm": 0.8373,
+              "cov95": 0.9447
+            },
+            "P2_Mobility_Traffic": {
+              "n": 59,
+              "rel_wis_gm": 0.7746,
+              "mase_gm": 0.681,
+              "cov95": 0.9674
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 30,
+              "rel_wis_gm": 0.9368,
+              "mase_gm": 0.8123,
+              "cov95": 0.9327
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 73,
+              "rel_wis_gm": 0.7253,
+              "mase_gm": 0.8425,
+              "cov95": 0.9481
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 36,
+              "rel_wis_gm": 0.6153,
+              "mase_gm": 0.4844,
+              "cov95": 0.9519
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.7138,
+              "mase_gm": 0.4612,
+              "cov95": 0.9602
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 94,
+              "rel_wis_gm": 1.0794,
+              "mase_gm": 1.1023,
+              "cov95": 0.9414
+            }
+          }
+        }
+      },
+      "all_1008": {
+        "timesfm_3_0": {
+          "n_datasets": 1008,
+          "faults": 0,
+          "mase_pil_gm": 0.6019,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6125,
+              "cov95": 0.9248,
+              "pct_off5pp_95": 25.6,
+              "cov80": 0.8012,
+              "pct_off5pp_80": 45.8
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6188,
+              "cov95": 0.952,
+              "pct_off5pp_95": 8.9,
+              "cov80": 0.7991,
+              "pct_off5pp_80": 35.9
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6366,
+              "cov95": 0.9549,
+              "pct_off5pp_95": 8.1,
+              "cov80": 0.8061,
+              "pct_off5pp_80": 34.3
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6622,
+              "cov95": 0.9538,
+              "pct_off5pp_95": 3.1,
+              "cov80": 0.8076,
+              "pct_off5pp_80": 11.2
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 197,
+              "rel_wis_gm": 0.6139,
+              "mase_gm": 0.6505,
+              "cov95": 0.9537
+            },
+            "P2_Mobility_Traffic": {
+              "n": 106,
+              "rel_wis_gm": 0.6275,
+              "mase_gm": 0.5813,
+              "cov95": 0.957
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 116,
+              "rel_wis_gm": 0.67,
+              "mase_gm": 0.6264,
+              "cov95": 0.9555
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 117,
+              "rel_wis_gm": 0.6354,
+              "mase_gm": 0.7484,
+              "cov95": 0.9555
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 114,
+              "rel_wis_gm": 0.5588,
+              "mase_gm": 0.4558,
+              "cov95": 0.9542
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5292,
+              "mase_gm": 0.3659,
+              "cov95": 0.9557
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 204,
+              "rel_wis_gm": 0.8739,
+              "mase_gm": 0.9679,
+              "cov95": 0.9542
+            }
+          }
+        },
+        "chronos_3_base": {
+          "n_datasets": 1008,
+          "faults": 1,
+          "mase_pil_gm": 0.552,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6255,
+              "cov95": 0.991,
+              "pct_off5pp_95": 61.2,
+              "cov80": 0.837,
+              "pct_off5pp_80": 44.8
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6057,
+              "cov95": 0.9462,
+              "pct_off5pp_95": 17.4,
+              "cov80": 0.8125,
+              "pct_off5pp_80": 37.1
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6089,
+              "cov95": 0.952,
+              "pct_off5pp_95": 14.5,
+              "cov80": 0.8148,
+              "pct_off5pp_80": 36.4
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6302,
+              "cov95": 0.9546,
+              "pct_off5pp_95": 7.4,
+              "cov80": 0.8153,
+              "pct_off5pp_80": 12.5
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 197,
+              "rel_wis_gm": 0.5618,
+              "mase_gm": 0.6078,
+              "cov95": 0.951
+            },
+            "P2_Mobility_Traffic": {
+              "n": 106,
+              "rel_wis_gm": 0.57,
+              "mase_gm": 0.5242,
+              "cov95": 0.96
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 116,
+              "rel_wis_gm": 0.6938,
+              "mase_gm": 0.6045,
+              "cov95": 0.9487
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 117,
+              "rel_wis_gm": 0.5671,
+              "mase_gm": 0.5943,
+              "cov95": 0.9399
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 114,
+              "rel_wis_gm": 0.5296,
+              "mase_gm": 0.412,
+              "cov95": 0.955
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5252,
+              "mase_gm": 0.3413,
+              "cov95": 0.9522
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 204,
+              "rel_wis_gm": 0.8854,
+              "mase_gm": 0.9701,
+              "cov95": 0.9557
+            }
+          }
+        },
+        "t0_gamma": {
+          "n_datasets": 1008,
+          "faults": 0,
+          "mase_pil_gm": 0.608,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6198,
+              "cov95": 0.9653,
+              "pct_off5pp_95": 12.5,
+              "cov80": 0.7921,
+              "pct_off5pp_80": 40.2
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6242,
+              "cov95": 0.9482,
+              "pct_off5pp_95": 10.1,
+              "cov80": 0.7965,
+              "pct_off5pp_80": 35.6
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6384,
+              "cov95": 0.9522,
+              "pct_off5pp_95": 8.9,
+              "cov80": 0.8029,
+              "pct_off5pp_80": 34.0
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6643,
+              "cov95": 0.9525,
+              "pct_off5pp_95": 3.6,
+              "cov80": 0.8048,
+              "pct_off5pp_80": 9.3
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 197,
+              "rel_wis_gm": 0.6038,
+              "mase_gm": 0.6464,
+              "cov95": 0.9535
+            },
+            "P2_Mobility_Traffic": {
+              "n": 106,
+              "rel_wis_gm": 0.5775,
+              "mase_gm": 0.552,
+              "cov95": 0.9534
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 116,
+              "rel_wis_gm": 0.7409,
+              "mase_gm": 0.6998,
+              "cov95": 0.9544
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 117,
+              "rel_wis_gm": 0.6192,
+              "mase_gm": 0.7257,
+              "cov95": 0.9487
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 114,
+              "rel_wis_gm": 0.5435,
+              "mase_gm": 0.4422,
+              "cov95": 0.9505
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5622,
+              "mase_gm": 0.3883,
+              "cov95": 0.9512
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 204,
+              "rel_wis_gm": 0.8839,
+              "mase_gm": 0.987,
+              "cov95": 0.9527
+            }
+          }
+        },
+        "tirex_35m": {
+          "n_datasets": 1008,
+          "faults": 0,
+          "mase_pil_gm": 0.6324,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6388,
+              "cov95": 0.9242,
+              "pct_off5pp_95": 25.3,
+              "cov80": 0.7991,
+              "pct_off5pp_80": 42.0
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6431,
+              "cov95": 0.9494,
+              "pct_off5pp_95": 9.6,
+              "cov80": 0.7958,
+              "pct_off5pp_80": 34.8
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.66,
+              "cov95": 0.9531,
+              "pct_off5pp_95": 8.9,
+              "cov80": 0.8018,
+              "pct_off5pp_80": 32.8
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6908,
+              "cov95": 0.9526,
+              "pct_off5pp_95": 3.8,
+              "cov80": 0.8047,
+              "pct_off5pp_80": 9.8
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 197,
+              "rel_wis_gm": 0.6398,
+              "mase_gm": 0.693,
+              "cov95": 0.9519
+            },
+            "P2_Mobility_Traffic": {
+              "n": 106,
+              "rel_wis_gm": 0.6392,
+              "mase_gm": 0.594,
+              "cov95": 0.9539
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 116,
+              "rel_wis_gm": 0.7444,
+              "mase_gm": 0.7047,
+              "cov95": 0.955
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 117,
+              "rel_wis_gm": 0.6598,
+              "mase_gm": 0.7867,
+              "cov95": 0.9518
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 114,
+              "rel_wis_gm": 0.5686,
+              "mase_gm": 0.4719,
+              "cov95": 0.9532
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5358,
+              "mase_gm": 0.3767,
+              "cov95": 0.9536
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 204,
+              "rel_wis_gm": 0.8914,
+              "mase_gm": 0.9971,
+              "cov95": 0.953
+            }
+          }
+        },
+        "chronos_2": {
+          "n_datasets": 1008,
+          "faults": 0,
+          "mase_pil_gm": 0.6658,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6911,
+              "cov95": 0.9673,
+              "pct_off5pp_95": 17.7,
+              "cov80": 0.7938,
+              "pct_off5pp_80": 53.4
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6892,
+              "cov95": 0.9444,
+              "pct_off5pp_95": 13.9,
+              "cov80": 0.7953,
+              "pct_off5pp_80": 38.8
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7041,
+              "cov95": 0.9501,
+              "pct_off5pp_95": 11.1,
+              "cov80": 0.8009,
+              "pct_off5pp_80": 39.5
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7393,
+              "cov95": 0.9527,
+              "pct_off5pp_95": 4.5,
+              "cov80": 0.8051,
+              "pct_off5pp_80": 13.7
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 197,
+              "rel_wis_gm": 0.6642,
+              "mase_gm": 0.7189,
+              "cov95": 0.9502
+            },
+            "P2_Mobility_Traffic": {
+              "n": 106,
+              "rel_wis_gm": 0.6271,
+              "mase_gm": 0.6027,
+              "cov95": 0.9579
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 116,
+              "rel_wis_gm": 0.8313,
+              "mase_gm": 0.7653,
+              "cov95": 0.9504
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 117,
+              "rel_wis_gm": 0.7568,
+              "mase_gm": 0.8797,
+              "cov95": 0.9455
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 114,
+              "rel_wis_gm": 0.6093,
+              "mase_gm": 0.4904,
+              "cov95": 0.9472
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5823,
+              "mase_gm": 0.3943,
+              "cov95": 0.9506
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 204,
+              "rel_wis_gm": 0.9226,
+              "mase_gm": 1.0287,
+              "cov95": 0.9497
+            }
+          }
+        },
+        "chronos_bolt_base": {
+          "n_datasets": 1008,
+          "faults": 0,
+          "mase_pil_gm": 0.7718,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7948,
+              "cov95": 0.938,
+              "pct_off5pp_95": 27.5,
+              "cov80": 0.8307,
+              "pct_off5pp_80": 57.4
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7837,
+              "cov95": 0.9483,
+              "pct_off5pp_95": 13.2,
+              "cov80": 0.7966,
+              "pct_off5pp_80": 35.8
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7924,
+              "cov95": 0.9534,
+              "pct_off5pp_95": 10.6,
+              "cov80": 0.8054,
+              "pct_off5pp_80": 37.4
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8226,
+              "cov95": 0.9538,
+              "pct_off5pp_95": 4.6,
+              "cov80": 0.8073,
+              "pct_off5pp_80": 12.1
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 197,
+              "rel_wis_gm": 0.7437,
+              "mase_gm": 0.808,
+              "cov95": 0.9528
+            },
+            "P2_Mobility_Traffic": {
+              "n": 106,
+              "rel_wis_gm": 0.7094,
+              "mase_gm": 0.6811,
+              "cov95": 0.9584
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 116,
+              "rel_wis_gm": 0.9533,
+              "mase_gm": 0.9101,
+              "cov95": 0.9513
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 117,
+              "rel_wis_gm": 0.8622,
+              "mase_gm": 1.0628,
+              "cov95": 0.9516
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 114,
+              "rel_wis_gm": 0.6941,
+              "mase_gm": 0.5766,
+              "cov95": 0.9517
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.6775,
+              "mase_gm": 0.491,
+              "cov95": 0.9568
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 204,
+              "rel_wis_gm": 0.9616,
+              "mase_gm": 1.0821,
+              "cov95": 0.952
+            }
+          }
+        },
+        "ctsfm_large_v9_ood": {
+          "n_datasets": 1008,
+          "faults": 0,
+          "mase_pil_gm": 0.6914,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7181,
+              "cov95": 0.9259,
+              "pct_off5pp_95": 27.5,
+              "cov80": 0.7765,
+              "pct_off5pp_80": 60.5
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7152,
+              "cov95": 0.951,
+              "pct_off5pp_95": 13.3,
+              "cov80": 0.8066,
+              "pct_off5pp_80": 42.4
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7761,
+              "cov95": 0.9531,
+              "pct_off5pp_95": 12.8,
+              "cov80": 0.8103,
+              "pct_off5pp_80": 43.6
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8057,
+              "cov95": 0.9552,
+              "pct_off5pp_95": 6.0,
+              "cov80": 0.8143,
+              "pct_off5pp_80": 18.0
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 197,
+              "rel_wis_gm": 0.768,
+              "mase_gm": 0.7766,
+              "cov95": 0.9523
+            },
+            "P2_Mobility_Traffic": {
+              "n": 106,
+              "rel_wis_gm": 0.7884,
+              "mase_gm": 0.6886,
+              "cov95": 0.9629
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 116,
+              "rel_wis_gm": 0.8143,
+              "mase_gm": 0.7173,
+              "cov95": 0.9499
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 117,
+              "rel_wis_gm": 0.804,
+              "mase_gm": 0.8568,
+              "cov95": 0.9523
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 114,
+              "rel_wis_gm": 0.694,
+              "mase_gm": 0.5218,
+              "cov95": 0.9534
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.6182,
+              "mase_gm": 0.421,
+              "cov95": 0.96
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 204,
+              "rel_wis_gm": 0.9974,
+              "mase_gm": 1.0464,
+              "cov95": 0.9455
+            }
+          }
+        },
+        "ctsfm_large_v8_ood": {
+          "n_datasets": 1008,
+          "faults": 0,
+          "mase_pil_gm": 0.6889,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7231,
+              "cov95": 0.9551,
+              "pct_off5pp_95": 29.4,
+              "cov80": 0.8158,
+              "pct_off5pp_80": 62.8
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7157,
+              "cov95": 0.9509,
+              "pct_off5pp_95": 14.6,
+              "cov80": 0.8072,
+              "pct_off5pp_80": 43.8
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7806,
+              "cov95": 0.9533,
+              "pct_off5pp_95": 13.2,
+              "cov80": 0.8125,
+              "pct_off5pp_80": 43.6
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8095,
+              "cov95": 0.9553,
+              "pct_off5pp_95": 6.2,
+              "cov80": 0.8154,
+              "pct_off5pp_80": 19.6
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 197,
+              "rel_wis_gm": 0.7751,
+              "mase_gm": 0.7772,
+              "cov95": 0.9515
+            },
+            "P2_Mobility_Traffic": {
+              "n": 106,
+              "rel_wis_gm": 0.7912,
+              "mase_gm": 0.69,
+              "cov95": 0.9664
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 116,
+              "rel_wis_gm": 0.8165,
+              "mase_gm": 0.7114,
+              "cov95": 0.9506
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 117,
+              "rel_wis_gm": 0.8241,
+              "mase_gm": 0.8598,
+              "cov95": 0.9509
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 114,
+              "rel_wis_gm": 0.6862,
+              "mase_gm": 0.5189,
+              "cov95": 0.9549
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.6261,
+              "mase_gm": 0.4205,
+              "cov95": 0.9596
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 204,
+              "rel_wis_gm": 0.996,
+              "mase_gm": 1.0291,
+              "cov95": 0.9458
+            }
+          }
+        },
+        "ctsfm_large_v10_ood": {
+          "n_datasets": 1008,
+          "faults": 0,
+          "mase_pil_gm": 0.6904,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7169,
+              "cov95": 0.9197,
+              "pct_off5pp_95": 31.4,
+              "cov80": 0.7713,
+              "pct_off5pp_80": 61.2
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7142,
+              "cov95": 0.9454,
+              "pct_off5pp_95": 14.2,
+              "cov80": 0.7916,
+              "pct_off5pp_80": 41.6
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7365,
+              "cov95": 0.9512,
+              "pct_off5pp_95": 12.7,
+              "cov80": 0.8026,
+              "pct_off5pp_80": 40.1
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.767,
+              "cov95": 0.9537,
+              "pct_off5pp_95": 4.3,
+              "cov80": 0.8087,
+              "pct_off5pp_80": 16.4
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 197,
+              "rel_wis_gm": 0.7352,
+              "mase_gm": 0.7712,
+              "cov95": 0.9498
+            },
+            "P2_Mobility_Traffic": {
+              "n": 106,
+              "rel_wis_gm": 0.7692,
+              "mase_gm": 0.6805,
+              "cov95": 0.9633
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 116,
+              "rel_wis_gm": 0.7813,
+              "mase_gm": 0.7208,
+              "cov95": 0.9498
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 117,
+              "rel_wis_gm": 0.746,
+              "mase_gm": 0.8683,
+              "cov95": 0.9501
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 114,
+              "rel_wis_gm": 0.6548,
+              "mase_gm": 0.5253,
+              "cov95": 0.9523
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.5888,
+              "mase_gm": 0.4225,
+              "cov95": 0.9521
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 204,
+              "rel_wis_gm": 0.9247,
+              "mase_gm": 1.0253,
+              "cov95": 0.9465
+            }
+          }
+        },
+        "cep_c24": {
+          "n": 1008,
+          "faults": 0,
+          "rel_wis_7pil_gm": 0.5742,
+          "mase_7pil_gm": 0.5648,
+          "cov95": 0.9503,
+          "pct_off5pp_95": 9.2,
+          "by_pillar": {
+            "P1_Energy_Grid_Weather": {
+              "n": 197,
+              "rel_wis_gm": 0.5724,
+              "mase_gm": 0.6197,
+              "cov95": 0.955
+            },
+            "P2_Mobility_Traffic": {
+              "n": 106,
+              "rel_wis_gm": 0.6126,
+              "mase_gm": 0.5861,
+              "cov95": 0.9545
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 116,
+              "rel_wis_gm": 0.6261,
+              "mase_gm": 0.5826,
+              "cov95": 0.9493
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 117,
+              "rel_wis_gm": 0.495,
+              "mase_gm": 0.6166,
+              "cov95": 0.9474
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 114,
+              "rel_wis_gm": 0.5239,
+              "mase_gm": 0.4518,
+              "cov95": 0.9534
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 154,
+              "rel_wis_gm": 0.4237,
+              "mase_gm": 0.3292,
+              "cov95": 0.9488
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 204,
+              "rel_wis_gm": 0.8529,
+              "mase_gm": 0.945,
+              "cov95": 0.9451
+            }
+          }
+        }
+      },
+      "postcutoff_672": {
+        "timesfm_3_0": {
+          "n_datasets": 672,
+          "faults": 0,
+          "mase_pil_gm": 0.6594,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6554,
+              "cov95": 0.9255,
+              "pct_off5pp_95": 24.6,
+              "cov80": 0.8004,
+              "pct_off5pp_80": 46.3
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6636,
+              "cov95": 0.9525,
+              "pct_off5pp_95": 8.5,
+              "cov80": 0.8002,
+              "pct_off5pp_80": 34.2
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6887,
+              "cov95": 0.9557,
+              "pct_off5pp_95": 8.8,
+              "cov80": 0.8069,
+              "pct_off5pp_80": 33.8
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7179,
+              "cov95": 0.954,
+              "pct_off5pp_95": 2.7,
+              "cov80": 0.8077,
+              "pct_off5pp_80": 10.6
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 117,
+              "rel_wis_gm": 0.6524,
+              "mase_gm": 0.7079,
+              "cov95": 0.9547
+            },
+            "P2_Mobility_Traffic": {
+              "n": 70,
+              "rel_wis_gm": 0.6299,
+              "mase_gm": 0.6054,
+              "cov95": 0.9599
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 85,
+              "rel_wis_gm": 0.8525,
+              "mase_gm": 0.7904,
+              "cov95": 0.9532
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 96,
+              "rel_wis_gm": 0.6529,
+              "mase_gm": 0.773,
+              "cov95": 0.9548
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 94,
+              "rel_wis_gm": 0.5366,
+              "mase_gm": 0.4533,
+              "cov95": 0.9533
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.6347,
+              "mase_gm": 0.4167,
+              "cov95": 0.9587
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 150,
+              "rel_wis_gm": 0.9437,
+              "mase_gm": 1.0957,
+              "cov95": 0.9567
+            }
+          }
+        },
+        "chronos_3_base": {
+          "n_datasets": 672,
+          "faults": 1,
+          "mase_pil_gm": 0.5946,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6557,
+              "cov95": 0.9904,
+              "pct_off5pp_95": 61.9,
+              "cov80": 0.8395,
+              "pct_off5pp_80": 46.0
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6381,
+              "cov95": 0.9497,
+              "pct_off5pp_95": 16.7,
+              "cov80": 0.8127,
+              "pct_off5pp_80": 37.2
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6416,
+              "cov95": 0.9527,
+              "pct_off5pp_95": 13.8,
+              "cov80": 0.8154,
+              "pct_off5pp_80": 37.4
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.6656,
+              "cov95": 0.9542,
+              "pct_off5pp_95": 6.4,
+              "cov80": 0.8159,
+              "pct_off5pp_80": 13.4
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 117,
+              "rel_wis_gm": 0.5826,
+              "mase_gm": 0.6597,
+              "cov95": 0.9471
+            },
+            "P2_Mobility_Traffic": {
+              "n": 70,
+              "rel_wis_gm": 0.5685,
+              "mase_gm": 0.536,
+              "cov95": 0.9632
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 85,
+              "rel_wis_gm": 0.8604,
+              "mase_gm": 0.7667,
+              "cov95": 0.9533
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 96,
+              "rel_wis_gm": 0.5612,
+              "mase_gm": 0.5795,
+              "cov95": 0.938
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 94,
+              "rel_wis_gm": 0.4964,
+              "mase_gm": 0.3998,
+              "cov95": 0.9547
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.5937,
+              "mase_gm": 0.3855,
+              "cov95": 0.9579
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 150,
+              "rel_wis_gm": 0.9502,
+              "mase_gm": 1.0858,
+              "cov95": 0.9582
+            }
+          }
+        },
+        "t0_gamma": {
+          "n_datasets": 672,
+          "faults": 0,
+          "mase_pil_gm": 0.6529,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6549,
+              "cov95": 0.9645,
+              "pct_off5pp_95": 12.2,
+              "cov80": 0.7901,
+              "pct_off5pp_80": 38.5
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6602,
+              "cov95": 0.9485,
+              "pct_off5pp_95": 9.5,
+              "cov80": 0.7962,
+              "pct_off5pp_80": 34.4
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6813,
+              "cov95": 0.9536,
+              "pct_off5pp_95": 8.3,
+              "cov80": 0.8043,
+              "pct_off5pp_80": 32.9
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7112,
+              "cov95": 0.9528,
+              "pct_off5pp_95": 3.3,
+              "cov80": 0.8053,
+              "pct_off5pp_80": 9.2
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 117,
+              "rel_wis_gm": 0.6529,
+              "mase_gm": 0.7155,
+              "cov95": 0.9554
+            },
+            "P2_Mobility_Traffic": {
+              "n": 70,
+              "rel_wis_gm": 0.5906,
+              "mase_gm": 0.5801,
+              "cov95": 0.9575
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 85,
+              "rel_wis_gm": 0.883,
+              "mase_gm": 0.8235,
+              "cov95": 0.9565
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 96,
+              "rel_wis_gm": 0.6257,
+              "mase_gm": 0.7348,
+              "cov95": 0.9475
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 94,
+              "rel_wis_gm": 0.5168,
+              "mase_gm": 0.4344,
+              "cov95": 0.9514
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.6535,
+              "mase_gm": 0.4184,
+              "cov95": 0.9489
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 150,
+              "rel_wis_gm": 0.9467,
+              "mase_gm": 1.1072,
+              "cov95": 0.956
+            }
+          }
+        },
+        "tirex_35m": {
+          "n_datasets": 672,
+          "faults": 0,
+          "mase_pil_gm": 0.6794,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.6703,
+              "cov95": 0.9261,
+              "pct_off5pp_95": 22.8,
+              "cov80": 0.8003,
+              "pct_off5pp_80": 39.7
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.6776,
+              "cov95": 0.949,
+              "pct_off5pp_95": 9.4,
+              "cov80": 0.795,
+              "pct_off5pp_80": 33.6
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.6979,
+              "cov95": 0.9534,
+              "pct_off5pp_95": 8.6,
+              "cov80": 0.8024,
+              "pct_off5pp_80": 32.0
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7325,
+              "cov95": 0.9526,
+              "pct_off5pp_95": 3.4,
+              "cov80": 0.8036,
+              "pct_off5pp_80": 9.7
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 117,
+              "rel_wis_gm": 0.6803,
+              "mase_gm": 0.758,
+              "cov95": 0.9518
+            },
+            "P2_Mobility_Traffic": {
+              "n": 70,
+              "rel_wis_gm": 0.6347,
+              "mase_gm": 0.6159,
+              "cov95": 0.9561
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 85,
+              "rel_wis_gm": 0.8585,
+              "mase_gm": 0.814,
+              "cov95": 0.9526
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 96,
+              "rel_wis_gm": 0.6594,
+              "mase_gm": 0.7957,
+              "cov95": 0.9525
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 94,
+              "rel_wis_gm": 0.5464,
+              "mase_gm": 0.4687,
+              "cov95": 0.9513
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.6316,
+              "mase_gm": 0.4209,
+              "cov95": 0.954
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 150,
+              "rel_wis_gm": 0.9562,
+              "mase_gm": 1.1202,
+              "cov95": 0.9553
+            }
+          }
+        },
+        "chronos_2": {
+          "n_datasets": 672,
+          "faults": 0,
+          "mase_pil_gm": 0.7178,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7276,
+              "cov95": 0.9691,
+              "pct_off5pp_95": 17.9,
+              "cov80": 0.7968,
+              "pct_off5pp_80": 53.0
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7281,
+              "cov95": 0.945,
+              "pct_off5pp_95": 13.1,
+              "cov80": 0.7975,
+              "pct_off5pp_80": 38.1
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7495,
+              "cov95": 0.9509,
+              "pct_off5pp_95": 10.3,
+              "cov80": 0.8053,
+              "pct_off5pp_80": 38.7
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.7876,
+              "cov95": 0.9528,
+              "pct_off5pp_95": 4.0,
+              "cov80": 0.8063,
+              "pct_off5pp_80": 14.0
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 117,
+              "rel_wis_gm": 0.694,
+              "mase_gm": 0.7739,
+              "cov95": 0.9528
+            },
+            "P2_Mobility_Traffic": {
+              "n": 70,
+              "rel_wis_gm": 0.6337,
+              "mase_gm": 0.6238,
+              "cov95": 0.9583
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 85,
+              "rel_wis_gm": 0.9765,
+              "mase_gm": 0.9132,
+              "cov95": 0.9493
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 96,
+              "rel_wis_gm": 0.7754,
+              "mase_gm": 0.9109,
+              "cov95": 0.9465
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 94,
+              "rel_wis_gm": 0.5748,
+              "mase_gm": 0.4781,
+              "cov95": 0.9482
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.6962,
+              "mase_gm": 0.4393,
+              "cov95": 0.9521
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 150,
+              "rel_wis_gm": 0.9969,
+              "mase_gm": 1.1638,
+              "cov95": 0.9508
+            }
+          }
+        },
+        "chronos_bolt_base": {
+          "n_datasets": 672,
+          "faults": 0,
+          "mase_pil_gm": 0.8288,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.8297,
+              "cov95": 0.9397,
+              "pct_off5pp_95": 23.2,
+              "cov80": 0.8304,
+              "pct_off5pp_80": 55.1
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.8224,
+              "cov95": 0.9479,
+              "pct_off5pp_95": 12.5,
+              "cov80": 0.7976,
+              "pct_off5pp_80": 35.7
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.8344,
+              "cov95": 0.9526,
+              "pct_off5pp_95": 10.9,
+              "cov80": 0.808,
+              "pct_off5pp_80": 37.6
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8677,
+              "cov95": 0.9534,
+              "pct_off5pp_95": 3.9,
+              "cov80": 0.8074,
+              "pct_off5pp_80": 12.5
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 117,
+              "rel_wis_gm": 0.7956,
+              "mase_gm": 0.8927,
+              "cov95": 0.9539
+            },
+            "P2_Mobility_Traffic": {
+              "n": 70,
+              "rel_wis_gm": 0.7097,
+              "mase_gm": 0.7052,
+              "cov95": 0.9592
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 85,
+              "rel_wis_gm": 1.0809,
+              "mase_gm": 1.0347,
+              "cov95": 0.947
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 96,
+              "rel_wis_gm": 0.8796,
+              "mase_gm": 1.1025,
+              "cov95": 0.9495
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 94,
+              "rel_wis_gm": 0.6505,
+              "mase_gm": 0.5621,
+              "cov95": 0.9494
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.7699,
+              "mase_gm": 0.5392,
+              "cov95": 0.9575
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 150,
+              "rel_wis_gm": 1.0475,
+              "mase_gm": 1.2347,
+              "cov95": 0.9537
+            }
+          }
+        },
+        "ctsfm_large_v9_ood": {
+          "n_datasets": 672,
+          "faults": 0,
+          "mase_pil_gm": 0.7395,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7523,
+              "cov95": 0.9236,
+              "pct_off5pp_95": 27.7,
+              "cov80": 0.7725,
+              "pct_off5pp_80": 62.4
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7532,
+              "cov95": 0.9496,
+              "pct_off5pp_95": 12.9,
+              "cov80": 0.8052,
+              "pct_off5pp_80": 42.9
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.8184,
+              "cov95": 0.9511,
+              "pct_off5pp_95": 12.9,
+              "cov80": 0.809,
+              "pct_off5pp_80": 44.0
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8535,
+              "cov95": 0.9544,
+              "pct_off5pp_95": 5.4,
+              "cov80": 0.8139,
+              "pct_off5pp_80": 20.1
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 117,
+              "rel_wis_gm": 0.8212,
+              "mase_gm": 0.8618,
+              "cov95": 0.95
+            },
+            "P2_Mobility_Traffic": {
+              "n": 70,
+              "rel_wis_gm": 0.778,
+              "mase_gm": 0.7033,
+              "cov95": 0.9602
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 85,
+              "rel_wis_gm": 0.9753,
+              "mase_gm": 0.8279,
+              "cov95": 0.9444
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 96,
+              "rel_wis_gm": 0.8163,
+              "mase_gm": 0.8573,
+              "cov95": 0.9507
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 94,
+              "rel_wis_gm": 0.6584,
+              "mase_gm": 0.5135,
+              "cov95": 0.9514
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.7007,
+              "mase_gm": 0.4625,
+              "cov95": 0.9618
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 150,
+              "rel_wis_gm": 1.0479,
+              "mase_gm": 1.1841,
+              "cov95": 0.9474
+            }
+          }
+        },
+        "ctsfm_large_v8_ood": {
+          "n_datasets": 672,
+          "faults": 0,
+          "mase_pil_gm": 0.7368,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7561,
+              "cov95": 0.9549,
+              "pct_off5pp_95": 30.2,
+              "cov80": 0.8151,
+              "pct_off5pp_80": 63.4
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7535,
+              "cov95": 0.9497,
+              "pct_off5pp_95": 14.1,
+              "cov80": 0.8053,
+              "pct_off5pp_80": 43.0
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.8234,
+              "cov95": 0.9513,
+              "pct_off5pp_95": 13.4,
+              "cov80": 0.8102,
+              "pct_off5pp_80": 42.9
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8576,
+              "cov95": 0.9544,
+              "pct_off5pp_95": 5.5,
+              "cov80": 0.8145,
+              "pct_off5pp_80": 20.1
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 117,
+              "rel_wis_gm": 0.8267,
+              "mase_gm": 0.8618,
+              "cov95": 0.9497
+            },
+            "P2_Mobility_Traffic": {
+              "n": 70,
+              "rel_wis_gm": 0.7812,
+              "mase_gm": 0.7081,
+              "cov95": 0.9634
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 85,
+              "rel_wis_gm": 0.9787,
+              "mase_gm": 0.8182,
+              "cov95": 0.9443
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 96,
+              "rel_wis_gm": 0.84,
+              "mase_gm": 0.8606,
+              "cov95": 0.95
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 94,
+              "rel_wis_gm": 0.6496,
+              "mase_gm": 0.512,
+              "cov95": 0.9538
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.7138,
+              "mase_gm": 0.4612,
+              "cov95": 0.9602
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 150,
+              "rel_wis_gm": 1.0424,
+              "mase_gm": 1.1622,
+              "cov95": 0.9466
+            }
+          }
+        },
+        "ctsfm_large_v10_ood": {
+          "n_datasets": 672,
+          "faults": 0,
+          "mase_pil_gm": 0.7376,
+          "wrappers": {
+            "Raw": {
+              "rel_wis_pil_gm": 0.7497,
+              "cov95": 0.9198,
+              "pct_off5pp_95": 30.2,
+              "cov80": 0.7718,
+              "pct_off5pp_80": 60.9
+            },
+            "CQR": {
+              "rel_wis_pil_gm": 0.7497,
+              "cov95": 0.9447,
+              "pct_off5pp_95": 13.8,
+              "cov80": 0.7912,
+              "pct_off5pp_80": 41.1
+            },
+            "ScaledCQR": {
+              "rel_wis_pil_gm": 0.7754,
+              "cov95": 0.9499,
+              "pct_off5pp_95": 12.8,
+              "cov80": 0.802,
+              "pct_off5pp_80": 40.2
+            },
+            "ACI_CQR": {
+              "rel_wis_pil_gm": 0.8124,
+              "cov95": 0.9534,
+              "pct_off5pp_95": 4.3,
+              "cov80": 0.8084,
+              "pct_off5pp_80": 18.0
+            }
+          },
+          "by_pillar_scaled_cqr": {
+            "P1_Energy_Grid_Weather": {
+              "n": 117,
+              "rel_wis_gm": 0.7904,
+              "mase_gm": 0.8499,
+              "cov95": 0.9473
+            },
+            "P2_Mobility_Traffic": {
+              "n": 70,
+              "rel_wis_gm": 0.7545,
+              "mase_gm": 0.6958,
+              "cov95": 0.9614
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 85,
+              "rel_wis_gm": 0.9214,
+              "mase_gm": 0.8328,
+              "cov95": 0.944
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 96,
+              "rel_wis_gm": 0.7428,
+              "mase_gm": 0.8708,
+              "cov95": 0.9493
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 94,
+              "rel_wis_gm": 0.629,
+              "mase_gm": 0.5199,
+              "cov95": 0.9506
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.6634,
+              "mase_gm": 0.4624,
+              "cov95": 0.9557
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 150,
+              "rel_wis_gm": 0.9898,
+              "mase_gm": 1.1519,
+              "cov95": 0.9477
+            }
+          }
+        },
+        "cep_c24": {
+          "n": 672,
+          "faults": 0,
+          "rel_wis_7pil_gm": 0.618,
+          "mase_7pil_gm": 0.6173,
+          "cov95": 0.9491,
+          "pct_off5pp_95": 8.0,
+          "by_pillar": {
+            "P1_Energy_Grid_Weather": {
+              "n": 117,
+              "rel_wis_gm": 0.5956,
+              "mase_gm": 0.6722,
+              "cov95": 0.952
+            },
+            "P2_Mobility_Traffic": {
+              "n": 70,
+              "rel_wis_gm": 0.6092,
+              "mase_gm": 0.6093,
+              "cov95": 0.9529
+            },
+            "P3_Macro_Economics_Classic": {
+              "n": 85,
+              "rel_wis_gm": 0.8042,
+              "mase_gm": 0.7535,
+              "cov95": 0.9465
+            },
+            "P4_Retail_Supply_Health": {
+              "n": 96,
+              "rel_wis_gm": 0.4923,
+              "mase_gm": 0.6148,
+              "cov95": 0.9472
+            },
+            "P5_Cloud_IoT_Web": {
+              "n": 94,
+              "rel_wis_gm": 0.5177,
+              "mase_gm": 0.4592,
+              "cov95": 0.9517
+            },
+            "P6_HighFreq_BOOM": {
+              "n": 60,
+              "rel_wis_gm": 0.5025,
+              "mase_gm": 0.3652,
+              "cov95": 0.9429
+            },
+            "P7_MultiAsset_Finance": {
+              "n": 150,
+              "rel_wis_gm": 0.9214,
+              "mase_gm": 1.0728,
+              "cov95": 0.9487
+            }
+          }
+        }
+      }
+    }
+  }
+}
